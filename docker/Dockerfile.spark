@@ -8,3 +8,6 @@ RUN curl -fsSLO https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-spark-
 # Tang 2: Spark 3.5.8 (Scala 2.12 + Java 17) + JAR da nuong san
 FROM apache/spark:3.5.8-scala2.12-java17-python3-ubuntu
 COPY --from=jars /jars/*.jar /opt/spark/jars/
+USER root
+RUN pip3 install --no-cache-dir openpyxl==3.1.5
+USER 185

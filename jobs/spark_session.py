@@ -13,6 +13,7 @@ def get_spark(app_name):
     return (SparkSession.builder.appName(app_name)
             .config("spark.sql.extensions",
                     "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions")
+            .config("spark.sql.session.timeZone", "Asia/Ho_Chi_Minh")
             .config(c, "org.apache.iceberg.spark.SparkCatalog")
             .config(f"{c}.type", "rest")
             .config(f"{c}.uri", os.environ.get("ICEBERG_REST_URI", "http://iceberg-rest:8181"))
