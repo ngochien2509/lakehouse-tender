@@ -1,0 +1,34 @@
+﻿t5_key,code,label_vi,loai,ghi_chu,n_obs,status
+1,CONC,Bê tông / Bê tông đổ tại chỗ,THUC,,993,current
+2,PCON,Bê tông đúc sẵn,THUC,,10,current
+3,REBR,Cốt thép,THUC,,681,current
+4,FORM,Ván khuôn / Cốp pha,THUC,,748,current
+5,PTEN,Cáp ứng lực,THUC,,20,current
+6,STEL,Thép hình,THUC,,618,current
+7,PILE,Đập đầu cọc / Công tác cọc,THUC,,611,current
+8,EART,"Đào, đắp, đầm chặt, vận chuyển đất",THUC,,554,current
+9,WPRF,Công tác chống thấm,THUC,,263,current
+10,BRIK,Gạch đất nung / Gạch đặc / gạch lỗ,THUC,,188,current
+11,BLOK,Block bê tông / Gạch khí chưng áp,THUC,,46,current
+12,PLAS,Công tác Trát / Tô,THUC,láng nền tách sang SCRD,261,current
+13,INSU,Cách nhiệt / Cách âm,THUC,,41,current
+14,PANT,Sơn / Chất phủ,THUC,,529,current
+15,GLAS,Kính,THUC,,343,current
+16,CWAL,Hệ nhôm mặt dựng,THUC,,5,current
+17,ISPN,Tấm panel cách nhiệt,THUC,,0,current
+18,PART,Vách ngăn nhẹ,THUC,,47,current
+19,WAFN,Công tác hoàn thiện tường,THUC,đổi từ WFN cho đúng 4 ký tự; mã GENERIC dùng khi không đặc tả được công tác,9,current
+20,STON,Đá trang trí,THUC,,154,current
+21,CEIL,Trần thạch cao / Tấm trần,THUC,,60,current
+22,SCRD,Công tác cán nền,THUC,,81,current
+23,VNYL,Sàn vinyl / Sàn nhựa,THUC,,19,current
+24,EPOX,Sàn epoxy / PU,THUC,,62,current
+25,TILE,Gạch ốp / Ốp gạch,THUC,,212,current
+26,ROOF,Công tác mái,THUC,đổi từ ROF; mã GENERIC khi không rõ vật liệu mái,8,current
+27,FIRP,Bọc chống cháy kết cấu,THUC,,0,current
+28,AMET,Kim loại kiến trúc,THUC,gồm inox/lan can kim loại/grating,281,current
+29,MROF,Tôn lợp mái / Vách,THUC,,178,current
+30,SANW,Thiết bị vệ sinh & phụ kiện WC,THUC,"sứ, sen vòi, gương soi, hộp giấy, thoát sàn (host tạm ở AR — pivot tách MEP sau: T4=FIT/T5=SANW)",225,current
+31,JOIN,Gỗ công nghiệp / đồ gỗ nội thất,THUC,bổ sung 19/07,0,current
+32,OTHR,Vật liệu khác / Công tác khác,ESCAPE,đổi từ OTH cho đúng 4 ký tự; có vật liệu nhưng ngoài bộ mã,675,current
+33,XXX,Không áp dụng,ESCAPE,prelims / dòng thuần nhân công-dịch vụ,102,current

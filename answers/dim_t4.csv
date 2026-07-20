@@ -1,0 +1,24 @@
+﻿t4_key,code,label_vi,loai,ghi_chu,n_obs,status
+1,PIL,Cọc,THUC,,706,current
+2,FND,Móng,THUC,,883,current
+3,RET,Tường hầm / Tường chắn,THUC,,56,current
+4,PIT,Bể / Hố,THUC,,147,current
+5,COL,Cột/Vách,THUC,gồm cả lõi (COR cũ),498,current
+6,SLB,Dầm/Sàn,THUC,,819,current
+7,DEK,Sàn liên hợp,THUC,đổi từ DECK cho đúng 3 ký tự,0,current
+8,STR,Cầu thang bộ,THUC,,297,current
+9,RMP,Ramp dốc,THUC,,75,current
+10,SFR,Khung thép,THUC,gồm cả vì kèo/dàn (TRS cũ),443,current
+11,MAS,Tường xây,THUC,cấu kiện TƯỜNG nói chung (xây+hoàn thiện lên tường),894,current
+12,CWL,Tường kính / Vách dựng / Ốp mặt dựng,THUC,,27,current
+13,CLG,Trần,THUC,,235,current
+14,FLR,Sàn,THUC,sàn HOÀN THIỆN (phân biệt SLB kết cấu bằng liên thông T5),429,current
+15,DOR,Cửa trong,THUC,,472,current
+16,WIN,Cửa sổ,THUC,,42,current
+17,LVR,Lam / Louver,THUC,,22,current
+18,ROF,Mái,THUC,gồm sê nô/parapet/mái đón (PAR+CAN cũ),338,current
+19,FFE,Nội thất & Đồ gỗ,THUC,,0,current
+20,BAL,Lan can / Tay vịn,THUC,,66,current
+21,FIT,Phụ kiện & thiết bị gắn,THUC,TBVS + gương + máy sấy tay (bổ sung 19/07),219,current
+22,OTH,Cấu kiện khác,ESCAPE,có cấu kiện nhưng ngoài bộ mã (vd vách ngăn nhẹ),1269,current
+23,XXX,Không áp dụng,ESCAPE,prelims/provisional,87,current

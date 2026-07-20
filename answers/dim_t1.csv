@@ -1,0 +1,9 @@
+﻿t1_key,code,label_vi,loai,ghi_chu,n_obs,status
+1,ST,Kết cấu,THUC,,3408,current
+2,SS,Kết cấu thép,THUC,,656,current
+3,AR,Hoàn thiện,THUC,gồm cả vỏ bao che (FA cũ),2910,current
+4,FF,Nội thất,THUC,,0,current
+5,IF,Hạ tầng kỹ thuật,THUC,,332,current
+6,LA,Cảnh quan & Sân vườn,THUC,,85,current
+7,PR,Hạng mục chung,THUC,prelims/chi phí chung,91,current
+8,XX,Không áp dụng / ngoài bộ mã,ESCAPE,"MEP, phá dỡ, provisional, không đọc ra",542,current

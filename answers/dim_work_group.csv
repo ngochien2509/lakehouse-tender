@@ -1,0 +1,11 @@
+﻿work_group_key,group_l1,group_l2,disc_match,comp_match
+1,Hoàn thiện,Khác,T1=AR,*
+2,Hoàn thiện,Nền,T1=AR,T4=FLR
+3,Hoàn thiện,Trần,T1=AR,T4=CLG
+4,Hoàn thiện,Tường,T1=AR,T4=MAS
+5,Kết cấu,Cột vách,T1=ST,T4=COL
+6,Kết cấu,Dầm sàn,T1=ST,T4=SLB
+7,Kết cấu,Khác,T1=ST,*
+8,Kết cấu,Móng,T1=ST | T1=ST,T4=FND | T4=PIL
+9,Kết cấu thép,(thép),T1=SS,*
+10,NA,NA,ngoài ④,
