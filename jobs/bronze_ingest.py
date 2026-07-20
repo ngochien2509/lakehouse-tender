@@ -23,6 +23,8 @@ VN = timezone(timedelta(hours=7))          # Asia/Ho_Chi_Minh
 SCHEMA = StructType([
     StructField("source_file", StringType(), False),
     StructField("sheet_name", StringType(), False),
+    StructField("sheet_index", IntegerType(), False),
+    StructField("sheet_state", StringType(), False),
     StructField("row_idx", IntegerType(), False),
     StructField("col_idx", IntegerType(), False),
     StructField("cell_value", StringType(), True),
@@ -61,7 +63,7 @@ def read_grid(path, ingested_at):
     wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
     name, fh = os.path.basename(path), file_hash(path)
     n_sheets, rows, n_bong = len(wb.worksheets), [], 0
-    for ws in wb.worksheets:
+    for si, ws in enumerate(wb.worksheets, 1):
         for row in ws.iter_rows():
             for cell in row:
                 if cell.value is None:
@@ -74,8 +76,9 @@ def read_grid(path, ingested_at):
                 is_anchor = key in anchors
                 if rng is not None and not is_anchor:
                     n_bong += 1
-                rows.append((name, ws.title, cell.row, cell.column, v, cell.data_type,
-                             rng is not None, rng, is_anchor, path, fh, ingested_at))
+                rows.append((name, ws.title, si, ws.sheet_state, cell.row, cell.column,
+                             v, cell.data_type, rng is not None, rng, is_anchor,
+                             path, fh, ingested_at))
     wb.close()
     return rows, n_sheets, n_bong
 
