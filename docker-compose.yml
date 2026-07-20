@@ -50,11 +50,16 @@ services:
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
       AWS_REGION: ${AWS_REGION}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
     volumes:
       - ./jobs:/opt/jobs
       - ./rules:/opt/rules
       - ./data:/opt/data
       - ./answers:/opt/answers
+      - ./expectations:/opt/expectations
+
     command: ["tail", "-f", "/dev/null"]
 
 volumes:

@@ -1,0 +1,79 @@
+{
+  "tang": "gold",
+  "thoi_diem": "2026-07-20T22:37:53.585705+07:00",
+  "so_kiem_tra": 14,
+  "so_dat": 14,
+  "ket_qua": "PASS",
+  "chi_tiet": [
+    {
+      "kiem_tra": "FK fact.t1_key -> dim_t1 toan ven",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "FK fact.t3_key -> dim_t3 toan ven",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "FK fact.t4_key -> dim_t4 toan ven",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "FK fact.t5_key -> dim_t5 toan ven",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "dim_project.project_key duy nhat",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "FK fact.project_key -> dim_project toan ven",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "dim_unit.unit_key duy nhat",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "FK fact.unit_key -> dim_unit toan ven",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "dim_work_group.work_group_key duy nhat",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "FK fact.work_group_key -> dim_work_group toan ven",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "dim_price_band.band_key duy nhat",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "fact.amount > 0",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "Sigma nhom = Sigma fact (Nhà ở cao tầng)",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "Sigma nhom = Sigma fact (Công nghiệp)",
+      "dat": true,
+      "so_o_sai": 0
+    }
+  ]
+}

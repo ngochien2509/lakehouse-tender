@@ -1,0 +1,109 @@
+{
+  "tang": "silver",
+  "thoi_diem": "2026-07-20T22:37:29.679564+07:00",
+  "so_kiem_tra": 20,
+  "so_dat": 20,
+  "ket_qua": "PASS",
+  "chi_tiet": [
+    {
+      "kiem_tra": "NOT NULL: s_boq_item.project",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "NOT NULL: s_boq_item.source_file",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "NOT NULL: s_boq_item.source_sheet",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "NOT NULL: s_boq_item.excel_row",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "NOT NULL: s_boq_item.is_priced",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "NOT NULL: s_boq_item.T1",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "NOT NULL: s_boq_item.T2",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "NOT NULL: s_boq_item.T3",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "NOT NULL: s_boq_item.T4",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "NOT NULL: s_boq_item.T5",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "Khoa tu nhien duy nhat (project+file+sheet+row)",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "T1 thuoc tu vung chuan (8 ma)",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "T3 thuoc tu vung chuan (10 ma)",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "T4 thuoc tu vung chuan (23 ma)",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "T5 thuoc tu vung chuan (33 ma)",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "Don vi chuan hoa NOT NULL",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "amount >= 0",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "region thuoc {Bac,Trung,Nam}",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "cfa_m2 > 0",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "project_id duy nhat",
+      "dat": true,
+      "so_o_sai": 0
+    }
+  ]
+}

@@ -3,11 +3,14 @@ FROM curlimages/curl:latest AS jars
 ARG ICEBERG=1.10.1
 WORKDIR /jars
 RUN curl -fsSLO https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-spark-runtime-3.5_2.12/${ICEBERG}/iceberg-spark-runtime-3.5_2.12-${ICEBERG}.jar \
- && curl -fsSLO https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-aws-bundle/${ICEBERG}/iceberg-aws-bundle-${ICEBERG}.jar
+ && curl -fsSLO https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-aws-bundle/${ICEBERG}/iceberg-aws-bundle-${ICEBERG}.jar \
+ && curl -fsSLO https://repo1.maven.org/maven2/org/postgresql/postgresql/42.7.7/postgresql-42.7.7.jar
 
 # Tang 2: Spark 3.5.8 (Scala 2.12 + Java 17) + JAR da nuong san
 FROM apache/spark:3.5.8-scala2.12-java17-python3-ubuntu
 COPY --from=jars /jars/*.jar /opt/spark/jars/
 USER root
-RUN pip3 install --no-cache-dir numpy==1.26.4 openpyxl==3.1.5 pandas==2.0.3 pyarrow==14.0.2
+RUN pip3 install --no-cache-dir numpy==1.26.4 openpyxl==3.1.5 pandas==2.0.3 \
+    pyarrow==14.0.2 great_expectations==0.18.22
+
 USER 185

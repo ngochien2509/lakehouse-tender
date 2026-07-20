@@ -125,6 +125,10 @@ if __name__ == "__main__":
     # NaN (pandas) -> NULL (SQL) cho cac cot so co the trong
     for c in NUM_NULLABLE:
         items = items.withColumn(c, F.when(F.isnan(F.col(c)), None).otherwise(F.col(c)))
+    for f_ in FULL_SCHEMA.fields:                      # '' la "khong co du lieu" -> NULL (dung DD)
+        if f_.dataType.simpleString() == "string":
+            items = items.withColumn(f_.name, F.when(F.trim(F.col(f_.name)) == "", None)
+                                     .otherwise(F.col(f_.name)))
 
     items.writeTo("lakehouse.silver.s_boq_item").using("iceberg").createOrReplace()
 

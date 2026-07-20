@@ -1,0 +1,54 @@
+{
+  "tang": "public",
+  "thoi_diem": "2026-07-20T22:38:51.365539+07:00",
+  "so_kiem_tra": 9,
+  "so_dat": 9,
+  "ket_qua": "PASS",
+  "chi_tiet": [
+    {
+      "kiem_tra": "p_agg_project.don_gia_m2 > 0",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "p_agg_project.cfa_m2 > 0",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "p_agg_project.tong_amount > 0",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "p_agg_project.published_at NOT NULL",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "p_agg_proj_wg.don_gia_m2 > 0",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "p_agg_proj_wg.sum_cfa > 0",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "p_agg_proj_wg.tong_amount > 0",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "p_agg_proj_wg.published_at NOT NULL",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "p_agg_project du 5 du an",
+      "dat": true,
+      "so_o_sai": 0
+    }
+  ]
+}
