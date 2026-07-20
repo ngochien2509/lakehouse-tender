@@ -1,0 +1,62 @@
+services:
+  postgres:
+    image: postgres:16.4
+    container_name: lh-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./conf/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  iceberg-rest:
+    image: apache/iceberg-rest-fixture:1.10.1
+    container_name: lh-iceberg-rest
+    user: "0:0"
+    ports:
+      - "8181:8181"
+    environment:
+      CATALOG_URI: jdbc:sqlite:/catalog/iceberg_catalog.db
+      CATALOG_WAREHOUSE: s3://${S3_BUCKET}/warehouse
+      CATALOG_IO__IMPL: org.apache.iceberg.aws.s3.S3FileIO
+      CATALOG_S3_ENDPOINT: ${S3_ENDPOINT}
+      CATALOG_S3_PATH__STYLE__ACCESS: "true"
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_REGION: ${AWS_REGION}
+    volumes:
+      - iceberg_catalog:/catalog
+  spark:
+    build:
+      context: ./docker
+      dockerfile: Dockerfile.spark
+    image: lakehouse-spark:3.5.8-iceberg1.10.1
+    container_name: lh-spark
+    depends_on:
+      iceberg-rest:
+        condition: service_healthy
+    environment:
+      PATH: /opt/spark/bin:/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      S3_ENDPOINT: ${S3_ENDPOINT}
+      S3_BUCKET: ${S3_BUCKET}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_REGION: ${AWS_REGION}
+    volumes:
+      - ./jobs:/opt/jobs
+      - ./rules:/opt/rules
+      - ./data:/opt/data
+      - ./answers:/opt/answers
+    command: ["tail", "-f", "/dev/null"]
+
+volumes:
+  pg_data:
+  iceberg_catalog:
