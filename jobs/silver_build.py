@@ -1,7 +1,14 @@
 # -*- coding: utf-8 -*-
-"""silver_build.py — SILVER buoc 1: dung lai luoi o tu BRONZE roi chay parser BOQ
+"""silver_build.py — SILVER: dung lai luoi o tu BRONZE roi chay parser BOQ + engine gan ma
 BEN TRONG Spark qua applyInPandas (kien truc 'C' da chot).
 Moi (file, sheet) la 1 nhom doc lap => song song tu nhien.
+
+Sua theo bao cao review (21-22/07):
+  P0-2  amount = NULL khi khong co gia (truoc day ghi 0.0 -> lam lech moi phep AVG/MIN)
+  P0-3  them cot `level`     (de bai 6.2.3 — do sau cay phan cap)
+  P0-4  them cot `category_canonical` (de bai 6.2.5 — gop typo, vd 'M SHEET' + 'M-SHEET')
+  P0-5  them cot `is_in_scope` (co tinh KPI hay khong = is_priced)
+  P1-1/2 dong KHONG co gia: wg_l1/wg_l2 = 'NA', rule_T* = NULL  (khop bo dap an)
 Chay: docker compose exec spark spark-submit /opt/jobs/silver_build.py"""
 import pandas as pd
 from pyspark.sql import functions as F
@@ -27,17 +34,20 @@ ITEM_SCHEMA = StructType([
     StructField("source_sheet", StringType()), StructField("excel_row", IntegerType()),
     StructField("bill_code", StringType()), StructField("section_header", StringType()),
     StructField("item_ref", StringType()), StructField("item_code", StringType()),
-    StructField("category_raw", StringType()), StructField("description_en", StringType()),
+    StructField("category_raw", StringType()),
+    StructField("category_canonical", StringType()),
+    StructField("description_en", StringType()),
     StructField("description_vi", StringType()), StructField("unit_raw", StringType()),
     StructField("unit_canonical", StringType()), StructField("quantity", DoubleType()),
     StructField("rate_material", DoubleType()), StructField("rate_labour", DoubleType()),
     StructField("rate_total", DoubleType()), StructField("amount", DoubleType()),
     StructField("block_zone", StringType()), StructField("remark", StringType()),
     StructField("is_priced", BooleanType()), StructField("section_path", StringType()),
-    StructField("zone_hint", StringType()),
+    StructField("zone_hint", StringType()), StructField("level", IntegerType()),
 ])
 COLS = [f.name for f in ITEM_SCHEMA.fields]
 NUM_NULLABLE = ["quantity", "rate_material", "rate_labour", "rate_total"]
+INT_COLS = ["excel_row", "level"]
 CODE_COLS = ["T1", "T2", "T3", "T4", "T5", "wg_l1", "wg_l2", "class_code", "class_key",
              "rule_T1", "rule_T3", "rule_T4", "rule_T5", "rulebook_cn_version"]
 FULL_SCHEMA = StructType(ITEM_SCHEMA.fields +
@@ -45,6 +55,19 @@ FULL_SCHEMA = StructType(ITEM_SCHEMA.fields +
 FULL_COLS = COLS + CODE_COLS
 SIG = ["description_vi", "description_en", "parent_desc", "section_header",
        "bill_code", "source_sheet", "block_zone", "category_raw", "item_code", "zone_hint"]
+
+
+def _ep_kieu(df, cols):
+    """Ep kieu thong nhat cho DataFrame pandas truoc khi tra ve Spark."""
+    for c in INT_COLS:
+        df[c] = pd.to_numeric(df[c], errors="coerce").fillna(0).astype("int32")
+    for c in NUM_NULLABLE + ["amount"]:
+        df[c] = pd.to_numeric(df[c], errors="coerce").astype("float64")
+    df["is_priced"] = df["is_priced"].astype("bool")
+    for c in cols:
+        if c not in NUM_NULLABLE + ["amount", "is_priced"] + INT_COLS:
+            df[c] = df[c].fillna("").astype(str)
+    return df[cols]
 
 
 def parse_group(pdf):
@@ -60,14 +83,8 @@ def parse_group(pdf):
     for it in items:
         it["source_file"] = src
     out = pd.DataFrame(items, columns=COLS) if items else pd.DataFrame(columns=COLS)
-    out["excel_row"] = pd.to_numeric(out["excel_row"], errors="coerce").astype("int32")
-    for c in NUM_NULLABLE + ["amount"]:
-        out[c] = pd.to_numeric(out[c], errors="coerce").astype("float64")
-    out["is_priced"] = out["is_priced"].astype("bool")
-    for c in COLS:
-        if c not in NUM_NULLABLE + ["amount", "excel_row", "is_priced"]:
-            out[c] = out[c].astype("object").where(out[c].notna(), None).astype(str)
-    return out[COLS]
+    return _ep_kieu(out, COLS)
+
 
 def classify_group(pdf):
     """1 nhom = 1 (file, sheet): dung parent_desc theo dung logic classify_cn roi goi
@@ -95,16 +112,14 @@ def classify_group(pdf):
         rec["class_key"] = "-".join([v["T1"], v["T3"], v["T4"], v["T5"]])
         for f in ["T1", "T3", "T4", "T5"]:
             rec["rule_" + f] = trace.get(f, ("", ""))[0]
+        if not bool(r["is_priced"]):        # P1-1/2: dong khong gia -> khop bo dap an
+            rec["wg_l1"] = rec["wg_l2"] = "NA"
+            for f in ["T1", "T3", "T4", "T5"]:
+                rec["rule_" + f] = ""
         rec["rulebook_cn_version"] = rb.RULEBOOK_CN_VERSION
         out.append(rec)
     res = pd.DataFrame(out, columns=FULL_COLS)
-    res["excel_row"] = res["excel_row"].astype("int32")
-    res["is_priced"] = res["is_priced"].astype("bool")
-    for c in NUM_NULLABLE + ["amount"]:
-        res[c] = pd.to_numeric(res[c], errors="coerce").astype("float64")
-    for c in CODE_COLS:
-        res[c] = res[c].fillna("").astype(str)
-    return res[FULL_COLS]
+    return _ep_kieu(res, FULL_COLS)
 
 
 if __name__ == "__main__":
@@ -121,7 +136,6 @@ if __name__ == "__main__":
              .groupBy("source_file", "source_sheet")
              .applyInPandas(classify_group, FULL_SCHEMA))
 
-
     # NaN (pandas) -> NULL (SQL) cho cac cot so co the trong
     for c in NUM_NULLABLE:
         items = items.withColumn(c, F.when(F.isnan(F.col(c)), None).otherwise(F.col(c)))
@@ -130,15 +144,22 @@ if __name__ == "__main__":
             items = items.withColumn(f_.name, F.when(F.trim(F.col(f_.name)) == "", None)
                                      .otherwise(F.col(f_.name)))
 
+    # P0-2: khong co gia => amount NULL (khong phai 0.0)
+    items = items.withColumn("amount", F.when(F.col("is_priced"), F.col("amount")))
+    # P0-5: co tinh vao KPI hay khong
+    items = items.withColumn("is_in_scope", F.col("is_priced"))
+
     items.writeTo("lakehouse.silver.s_boq_item").using("iceberg").createOrReplace()
 
     df = spark.table("lakehouse.silver.s_boq_item")
     n = df.count()
     n_priced = df.filter("is_priced").count()
     tong = df.filter("is_priced").agg(F.sum("amount")).collect()[0][0]
-    print(f"\n=== SILVER s_boq_item ===\n  dong        = {n:,}   (ky vong 10.458)")
+    print(f"\n=== SILVER s_boq_item ===\n  cot         = {len(df.columns)}   (ky vong 40)")
+    print(f"  dong        = {n:,}   (ky vong 10.458)")
     print(f"  co gia      = {n_priced:,}   (ky vong 8.024)")
     print(f"  Sigma amount= {tong:,.0f}   (ky vong 3.487.539.341.531)")
+    print(f"  amount NULL = {df.filter('amount IS NULL').count():,}   (ky vong 2.434)")
     df.groupBy("project").agg(F.count("*").alias("dong"),
                               F.sum(F.when(F.col("is_priced"), 1).otherwise(0)).alias("co_gia"),
                               F.sum(F.when(F.col("is_priced"), F.col("amount"))).alias("sigma")

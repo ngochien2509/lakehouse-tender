@@ -1,8 +1,8 @@
 {
   "tang": "silver",
-  "thoi_diem": "2026-07-20T22:37:29.679564+07:00",
-  "so_kiem_tra": 20,
-  "so_dat": 20,
+  "thoi_diem": "2026-07-22T21:57:11.022180+07:00",
+  "so_kiem_tra": 25,
+  "so_dat": 25,
   "ket_qua": "PASS",
   "chi_tiet": [
     {
@@ -27,6 +27,16 @@
     },
     {
       "kiem_tra": "NOT NULL: s_boq_item.is_priced",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "NOT NULL: s_boq_item.is_in_scope",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "NOT NULL: s_boq_item.level",
       "dat": true,
       "so_o_sai": 0
     },
@@ -81,12 +91,27 @@
       "so_o_sai": 0
     },
     {
+      "kiem_tra": "category_canonical thuoc tap chuan (20 ma)",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
       "kiem_tra": "Don vi chuan hoa NOT NULL",
       "dat": true,
       "so_o_sai": 0
     },
     {
       "kiem_tra": "amount >= 0",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "amount co gia tri <=> dong co gia",
+      "dat": true,
+      "so_o_sai": 0
+    },
+    {
+      "kiem_tra": "is_in_scope == is_priced",
       "dat": true,
       "so_o_sai": 0
     },

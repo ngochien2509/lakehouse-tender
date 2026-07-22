@@ -2,6 +2,12 @@
 """ge_runner.py — KIEM THU DU LIEU bang Great Expectations (de bai 6.6).
 Doc bang Iceberg/Postgres bang Spark -> pandas -> validate -> ghi ket qua JSON.
 FAIL thi exit 1 de Airflow bao do va KHONG publish so ban.
+
+Sua theo bao cao review (22/07):
+  P0-1  tang SILVER doc tu vung ma THANG tu Rulebook (01_vocab), KHONG doc tu gold.dim_t*
+        => het phu thuoc nguoc; DAG chay tu moi truong trang van xanh.
+  P0-4  them phep kiem "category_canonical thuoc tap chuan" (ve con thieu cua de 6.6)
+  P0-2  them phep kiem "amount NULL <=> khong co gia" (khoa lai quy uoc NULL)
 Chay: docker compose exec spark spark-submit /opt/jobs/ge_runner.py <silver|gold|public>"""
 import json
 import os
@@ -9,6 +15,8 @@ import sys
 from datetime import datetime, timezone, timedelta
 
 import great_expectations as ge
+import openpyxl
+
 from spark_session import get_spark
 
 OUT = "/opt/expectations/results"
@@ -17,9 +25,39 @@ JDBC = "jdbc:postgresql://postgres:5432/serving"
 PROPS = {"user": os.environ.get("POSTGRES_USER", ""),
          "password": os.environ.get("POSTGRES_PASSWORD", ""),
          "driver": "org.postgresql.Driver"}
+RULES = os.path.join(os.environ.get("RULES_DIR", "/opt/rules"), "Rulebook_CodeNew_v1.0.xlsx")
+CAT_NGOAI_BANG = {"OTHER"}     # catch-all co that trong nguon, khong nam trong 02_cat
 KQ = []
 
 
+# ---------------------------------------------------------------- nguon chan ly
+def _sheet(ten):
+    wb = openpyxl.load_workbook(RULES, read_only=True, data_only=True)
+    it = wb[ten].iter_rows(values_only=True)
+    hdr = [str(c).strip() if c is not None else "" for c in next(it)]
+    out = [{hdr[i]: (str(r[i]).strip() if i < len(r) and r[i] is not None else "")
+            for i in range(len(hdr))}
+           for r in it if r and any(c is not None and str(c).strip() for c in r)]
+    wb.close()
+    return out
+
+
+def vocab_tu_rulebook():
+    """Tu vung ma doc THANG tu sheet 01_vocab — KHONG doc tu tang Gold, de tang Silver
+    khong phu thuoc nguoc vao tang sau no (bao cao review P0-1)."""
+    v = {}
+    for r in _sheet("01_vocab"):
+        v.setdefault(r["truong"], set()).add(r["ma"])
+    return v
+
+
+def cat_chuan():
+    """Tap category chuan = sheet 02_cat, ap dung chinh bang gop typo cua parser."""
+    from boq_parser import canon_category
+    return {canon_category(r["category_raw"]) for r in _sheet("02_cat")} | CAT_NGOAI_BANG
+
+
+# ---------------------------------------------------------------- helper kiem
 def kiem(nhan, res):
     ok = bool(res.success)
     n_bad = (res.result or {}).get("unexpected_count", 0)
@@ -28,22 +66,45 @@ def kiem(nhan, res):
     return ok
 
 
+def kiem_tay(nhan, dat, chi_tiet=""):
+    """Phep kiem tu viet (khong dung API GE) — cho cac rang buoc lien cot."""
+    KQ.append({"kiem_tra": nhan, "dat": bool(dat), "so_o_sai": 0 if dat else 1})
+    print(f"  [{'OK ' if dat else 'SAI'}] {nhan}" + (f"  {chi_tiet}" if chi_tiet else ""))
+    return bool(dat)
+
+
+# ---------------------------------------------------------------- SILVER
 def silver(spark):
     s = ge.from_pandas(spark.table("lakehouse.silver.s_boq_item").toPandas())
     ok = True
     for c in ["project", "source_file", "source_sheet", "excel_row", "is_priced",
-              "T1", "T2", "T3", "T4", "T5"]:
+              "is_in_scope", "level", "T1", "T2", "T3", "T4", "T5"]:
         ok &= kiem(f"NOT NULL: s_boq_item.{c}", s.expect_column_values_to_not_be_null(c))
     ok &= kiem("Khoa tu nhien duy nhat (project+file+sheet+row)",
                s.expect_compound_columns_to_be_unique(
                    ["project", "source_file", "source_sheet", "excel_row"]))
-    vocab = {t: {r["code"] for r in spark.table(f"lakehouse.gold.dim_{t.lower()}")
-                 .select("code").collect()} for t in ["T1", "T3", "T4", "T5"]}
+
+    vocab = {t: v for t, v in vocab_tu_rulebook().items() if t in ("T1", "T3", "T4", "T5")}
     for t, tap in vocab.items():
         ok &= kiem(f"{t} thuoc tu vung chuan ({len(tap)} ma)",
                    s.expect_column_values_to_be_in_set(t, sorted(tap)))
+
+    tap_cat = cat_chuan()
+    ok &= kiem(f"category_canonical thuoc tap chuan ({len(tap_cat)} ma)",
+               s.expect_column_values_to_be_in_set("category_canonical", sorted(tap_cat)))
+
     ok &= kiem("Don vi chuan hoa NOT NULL", s.expect_column_values_to_not_be_null("unit_canonical"))
     ok &= kiem("amount >= 0", s.expect_column_values_to_be_between("amount", min_value=0))
+
+    # P0-2: quy uoc NULL — chi dong CO GIA moi co amount
+    n_amt = int(s["amount"].notna().sum())
+    n_priced = int(s["is_priced"].astype(bool).sum())
+    ok &= kiem_tay("amount co gia tri <=> dong co gia", n_amt == n_priced,
+                   f"(amount NOT NULL={n_amt:,} · co gia={n_priced:,})")
+    # P0-5: co tinh KPI = co gia
+    n_scope = int(s["is_in_scope"].astype(bool).sum())
+    ok &= kiem_tay("is_in_scope == is_priced", n_scope == n_priced,
+                   f"(in_scope={n_scope:,} · co gia={n_priced:,})")
 
     p = ge.from_pandas(spark.table("lakehouse.silver.s_project").toPandas())
     ok &= kiem("region thuoc {Bac,Trung,Nam}",
@@ -53,9 +114,9 @@ def silver(spark):
     return ok
 
 
+# ---------------------------------------------------------------- GOLD
 def gold(spark):
-    f = spark.table("lakehouse.gold.fact_boq_item").toPandas()
-    gf = ge.from_pandas(f)
+    gf = ge.from_pandas(spark.table("lakehouse.gold.fact_boq_item").toPandas())
     ok = True
     for t in ["t1", "t3", "t4", "t5"]:
         khoa = {r[f"{t}_key"] for r in
@@ -83,35 +144,32 @@ def gold(spark):
     for r in fact_bt:
         bt, a = r["building_type"], float(r["sum(amount)"])
         b = float(wg_bt.get(bt, 0.0))
-        dat = abs(a - b) <= 1.0
-        KQ.append({"kiem_tra": f"Sigma nhom = Sigma fact ({bt})", "dat": dat,
-                   "so_o_sai": 0 if dat else 1})
-        print(f"  [{'OK ' if dat else 'SAI'}] Sigma nhom = Sigma fact ({bt}): "
-              f"lech {abs(a-b):,.2f} VND")
-        ok &= dat
+        ok &= kiem_tay(f"Sigma nhom = Sigma fact ({bt})", abs(a - b) <= 1.0,
+                       f"lech {abs(a - b):,.2f} VND")
     return ok
 
 
+# ---------------------------------------------------------------- PUBLIC
 def public(spark):
     ok = True
     for bang, cot in [("p_agg_project", ["don_gia_m2", "cfa_m2", "tong_amount"]),
                       ("p_agg_proj_wg", ["don_gia_m2", "sum_cfa", "tong_amount"])]:
         d = ge.from_pandas(spark.read.jdbc(JDBC, bang, properties=PROPS).toPandas())
         for c in cot:
-            ok &= kiem(f"{bang}.{c} > 0", d.expect_column_values_to_be_between(c, min_value=0.000001))
+            ok &= kiem(f"{bang}.{c} > 0",
+                       d.expect_column_values_to_be_between(c, min_value=0.000001))
         ok &= kiem(f"{bang}.published_at NOT NULL",
                    d.expect_column_values_to_not_be_null("published_at"))
     n = spark.read.jdbc(JDBC, "p_agg_project", properties=PROPS).count()
-    dat = n == 5
-    KQ.append({"kiem_tra": "p_agg_project du 5 du an", "dat": dat, "so_o_sai": 0 if dat else 1})
-    print(f"  [{'OK ' if dat else 'SAI'}] p_agg_project du 5 du an (co {n})")
-    return ok and dat
+    ok &= kiem_tay("p_agg_project du 5 du an", n == 5, f"(co {n})")
+    return ok
 
 
 if __name__ == "__main__":
     tang = sys.argv[1] if len(sys.argv) > 1 else "silver"
     spark = get_spark(f"ge_{tang}")
     spark.sparkContext.setLogLevel("ERROR")
+    spark.sparkContext.addPyFile("/opt/jobs/boq_parser.py")
     print(f"=== GREAT EXPECTATIONS — tang {tang.upper()} ===")
     ok = {"silver": silver, "gold": gold, "public": public}[tang](spark)
     os.makedirs(OUT, exist_ok=True)

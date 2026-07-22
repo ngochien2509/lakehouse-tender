@@ -38,6 +38,24 @@ def to_num(v):
     except ValueError:
         return None
 
+# ---- Chuan hoa ma category (de bai 6.2.5: "fuzzy normalize... gop typo") ----
+# Bang 02_cat cua Rulebook liet ke CA 'M SHEET' lan 'M-SHEET' (cung ra SS/ROF/MROF)
+# => luat gan ma khong sai, nhung THONG KE bi tach 2 nhom. Cot canonical gop chung lai.
+CATEGORY_MAP = {
+    "M SHEET": "M-SHEET",       # ca THAT trong 5 file mau (58 + 2 dong)
+    "MEVS": "MVES",             # 3 ca de bai neu dich danh (phong bo du lieu lon hon)
+    "INFRA": "INFRAS",
+    "ULTILITY": "UTILITY",
+}
+
+
+def canon_category(c):
+    """Chuan hoa: bo khoang trang thua + viet hoa + gop typo theo bang tren."""
+    c = re.sub(r"\s+", " ", clean(c)).upper()
+    if not c:
+        return ""
+    return CATEGORY_MAP.get(c, c)
+
 
 UNIT_MAP = {"nr": "nos", "no": "nos", "nos": "nos", "nos.": "nos", "cai": "nos",
             "cái": "nos", "piece": "nos", "pcs": "nos", "md": "m", "m": "m",
@@ -277,6 +295,7 @@ def parse_sheet(label, name, rows):
             "item_ref": clean(get(row, cmap, "ref")),
             "item_code": clean(get(row, cmap, "code")),
             "category_raw": clean(get(row, cmap, "category")),
+            "category_canonical": canon_category(get(row, cmap, "category")),
             "description_en": en, "description_vi": vi,
             "unit_raw": unit, "unit_canonical": canon_unit(unit),
             "quantity": qty,
@@ -288,6 +307,7 @@ def parse_sheet(label, name, rows):
             "section_path": spath,
             "zone_hint": zone_hint_of(spath, en, vi),
             "is_priced": bool(line_amt),
+            "level": cur_level,
         })
         if qty is not None and rate_tot is not None and amt is not None:
             res["row_checked"] += 1

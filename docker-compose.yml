@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: postgres
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - pg_data:/var/lib/postgresql/data
       - ./conf/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
@@ -22,7 +22,7 @@ services:
     container_name: lh-iceberg-rest
     user: "0:0"
     ports:
-      - "8181:8181"
+      - "127.0.0.1:8181:8181"
     environment:
       CATALOG_URI: jdbc:sqlite:/catalog/iceberg_catalog.db
       CATALOG_WAREHOUSE: s3://${S3_BUCKET}/warehouse
@@ -52,6 +52,13 @@ services:
       AWS_REGION: ${AWS_REGION}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+      SUPABASE_HOST: ${SUPABASE_HOST}
+      SUPABASE_PORT: ${SUPABASE_PORT}
+      SUPABASE_DB: ${SUPABASE_DB}
+      SUPABASE_USER: ${SUPABASE_USER}
+      SUPABASE_PASSWORD: ${SUPABASE_PASSWORD}
+
 
     volumes:
       - ./jobs:/opt/jobs
