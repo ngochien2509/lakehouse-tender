@@ -1,0 +1,96 @@
+{
+  "app": "superset",
+  "entrypoints": {
+    "preamble": {
+      "css": [],
+      "js": [
+        "/static/assets/vendors.6f4ecbc3d2e23e236060.entry.js",
+        "/static/assets/3185.f10541918219d72b470f.entry.js",
+        "/static/assets/1203.a1e986c5d8f5a4c4375a.entry.js",
+        "/static/assets/616.aaf90cc338207fd30e75.entry.js",
+        "/static/assets/preamble.541b447d633f63793b80.entry.js"
+      ]
+    },
+    "theme": {
+      "css": [],
+      "js": [
+        "/static/assets/vendors.6f4ecbc3d2e23e236060.entry.js",
+        "/static/assets/3185.f10541918219d72b470f.entry.js",
+        "/static/assets/theme.3a782859abcc2aa46acc.entry.js"
+      ]
+    },
+    "menu": {
+      "css": [
+        "/static/assets/8706.2fc3b30208b294cc6ba1.entry.css"
+      ],
+      "js": [
+        "/static/assets/vendors.6f4ecbc3d2e23e236060.entry.js",
+        "/static/assets/3185.f10541918219d72b470f.entry.js",
+        "/static/assets/1203.a1e986c5d8f5a4c4375a.entry.js",
+        "/static/assets/8706.2fc3b30208b294cc6ba1.entry.js",
+        "/static/assets/616.aaf90cc338207fd30e75.entry.js",
+        "/static/assets/8115.31bf1fcc472d72a6270f.entry.js",
+        "/static/assets/6707.08778436e91c428e3527.entry.js",
+        "/static/assets/8085.c5d23c3362fb296eff10.entry.js",
+        "/static/assets/menu.23855401396a70c4c511.entry.js"
+      ]
+    },
+    "spa": {
+      "css": [
+        "/static/assets/8706.2fc3b30208b294cc6ba1.entry.css"
+      ],
+      "js": [
+        "/static/assets/vendors.6f4ecbc3d2e23e236060.entry.js",
+        "/static/assets/thumbnail.d2d9af4299dc7f1629b5.entry.js",
+        "/static/assets/3185.f10541918219d72b470f.entry.js",
+        "/static/assets/952.fcf16880ee68d8064d11.entry.js",
+        "/static/assets/1203.a1e986c5d8f5a4c4375a.entry.js",
+        "/static/assets/8706.2fc3b30208b294cc6ba1.entry.js",
+        "/static/assets/5037.d56aa78e5779995d016c.entry.js",
+        "/static/assets/1541.56876400fc511af10839.entry.js",
+        "/static/assets/2290.4aef28ca85361c2fdbd3.entry.js",
+        "/static/assets/7634.0acd07e01787179c928e.entry.js",
+        "/static/assets/616.aaf90cc338207fd30e75.entry.js",
+        "/static/assets/8115.31bf1fcc472d72a6270f.entry.js",
+        "/static/assets/6934.077b5096cc1b4e5bbae9.entry.js",
+        "/static/assets/180.cccdbd54beda6503b6cf.entry.js",
+        "/static/assets/6707.08778436e91c428e3527.entry.js",
+        "/static/assets/5352.109b82cfc6d6b48d9ba0.entry.js",
+        "/static/assets/8085.c5d23c3362fb296eff10.entry.js",
+        "/static/assets/2795.7254d7e041dcada90621.entry.js",
+        "/static/assets/spa.ccb31556841c3c4a0404.entry.js"
+      ]
+    },
+    "embedded": {
+      "css": [
+        "/static/assets/8706.2fc3b30208b294cc6ba1.entry.css"
+      ],
+      "js": [
+        "/static/assets/vendors.6f4ecbc3d2e23e236060.entry.js",
+        "/static/assets/thumbnail.d2d9af4299dc7f1629b5.entry.js",
+        "/static/assets/3185.f10541918219d72b470f.entry.js",
+        "/static/assets/952.fcf16880ee68d8064d11.entry.js",
+        "/static/assets/1203.a1e986c5d8f5a4c4375a.entry.js",
+        "/static/assets/8706.2fc3b30208b294cc6ba1.entry.js",
+        "/static/assets/5037.d56aa78e5779995d016c.entry.js",
+        "/static/assets/1541.56876400fc511af10839.entry.js",
+        "/static/assets/2290.4aef28ca85361c2fdbd3.entry.js",
+        "/static/assets/616.aaf90cc338207fd30e75.entry.js",
+        "/static/assets/8115.31bf1fcc472d72a6270f.entry.js",
+        "/static/assets/6934.077b5096cc1b4e5bbae9.entry.js",
+        "/static/assets/180.cccdbd54beda6503b6cf.entry.js",
+        "/static/assets/88.fdc52b4840e72719ea67.entry.js",
+        "/static/assets/5352.109b82cfc6d6b48d9ba0.entry.js",
+        "/static/assets/embedded.a38c0fa3f92283e8a28b.entry.js"
+      ]
+    },
+    "service-worker": {
+      "css": [],
+      "js": [
+        "/static/assets/vendors.6f4ecbc3d2e23e236060.entry.js",
+        "/static/assets/3185.f10541918219d72b470f.entry.js",
+        "/static/assets/../service-worker.js"
+      ]
+    }
+  }
+}

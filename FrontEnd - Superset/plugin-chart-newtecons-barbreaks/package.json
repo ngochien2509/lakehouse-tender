@@ -1,0 +1,15 @@
+{
+  "name": "@superset-ui/plugin-chart-newtecons-barbreaks",
+  "version": "0.1.0",
+  "description": "Newtecons Bar (Axis Breaks) — grouped bar ECharts 6: axis breaks, gradient, elasticOut, HUB palette",
+  "sideEffects": false,
+  "main": "lib/index.js",
+  "module": "esm/index.js",
+  "files": [
+    "esm",
+    "lib"
+  ],
+  "dependencies": {
+    "echarts": "^6.1.0"
+  }
+}

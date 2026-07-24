@@ -5,3 +5,13 @@ logs/
 *.log
 _run*.log
 
+# ── HUB (frontend + backend + Superset) ──
+node_modules/
+.next/
+.pytest_cache/
+.env.local
+.superset-src/
+.claude/settings.local.json
+.qodo/
+.DS_Store
+
