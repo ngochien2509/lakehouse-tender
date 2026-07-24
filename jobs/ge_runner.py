@@ -25,7 +25,7 @@ JDBC = "jdbc:postgresql://postgres:5432/serving"
 PROPS = {"user": os.environ.get("POSTGRES_USER", ""),
          "password": os.environ.get("POSTGRES_PASSWORD", ""),
          "driver": "org.postgresql.Driver"}
-RULES = os.path.join(os.environ.get("RULES_DIR", "/opt/rules"), "Rulebook_CodeNew_v1.0.xlsx")
+RULES = os.path.join(os.environ.get("RULES_DIR", "/opt/rules"), "Rulebook_CodeNew_v1.1.xlsx")
 CAT_NGOAI_BANG = {"OTHER"}     # catch-all co that trong nguon, khong nam trong 02_cat
 KQ = []
 

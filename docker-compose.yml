@@ -64,6 +64,11 @@ services:
       TRINO_USER: ${TRINO_USER}
       TRINO_PASSWORD: ${TRINO_PASSWORD}
 
+      AF_SFTP_HOST: ${AF_SFTP_HOST}
+      AF_SFTP_PORT: ${AF_SFTP_PORT}
+      AF_SFTP_USER: ${AF_SFTP_USER}
+      AF_SFTP_PASSWORD: ${AF_SFTP_PASSWORD}
+
 
     volumes:
       - ./jobs:/opt/jobs

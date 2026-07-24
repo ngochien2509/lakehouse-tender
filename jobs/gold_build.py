@@ -13,7 +13,7 @@ from pyspark.sql.types import (StructType, StructField, StringType, IntegerType,
 
 from spark_session import get_spark
 
-RULES = os.path.join(os.environ.get("RULES_DIR", "/opt/rules"), "Rulebook_CodeNew_v1.0.xlsx")
+RULES = os.path.join(os.environ.get("RULES_DIR", "/opt/rules"), "Rulebook_CodeNew_v1.1.xlsx")
 FACETS = ["T1", "T3", "T4", "T5"]
 BANDS = [(1, "<5", None, 5.0), (2, "5–6", 5.0, 6.0), (3, "6–7", 6.0, 7.0), (4, "≥7", 7.0, None)]
 

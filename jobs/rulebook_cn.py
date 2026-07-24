@@ -1,24 +1,30 @@
 # -*- coding: utf-8 -*-
 """
-rulebook_cn.py — ENGINE GÁN MÃ RULES-AS-DATA theo bộ Code-New (BAN HÀNH CN-1.0.0)
+rulebook_cn2.py — ENGINE GÁN MÃ v2, bộ Code-New CN-1.1.0
 ================================================================================
-NGUỒN LUẬT DUY NHẤT: 1_Codebook/Rulebook_CodeNew_v1.0.xlsx (chủ đồ án duyệt 2026-07-19).
+NGUỒN LUẬT DUY NHẤT: 1_Codebook/Rulebook_CodeNew_v1.1.xlsx
 Engine KHÔNG chứa luật nghiệp vụ nào trong code — sửa bảng là đổi hành vi.
+Từ v1.1, câu đó THÀNH SỰ THẬT: ZONE_HINT_MAP đã chuyển vào sheet 10_zonehint.
 
-3 LÁ CHẮN NẰM TRONG ENGINE (không phụ thuộc nội dung bảng):
-  1. Mọi từ khoá biên dịch thành regex RANH GIỚI TỪ (?<!\\w)kw(?!\\w) — cấm chuỗi con
-     (bug 'ốp' ⊂ 'cốp pha' 223 item/79,1 tỷ của hệ cũ không thể tái phát).
-  2. First-match-wins theo cột uu_tien — tất định; đổi thứ tự = đổi hành vi (golden giữ).
-  3. Liên thông (05_lien_thong) CHỈ ĐIỀN ô trống hoặc OTH/OTHR — không đè mã thật,
-     không đè XX/XXX/ZZZ.
+GIỮ NGUYÊN từ v1.0 — 3 LÁ CHẮN:
+  1. Mọi từ khoá biên dịch thành regex RANH GIỚI TỪ (?<!\\w)kw(?!\\w) — cấm chuỗi con.
+  2. First-match-wins theo cột uu_tien — tất định; mỗi ô mã truy về ĐÚNG MỘT dòng luật.
+  3. Liên thông CHỈ ĐIỀN ô trống hoặc OTH/OTHR — không đè mã thật, không đè XX/XXX/ZZZ.
+
+MỚI ở v2 — 2 năng lực, cả hai đều là DỮ LIỆU:
+  A. Cột `nguon` (04_keyword): whitelist nguồn tín hiệu mỗi luật được phép khớp,
+     giá trị trong {desc, seg, parent, section, sheet}, phân cách ';'.
+     Ô RỖNG = mọi nguồn = hành vi v1.0. Sinh ra để chặn ổ lỗi "tên mục cha nuốt
+     mọi vật liệu" — vật liệu là thuộc tính của DÒNG, không phải của gói thầu.
+  B. Cột `loai_tru` (04_keyword): điều kiện PHỦ ĐỊNH, cùng cú pháp và cùng cơ chế
+     ranh giới từ. Luật KHÔNG áp dụng nếu văn bản khớp bất kỳ mẫu nào.
+     Sinh ra để thu hẹp luật quá rộng mà không phải xoá từ khoá đang đúng chỗ khác.
 
 Luồng: 02_cat → 03_costcode → 04_keyword (T1→T5→T4→T3) → 07_block (T2)
        → 05_lien_thong (lặp ≤3 vòng) → 06_default → ASSERT NOT NULL + vocab.
-Nguồn tín hiệu: desc → parent_desc → section_header → bill/sheet (+ seg cost-code, zone_hint).
 
-Chạy TRƯỚC khi dùng: PYTHONUTF8=1 python test_rulebook_cn.py  (engine + golden 64 case)
-Pipeline: classify_cn.py. Gate: verify_gate_cn.py (parity với bản mô phỏng đã duyệt).
-Song song, KHÔNG đụng hệ v3.1.0 (rulebook.py/classify.py) đang phục vụ audit v4.
+Chạy TRƯỚC khi dùng: PYTHONUTF8=1 python -m v11.test_v11
+Song song, KHÔNG đụng rulebook_cn.py (v1.0) — hai hệ cùng tồn tại để so sánh.
 """
 import os
 import re
@@ -28,16 +34,14 @@ import openpyxl
 
 import paths
 
-RULEBOOK_CN_VERSION = "CN-1.0.0"
-RULES_XLSX = os.path.join(paths.CODEBOOK, "Rulebook_CodeNew_v1.0.xlsx")
+RULEBOOK_CN_VERSION = "CN-1.1.0"
+RULES_XLSX = os.path.join(paths.CODEBOOK, "Rulebook_CodeNew_v1.1.xlsx")
 
 FIELDS = ["T1", "T2", "T3", "T4", "T5"]
-NO_OVERRIDE = {"XX", "XXX", "ZZZ"}          # "không áp dụng" là quyết định — không đè
-FILLABLE = {None, "", "OTH", "OTHR"}         # liên thông được điền vào các trạng thái này
+NO_OVERRIDE = {"XX", "XXX", "ZZZ"}
+FILLABLE = {None, "", "OTH", "OTHR"}
 
-# zone_hint (token chuẩn hoá từ parser) -> T3. Bảng nhỏ, gắn với parser nên để engine-level.
-ZONE_HINT_MAP = [("PARKING", "BAS"), ("RAMP", "BAS"), ("CORE", "SUP"), ("ROOF", "ROF"),
-                 ("BASEMENT", "BAS"), ("FOUNDATION", "BAS"), ("PODIUM", "POD"), ("FLOOR", "SUP")]
+NGUON_HOP_LE = {"desc", "seg", "parent", "section", "sheet"}
 
 
 def compile_kw(words):
@@ -102,8 +106,17 @@ def _load(path=RULES_XLSX):
             R["seg_mat"].append((r["khoa"], r["T5"]))
     kw = collections.defaultdict(list)
     for r in _sheet_dicts(wb, "04_keyword"):
+        nguon = {x.strip() for x in r.get("nguon", "").split(";") if x.strip()}
+        la = nguon - NGUON_HOP_LE
+        if la:
+            raise ValueError(f"Luat {r['id']}: nguon la {sorted(la)} "
+                             f"(hop le: {sorted(NGUON_HOP_LE)})")
+        lt = r.get("loai_tru", "").strip()
         kw[(r["truong"], r["gate_T1"])].append(
-            (int(float(r["uu_tien"])), r["id"], r["ma_dich"], compile_kw(r["tu_khoa"].split("|"))))
+            (int(float(r["uu_tien"])), r["id"], r["ma_dich"],
+             compile_kw(r["tu_khoa"].split("|")),
+             nguon,                                     # rong = moi nguon = hanh vi v1.0
+             compile_kw(lt.split("|")) if lt else []))
     for k in kw:
         kw[k].sort(key=lambda x: (x[0], x[1]))
     R["kw"] = kw
@@ -125,6 +138,9 @@ def _load(path=RULES_XLSX):
                  for r in _sheet_dicts(wb, "08_dashboard")]
     R["dash"].sort(key=lambda x: x[0])
     R["golden"] = _sheet_dicts(wb, "09_golden")
+    R["zonehint"] = [(r["token"], r["ma_T3"])
+                     for r in sorted(_sheet_dicts(wb, "10_zonehint"),
+                                     key=lambda x: int(float(x["thu_tu"])))]
     wb.close()
     return R
 
@@ -165,15 +181,27 @@ def parse_cost_code(code):
 
 
 def _kw_first(R, truong, gate, texts):
+    """LÁ CHẮN 2 — first-match-wins theo uu_tien, duyệt NGUỒN ngoài / LUẬT trong.
+
+    v2 thêm 2 lớp chặn, cả hai đều là thuộc tính CỦA TỪNG LUẬT:
+      - `nguon` rỗng  => luật xét trên mọi nguồn (hành vi v1.0)
+        `nguon` có giá trị => luật CHỈ được xét trên các nguồn đó
+      - `loai_tru` khớp => luật bị chặn, đi tiếp luật sau (KHÔNG dừng cả vòng)
+    """
     rl = R["kw"].get((truong, gate), [])
     if not rl:
         return None, None, None
     for tag, text in texts:
         if not text:
             continue
-        for _, rid, ma, pats in rl:          # LÁ CHẮN 2 — first-match-wins theo uu_tien
-            if hit(text, pats):
-                return ma, rid, tag
+        for _, rid, ma, pats, nguon, loai_tru in rl:
+            if nguon and tag not in nguon:
+                continue
+            if not hit(text, pats):
+                continue
+            if loai_tru and hit(text, loai_tru):
+                continue
+            return ma, rid, tag
     return None, None, None
 
 
@@ -262,7 +290,7 @@ def classify_row(row, trace=None):
         if ma: v["T3"] = ma; tr("T3", rid, tag)
     if v["T3"] is None:
         hints = set(_g(row, "zone_hint").split("|")) - {""}
-        for tok, z in ZONE_HINT_MAP:
+        for tok, z in R["zonehint"]:
             if tok in hints:
                 v["T3"] = z; tr("T3", "ZHINT-" + tok, "hint"); break
     if v["T3"] is None:

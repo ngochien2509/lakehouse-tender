@@ -1,11 +1,11 @@
 ﻿t3_key,code,label_vi,loai,ghi_chu,n_obs,status
-1,BAS,Phần ngầm (hầm + móng),THUC,đã chốt: đọc là PHẦN NGẦM,2569,current
+1,BAS,Phần ngầm (hầm + móng),THUC,đã chốt: đọc là PHẦN NGẦM,2597,current
 2,POD,Khối đế,THUC,,21,current
-3,SUP,Phần thân,THUC,,2907,current
-4,ROF,Mái,THUC,,765,current
-5,FAC,Mặt đứng / Vỏ bao che,THUC,,462,current
-6,SIT,Hạ tầng / ngoài nhà,THUC,,520,current
-7,LND,Cảnh quan / Sân vườn,THUC,,102,current
-8,ANC,Công trình phụ trợ,THUC,,168,current
-9,ZZZ,Áp dụng toàn dự án,ESCAPE,,75,current
-10,XXX,Không áp dụng,ESCAPE,,435,current
+3,SUP,Phần thân,THUC,,2974,current
+4,ROF,Mái,THUC,,745,current
+5,FAC,Mặt đứng / Vỏ bao che,THUC,,530,current
+6,SIT,Hạ tầng / ngoài nhà,THUC,,410,current
+7,LND,Cảnh quan / Sân vườn,THUC,,101,current
+8,ANC,Công trình phụ trợ,THUC,,175,current
+9,ZZZ,Áp dụng toàn dự án,ESCAPE,,81,current
+10,XXX,Không áp dụng,ESCAPE,,390,current

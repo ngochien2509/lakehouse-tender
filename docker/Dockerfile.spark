@@ -1,4 +1,11 @@
-# Tang 1: dung image co san curl de tai JAR (image spark khong chac co curl)
+# ============================================================================
+# Dockerfile.spark — image Spark cua lakehouse-tender
+#   Tang 1: tai san cac JAR can thiet (Iceberg + Postgres JDBC)
+#   Tang 2: Spark 3.5.8 + JAR nuong san + thu vien Python
+# Nguyen tac: JAR & thu vien BAKE vao image (cam --packages luc chay).
+# ============================================================================
+
+# ---- Tang 1: dung image co san curl de tai JAR ----
 FROM curlimages/curl:latest AS jars
 ARG ICEBERG=1.10.1
 WORKDIR /jars
@@ -6,11 +13,24 @@ RUN curl -fsSLO https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-spark-
  && curl -fsSLO https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-aws-bundle/${ICEBERG}/iceberg-aws-bundle-${ICEBERG}.jar \
  && curl -fsSLO https://repo1.maven.org/maven2/org/postgresql/postgresql/42.7.7/postgresql-42.7.7.jar
 
-# Tang 2: Spark 3.5.8 (Scala 2.12 + Java 17) + JAR da nuong san
+# ---- Tang 2: Spark 3.5.8 (Scala 2.12 + Java 17) ----
 FROM apache/spark:3.5.8-scala2.12-java17-python3-ubuntu
 COPY --from=jars /jars/*.jar /opt/spark/jars/
+
 USER root
-RUN pip3 install --no-cache-dir numpy==1.26.4 openpyxl==3.1.5 pandas==2.0.3 \
-    pyarrow==14.0.2 great_expectations==0.18.22
+# Thu vien Python — GHIM CA CUM trong 1 lenh (numpy<2 phai di cung pandas 2.0.3):
+#   numpy/pandas/pyarrow : parser BOQ chay trong applyInPandas
+#   openpyxl             : doc Excel o Bronze
+#   great_expectations   : kiem thu du lieu (de bai 6.6), pin 0.18.x
+#   paramiko             : SFTP nap DAG len Airflow lop (cong 2222)
+#   boto3                : client S3 (probe MinIO tu trong container)
+RUN pip3 install --no-cache-dir \
+    numpy==1.26.4 \
+    pandas==2.0.3 \
+    pyarrow==14.0.2 \
+    openpyxl==3.1.5 \
+    great_expectations==0.18.22 \
+    paramiko==3.4.1 \
+    boto3==1.34.162
 
 USER 185
