@@ -1,14 +1,7 @@
 # -*- coding: utf-8 -*-
 """silver_build.py — SILVER: dung lai luoi o tu BRONZE roi chay parser BOQ + engine gan ma
 BEN TRONG Spark qua applyInPandas (kien truc 'C' da chot).
-Moi (file, sheet) la 1 nhom doc lap => song song tu nhien.
-
-Sua theo bao cao review (21-22/07):
-  P0-2  amount = NULL khi khong co gia (truoc day ghi 0.0 -> lam lech moi phep AVG/MIN)
-  P0-3  them cot `level`     (de bai 6.2.3 — do sau cay phan cap)
-  P0-4  them cot `category_canonical` (de bai 6.2.5 — gop typo, vd 'M SHEET' + 'M-SHEET')
-  P0-5  them cot `is_in_scope` (co tinh KPI hay khong = is_priced)
-  P1-1/2 dong KHONG co gia: wg_l1/wg_l2 = 'NA', rule_T* = NULL  (khop bo dap an)
+Danh muc du an lay tu projects.py (nguon su that) => them du an moi khong sua file nay.
 Chay: docker compose exec spark spark-submit /opt/jobs/silver_build.py"""
 import pandas as pd
 from pyspark.sql import functions as F
@@ -17,17 +10,9 @@ from pyspark.sql.types import (StructType, StructField, StringType, IntegerType,
 
 from boq_parser import parse_sheet
 import rulebook_cn as rb
+from projects import BOQ2LABEL as FILE2PROJ           # danh muc du an (nguon su that)
 
 from spark_session import get_spark
-
-# ten file BOQ -> nhan du an (giu dung nhan cua bo doi soat)
-FILE2PROJ = {
-    "20250703_Mizuki CC5-BOQ-Main contract.xlsx": "Mizuki CC5",
-    "BOQ GLOBAL CITY CT3_KC.xlsx": "Global City CT3",
-    "BOQ_Thuan Dao.xlsx": "Thuan Dao",
-    "BOQ_Yen Phong ESR.xlsx": "Yen Phong ESR",
-    "MAPLETREE BAC GIANG-BOQ (Builder works)- TKKT PLOT B_D.xlsx": "Mapletree BG",
-}
 
 ITEM_SCHEMA = StructType([
     StructField("project", StringType()), StructField("source_file", StringType()),
@@ -127,7 +112,7 @@ if __name__ == "__main__":
     spark.sparkContext.setLogLevel("WARN")
     spark.sql("CREATE NAMESPACE IF NOT EXISTS lakehouse.silver")
 
-    for f in ["boq_parser.py", "rulebook_cn.py", "paths.py"]:
+    for f in ["boq_parser.py", "rulebook_cn.py", "paths.py", "projects.py"]:
         spark.sparkContext.addPyFile("/opt/jobs/" + f)
 
     grid = spark.table("lakehouse.bronze.b_boq_raw_grid")
@@ -136,7 +121,6 @@ if __name__ == "__main__":
              .groupBy("source_file", "source_sheet")
              .applyInPandas(classify_group, FULL_SCHEMA))
 
-    # NaN (pandas) -> NULL (SQL) cho cac cot so co the trong
     for c in NUM_NULLABLE:
         items = items.withColumn(c, F.when(F.isnan(F.col(c)), None).otherwise(F.col(c)))
     for f_ in FULL_SCHEMA.fields:                      # '' la "khong co du lieu" -> NULL (dung DD)
@@ -144,10 +128,8 @@ if __name__ == "__main__":
             items = items.withColumn(f_.name, F.when(F.trim(F.col(f_.name)) == "", None)
                                      .otherwise(F.col(f_.name)))
 
-    # P0-2: khong co gia => amount NULL (khong phai 0.0)
-    items = items.withColumn("amount", F.when(F.col("is_priced"), F.col("amount")))
-    # P0-5: co tinh vao KPI hay khong
-    items = items.withColumn("is_in_scope", F.col("is_priced"))
+    items = items.withColumn("amount", F.when(F.col("is_priced"), F.col("amount")))   # P0-2
+    items = items.withColumn("is_in_scope", F.col("is_priced"))                        # P0-5
 
     items.writeTo("lakehouse.silver.s_boq_item").using("iceberg").createOrReplace()
 

@@ -1,22 +1,15 @@
 # -*- coding: utf-8 -*-
 """silver_project.py — SILVER: dung s_project tu bronze.b_project_meta_raw.
+Duyet FILE THUC TE co trong Bronze (khong duyet dict cung) => chiu duoc du an moi.
+Nhan du an lay tu projects.py; file chua dang ky -> canh bao + bo qua.
 Chi lay SHEET DAU TIEN CON HIEN THI moi file (2 file co sheet an chua du an khac).
-Du lieu ti hon (5 du an / 1.313 o) => xu ly ngay tren driver, khong can phan tan.
 Chay: docker compose exec spark spark-submit /opt/jobs/silver_project.py"""
 from pyspark.sql import functions as F
 from pyspark.sql.types import (StructType, StructField, StringType, IntegerType, DoubleType)
 
 from meta_parser import build_project
+from projects import META2LABEL, YEAR_FROM_FILENAME
 from spark_session import get_spark
-
-FILE2PROJ = {
-    "CC5- TH THONGTIN.xlsx": "Mizuki CC5",
-    "Global City_CT3_Tong hop thong tin_20260326.xlsx": "Global City CT3",
-    "TH THÔNG TIN DA_BWID ESR.xlsx": "Yen Phong ESR",
-    "TH THÔNG TIN DA_BWID THUAN DAO.xlsx": "Thuan Dao",
-    "TH THÔNG TIN DA_MAPLETREE.xlsx": "Mapletree BG",
-}
-YEAR_FROM_FILENAME = {"Global City CT3": 2026}      # token 20260326, khong co ngay trong o
 
 SCHEMA = StructType([
     StructField("project_id", StringType()), StructField("project_name", StringType()),
@@ -40,7 +33,7 @@ if __name__ == "__main__":
                 .orderBy("source_file", "row_idx", "col_idx"))
 
     by_file = {}
-    for r in cells_df.collect():                       # 1.313 o — an toan tren driver
+    for r in cells_df.collect():                       # du lieu ti hon — an toan tren driver
         v = r["cell_value"]
         if r["data_type"] == "n":                      # tra so ve kieu so (nhu openpyxl goc)
             try:
@@ -49,14 +42,21 @@ if __name__ == "__main__":
                 pass
         by_file.setdefault(r["source_file"], []).append((r["row_idx"], r["col_idx"], v))
 
-    rows = []
-    for fname, label in FILE2PROJ.items():
-        cells = by_file.get(fname, [])
+    rows, chua_dk = [], []
+    for fname in sorted(by_file):                      # duyet FILE THUC TE co trong Bronze
+        label = META2LABEL.get(fname)
+        if label is None:                              # file chua dang ky trong projects.py
+            chua_dk.append(fname)
+            continue
+        cells = by_file[fname]
         grid = {(r, c): v for (r, c, v) in cells}
         rows.append(build_project(label, grid, cells, YEAR_FROM_FILENAME.get(label)))
+    if chua_dk:
+        print(f"[CANH BAO] {len(chua_dk)} file metadata CHUA dang ky trong projects.py "
+              f"-> bo qua: {chua_dk}")
 
     df = spark.createDataFrame(rows, SCHEMA)
     df.writeTo("lakehouse.silver.s_project").using("iceberg").createOrReplace()
-    print("\n=== SILVER s_project ===")
+    print(f"\n=== SILVER s_project ({len(rows)} du an) ===")
     spark.table("lakehouse.silver.s_project").orderBy("project_id").show(truncate=False)
     spark.stop()
