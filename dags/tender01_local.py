@@ -10,6 +10,11 @@ from datetime import datetime
 
 from airflow import DAG
 from airflow.providers.standard.operators.bash import BashOperator
+from airflow.providers.standard.operators.empty import EmptyOperator
+from airflow.sdk import Asset
+
+# Asset dau ra: tender01_supabase lap lich theo asset nay => tu chay sau khi tang public san sang
+PUBLIC_ASSET = Asset("tender01_public_ready")
 
 BASE = "/home/airflow/airflow-home/scripts/tender01_lakehouse"
 PY = f"{BASE}/env_unpacked/bin/python"
@@ -48,6 +53,19 @@ def step(task_id, script, arg=""):
 with DAG(dag_id="tender01_local", description="FULL medallion local[*] tren host lop",
          start_date=datetime(2026, 7, 1), schedule=None, catchup=False,
          max_active_runs=1, tags=["tender01", "local"]) as dag:
+    landing = BashOperator(
+        task_id="landing",
+        bash_command=f"{PY} {JOBS}/landing_graph.py",
+        env={
+            "RAW_DIR": f"{BASE}/data/raw",
+            "GRAPH_CLIENT_ID": "{{ conn.tender01_graph.login }}",
+            "GRAPH_CLIENT_SECRET": "{{ conn.tender01_graph.password }}",
+            "GRAPH_TENANT_ID": "{{ conn.tender01_graph.extra_dejson.tenant_id }}",
+            "SP_DRIVE_ID": "{{ conn.tender01_graph.extra_dejson.drive_id }}",
+            "SP_FOLDER": "{{ conn.tender01_graph.extra_dejson.folder }}",
+        },
+        append_env=True,
+    )
     bronze = step("bronze", "bronze_ingest.py")
     silver = step("silver", "silver_build.py")
     silver_project = step("silver_project", "silver_project.py")
@@ -56,4 +74,5 @@ with DAG(dag_id="tender01_local", description="FULL medallion local[*] tren host
     ge_gold = step("ge_gold", "ge_runner.py", "gold")
     publish = step("publish", "publish_public.py")
     ge_public = step("ge_public", "ge_runner.py", "public")
-    bronze >> silver >> silver_project >> ge_silver >> gold >> ge_gold >> publish >> ge_public
+    public_ready = EmptyOperator(task_id="public_ready", outlets=[PUBLIC_ASSET])
+    landing >> bronze >> silver >> silver_project >> ge_silver >> gold >> ge_gold >> publish >> ge_public >> public_ready

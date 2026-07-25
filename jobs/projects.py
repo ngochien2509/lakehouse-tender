@@ -19,6 +19,9 @@ PROJECTS = [
     {"label": "Mapletree BG",
      "boq": "MAPLETREE BAC GIANG-BOQ (Builder works)- TKKT PLOT B_D.xlsx",
      "meta": "TH THÔNG TIN DA_MAPLETREE.xlsx", "year": None},
+    {"label": "Mapletree BG2",
+     "boq": "20240411-MAPLETREE BG2.xlsx",
+     "meta": "Mapletree BG2_TH THONG TIN.xlsx", "year": 2024},
 ]
 BOQ2LABEL = {p["boq"]: p["label"] for p in PROJECTS}
 META2LABEL = {p["meta"]: p["label"] for p in PROJECTS}

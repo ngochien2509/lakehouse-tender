@@ -140,11 +140,13 @@ if __name__ == "__main__":
     n = df.count()
     n_priced = df.filter("is_priced").count()
     tong = df.filter("is_priced").agg(F.sum("amount")).collect()[0][0]
-    print(f"\n=== SILVER s_boq_item ===\n  cot         = {len(df.columns)}   (ky vong 40)")
-    print(f"  dong        = {n:,}   (ky vong 10.458)")
-    print(f"  co gia      = {n_priced:,}   (ky vong 8.024)")
-    print(f"  Sigma amount= {tong:,.0f}   (ky vong 3.487.539.341.531)")
-    print(f"  amount NULL = {df.filter('amount IS NULL').count():,}   (ky vong 2.434)")
+    n_proj = df.select("project").distinct().count()
+    print(f"\n=== SILVER s_boq_item ({n_proj} du an) ===\n  cot         = {len(df.columns)}   (ky vong 40)")
+    print(f"  dong        = {n:,}")
+    print(f"  co gia      = {n_priced:,}")
+    print(f"  Sigma amount= {tong:,.0f}")
+    print(f"  amount NULL = {df.filter('amount IS NULL').count():,}")
+    print("  (baseline 5 du an: 10.458 dong / 8.024 co gia / Sigma 3.487.539.341.531 / NULL 2.434)")
     df.groupBy("project").agg(F.count("*").alias("dong"),
                               F.sum(F.when(F.col("is_priced"), 1).otherwise(0)).alias("co_gia"),
                               F.sum(F.when(F.col("is_priced"), F.col("amount"))).alias("sigma")

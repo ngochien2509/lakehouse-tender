@@ -6,6 +6,10 @@ from datetime import datetime
 
 from airflow import DAG
 from airflow.providers.standard.operators.bash import BashOperator
+from airflow.sdk import Asset
+
+# Tu chay khi tender01_local phat asset nay (sau khi tang public san sang)
+PUBLIC_ASSET = Asset("tender01_public_ready")
 
 BASE = "/home/airflow/airflow-home/scripts/tender01_lakehouse"
 PY = f"{BASE}/env_unpacked/bin/python"
@@ -38,7 +42,7 @@ ENV = {
 }
 
 with DAG(dag_id="tender01_supabase", description="Dong bo public (de_tender_01) -> Supabase",
-         start_date=datetime(2026, 7, 1), schedule=None, catchup=False,
+         start_date=datetime(2026, 7, 1), schedule=[PUBLIC_ASSET], catchup=False,
          max_active_runs=1, tags=["tender01", "supabase"]) as dag:
     BashOperator(task_id="supabase_sync", bash_command=f"{PY} {JOBS}/sync_supabase.py",
                  env=ENV, append_env=True)
