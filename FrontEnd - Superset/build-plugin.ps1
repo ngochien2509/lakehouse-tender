@@ -2,7 +2,7 @@
 # Copy source VAO container (fs linux) de ne IO cham cua bind-mount Windows.
 # Output: FrontEnd - Superset\custom-assets\ (overlay /app/superset/static/assets).
 $ErrorActionPreference = "Continue"
-$root = "D:\59.DE01-BTL"
+$root = Split-Path $PSScriptRoot -Parent
 $fe = "$root\.superset-src\superset-frontend"
 $plugin = "$root\FrontEnd - Superset\plugin-chart-newtecons-barbreaks"
 $log = "$root\FrontEnd - Superset\build-plugin.log"

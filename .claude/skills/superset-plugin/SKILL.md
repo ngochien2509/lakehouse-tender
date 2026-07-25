@@ -1,6 +1,6 @@
 ---
 name: superset-plugin
-description: 3 mức custom/thêm chart vào Superset 6.1 HUB (d:\59.DE01-BTL) — mức 1 API session+CSRF (chart/label_colors/dashboard css cho table), mức 2 theme overrides trong superset_config.py + docker restart, mức 3 custom viz plugin (build superset-frontend từ source, plugin-chart-newtecons-barbreaks). Dùng khi cần thêm chart mới vào dashboard Superset, đổi màu/style chart Superset, đẹp hóa table viz, hoặc tạo viz_type mới có gradient/axis-breaks/hiệu ứng mà Explore không hỗ trợ. Kèm danh sách ĐÃ-THỬ-VÀ-VỠ cấm lặp lại.
+description: 3 mức custom/thêm chart vào Superset 6.1 HUB (d:\lakehouse-tender) — mức 1 API session+CSRF (chart/label_colors/dashboard css cho table), mức 2 theme overrides trong superset_config.py + docker restart, mức 3 custom viz plugin (build superset-frontend từ source, plugin-chart-newtecons-barbreaks). Dùng khi cần thêm chart mới vào dashboard Superset, đổi màu/style chart Superset, đẹp hóa table viz, hoặc tạo viz_type mới có gradient/axis-breaks/hiệu ứng mà Explore không hỗ trợ. Kèm danh sách ĐÃ-THỬ-VÀ-VỠ cấm lặp lại.
 ---
 
 # superset-plugin — 3 mức custom chart Superset 6.1 (HUB)
@@ -92,7 +92,7 @@ Source of truth: `FrontEnd - Superset/plugin-chart-newtecons-barbreaks/`
 (package.json + src/{index.ts, types.ts, NewteconsBarBreaks.tsx, plugin/{buildQuery,controlPanel,transformProps}.ts, images/thumbnail.png}).
 
 Pipeline (đã script hóa):
-1. `git clone --depth 1 --branch 6.1.0 https://github.com/apache/superset D:\59.DE01-BTL\.superset-src`
+1. `git clone --depth 1 --branch 6.1.0 https://github.com/apache/superset D:\lakehouse-tender\.superset-src`
 2. `FrontEnd - Superset/build-plugin.ps1` — tự làm: robocopy plugin vào
    `superset-frontend/plugins/` → `patch_superset_src.py` (MainPreset.ts import+register,
    package.json dependency "*" — idempotent) → docker `node:22` (engines `^22.22.0`;

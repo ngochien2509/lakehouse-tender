@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Codebook Code-New — BOQ Newtecons · CN-1.0.0</title>
+<style>
+/* ============================================================ TOKENS */
+:root{
+  --blue-900:#1E3A8A; --blue-800:#1E40AF; --blue-600:#2563EB; --blue-500:#3B82F6;
+  --amber:#B45309; --amber-bg:#FEF3C7; --amber-bd:#F59E0B;
+  --red:#B91C1C; --red-bg:#FEE2E2; --red-bd:#EF4444;
+  --green:#15803D; --green-bg:#DCFCE7;
+
+  --bg:#F8FAFC; --surface:#FFFFFF; --surface-2:#F1F5F9;
+  --text:#0F172A; --text-2:#475569; --text-3:#64748B;
+  --border:#E2E8F0; --border-strong:#CBD5E1;
+  --accent:var(--blue-800); --accent-soft:#EFF6FF;
+  --shadow:0 1px 2px rgba(15,23,42,.06), 0 1px 3px rgba(15,23,42,.05);
+
+  --mono: ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas,
+          "SF Mono", "Roboto Mono", "DejaVu Sans Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+          "Noto Sans", Arial, sans-serif;
+
+  --r:6px; --sidebar:260px;
+}
+@media (prefers-color-scheme: dark){
+  :root[data-theme="auto"]{
+    --bg:#0B1220; --surface:#111A2B; --surface-2:#162034;
+    --text:#E8EEF7; --text-2:#A3B2C7; --text-3:#7C8CA5;
+    --border:#22304A; --border-strong:#31425F;
+    --accent:#60A5FA; --accent-soft:#152238;
+    --amber:#FBBF24; --amber-bg:#3A2B08; --amber-bd:#B45309;
+    --red:#FCA5A5; --red-bg:#3B1218; --red-bd:#B91C1C;
+    --green:#86EFAC; --green-bg:#0F2C1B;
+    --shadow:0 1px 2px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B1220; --surface:#111A2B; --surface-2:#162034;
+  --text:#E8EEF7; --text-2:#A3B2C7; --text-3:#7C8CA5;
+  --border:#22304A; --border-strong:#31425F;
+  --accent:#60A5FA; --accent-soft:#152238;
+  --amber:#FBBF24; --amber-bg:#3A2B08; --amber-bd:#B45309;
+  --red:#FCA5A5; --red-bg:#3B1218; --red-bd:#B91C1C;
+  --green:#86EFAC; --green-bg:#0F2C1B;
+  --shadow:0 1px 2px rgba(0,0,0,.5);
+}
+
+/* ============================================================ BASE */
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}  /* fix v2.0.1: thuoc tinh hidden phai thang .cards{display:grid} — neu khong tab "Tra nhanh"/"Toan van" hien giong nhau */
+html{scroll-behavior:smooth;scroll-padding-top:1rem}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+body{
+  font-family:var(--sans); background:var(--bg); color:var(--text);
+  font-size:15px; line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+code,.mono{font-family:var(--mono)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+
+/* ============================================================ LAYOUT */
+.shell{display:grid;grid-template-columns:var(--sidebar) 1fr;min-height:100vh}
+
+/* -- sidebar -- */
+.side{
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+  background:var(--surface);border-right:1px solid var(--border);
+  padding:20px 0;
+}
+.brand{padding:0 20px 16px;border-bottom:1px solid var(--border);margin-bottom:12px}
+.brand h1{font-size:15px;font-weight:650;letter-spacing:-.01em;line-height:1.3}
+.brand .sub{font-size:12px;color:var(--text-3);margin-top:4px}
+.ver{
+  display:inline-flex;align-items:center;gap:5px;margin-top:8px;
+  font-family:var(--mono);font-size:11px;font-weight:600;
+  background:var(--accent-soft);color:var(--accent);
+  border:1px solid var(--border);border-radius:99px;padding:2px 9px;
+}
+.nav{list-style:none;padding:0 10px}
+.nav li a{
+  display:block;padding:6px 10px;border-radius:var(--r);
+  font-size:13.5px;color:var(--text-2);transition:background .15s,color .15s;
+}
+.nav li a:hover{background:var(--surface-2);color:var(--text);text-decoration:none}
+.nav li a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.nav .grp{
+  padding:14px 12px 6px;font-size:10.5px;font-weight:700;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--text-3);
+}
+.nav .grp.warn{color:var(--amber)}
+
+/* -- main -- */
+.main{padding:26px 30px 90px;max-width:1180px;min-width:0}
+
+/* ============================================================ HEADER */
+.hdr{margin-bottom:20px}
+.hdr h2{font-size:26px;font-weight:680;letter-spacing:-.02em;line-height:1.25}
+.hdr p{color:var(--text-2);margin-top:6px;font-size:14px;max-width:72ch}
+
+.stats{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));
+  gap:1px;background:var(--border);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;margin:18px 0;
+}
+.stat{background:var(--surface);padding:12px 14px}
+.stat .v{font-family:var(--mono);font-size:22px;font-weight:700;letter-spacing:-.02em}
+.stat .k{font-size:11px;color:var(--text-3);margin-top:2px;
+  text-transform:uppercase;letter-spacing:.05em}
+.stat.ok .v{color:var(--green)}
+.stat.rsv .v{color:var(--text-3)}
+.stat.warn .v{color:var(--amber)}
+
+/* ============================================================ CALLOUT */
+.callout{
+  border:1px solid var(--red-bd);border-left-width:3px;background:var(--red-bg);
+  border-radius:var(--r);padding:12px 14px;margin:12px 0;font-size:13.5px;
+}
+.callout h4{font-size:13px;font-weight:700;color:var(--red);margin-bottom:5px;
+  display:flex;align-items:center;gap:6px}
+.callout p{color:var(--text-2)}
+.callout.warn{border-color:var(--amber-bd);background:var(--amber-bg)}
+.callout.warn h4{color:var(--amber)}
+.callout svg{width:15px;height:15px;flex:0 0 auto}
+
+/* ============================================================ CONTROLS */
+.controls{
+  position:sticky;top:0;z-index:20;background:var(--bg);
+  padding:12px 0 10px;border-bottom:1px solid var(--border);margin-bottom:16px;
+}
+.search{position:relative}
+.search svg{
+  position:absolute;left:11px;top:50%;transform:translateY(-50%);
+  width:16px;height:16px;color:var(--text-3);pointer-events:none;
+}
+.search input{
+  width:100%;padding:9px 11px 9px 34px;font:inherit;font-size:14px;
+  background:var(--surface);color:var(--text);
+  border:1px solid var(--border-strong);border-radius:var(--r);
+}
+.search input::placeholder{color:var(--text-3)}
+.search input:focus{outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-soft)}
+
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:10px}
+.tabs{display:flex;gap:2px;background:var(--surface-2);
+  border:1px solid var(--border);border-radius:var(--r);padding:2px}
+.tabs button{
+  font:inherit;font-size:13px;font-weight:600;padding:5px 14px;cursor:pointer;
+  background:transparent;color:var(--text-2);border:0;border-radius:4px;
+  transition:background .15s,color .15s;
+}
+.tabs button:hover{color:var(--text)}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--accent);
+  box-shadow:var(--shadow)}
+
+.chips{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.chips .lbl{font-size:11px;color:var(--text-3);text-transform:uppercase;
+  letter-spacing:.05em;font-weight:600;margin-right:2px}
+.chip{
+  font:inherit;font-size:12.5px;font-weight:600;padding:4px 10px;cursor:pointer;
+  background:var(--surface);color:var(--text-2);
+  border:1px solid var(--border-strong);border-radius:99px;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.chip:hover{color:var(--text);border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+:root[data-theme="dark"] .chip[aria-pressed="true"],
+:root[data-theme="auto"] .chip[aria-pressed="true"]{color:#0B1220}
+@media (prefers-color-scheme: light){
+  :root[data-theme="auto"] .chip[aria-pressed="true"]{color:#fff}
+}
+.chip.zero[aria-pressed="true"]{background:var(--amber-bd);border-color:var(--amber-bd);color:#1a1200}
+
+.count{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--text-3)}
+
+/* ============================================================ TABLE */
+.tbl-wrap{border:1px solid var(--border);border-radius:var(--r);overflow-x:auto;
+  background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+thead th{
+  position:sticky;top:0;background:var(--surface-2);z-index:1;
+  text-align:left;font-size:11px;font-weight:700;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--text-3);
+  padding:9px 12px;border-bottom:1px solid var(--border-strong);white-space:nowrap;
+}
+tbody td{padding:7px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr{transition:background .12s}
+tbody tr:hover{background:var(--accent-soft)}
+tbody tr.rsv td:not(.c-code){opacity:.62}
+.grp-row td{
+  background:var(--surface-2);font-size:10.5px;font-weight:700;
+  letter-spacing:.07em;text-transform:uppercase;color:var(--text-3);
+  padding:7px 12px;
+}
+.grp-row td::before{content:attr(data-f);font-family:var(--mono);
+  color:var(--accent);margin-right:8px}
+.c-code{white-space:nowrap}
+.c-n{text-align:right;white-space:nowrap;font-family:var(--mono);font-size:12px}
+
+/* code pill */
+.pill{
+  display:inline-block;font-family:var(--mono);font-size:12.5px;font-weight:700;
+  padding:2px 7px;border-radius:4px;cursor:pointer;
+  background:var(--accent-soft);color:var(--accent);
+  border:1px solid var(--border);transition:background .15s;
+}
+.pill:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pill.esc{background:var(--surface-2);color:var(--text-2)}
+
+/* tier badge */
+.tier{display:inline-flex;align-items:center;gap:5px;font-size:11px;
+  font-weight:700;white-space:nowrap}
+.tier::before{content:"";width:7px;height:7px;border-radius:50%;flex:0 0 auto}
+.tier.a{color:var(--green)}
+.tier.a::before{background:var(--green)}
+.tier.r{color:var(--text-3)}
+.tier.r::before{background:transparent;border:1.5px solid var(--text-3)}
+
+/* n bar */
+.nbar{display:inline-block;vertical-align:middle;width:52px;height:5px;
+  background:var(--surface-2);border-radius:3px;overflow:hidden;margin-left:7px}
+.nbar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+
+/* ============================================================ CARDS */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.grp-h{
+  grid-column:1/-1;display:flex;align-items:baseline;gap:9px;
+  margin:16px 0 2px;padding-bottom:6px;border-bottom:1px solid var(--border);
+}
+.grp-h:first-child{margin-top:0}
+.grp-h .f{font-family:var(--mono);font-size:11px;font-weight:700;
+  background:var(--accent);color:#fff;padding:2px 7px;border-radius:4px}
+.grp-h .t{font-size:12.5px;font-weight:700;letter-spacing:.03em;
+  text-transform:uppercase;color:var(--text-2)}
+
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);padding:13px 15px;box-shadow:var(--shadow);
+  break-inside:avoid;transition:border-color .15s,box-shadow .15s;
+}
+.card:hover{border-color:var(--border-strong);
+  box-shadow:0 2px 6px rgba(15,23,42,.08)}
+.card.rsv{border-style:dashed;opacity:.72;background:transparent}
+.card.rsv:hover{opacity:1}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h3{margin:8px 0 1px;font-size:14.5px;font-weight:650;letter-spacing:-.01em}
+.card .en{font-size:12.5px;color:var(--text-3);font-style:italic}
+.card dl{margin-top:10px;border-top:1px solid var(--border);padding-top:9px}
+.card dt{
+  font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--text-3);margin-top:8px;
+}
+.card dt:first-child{margin-top:0}
+.card dd{font-size:13px;color:var(--text-2);margin-top:2px}
+.card dd.ex{font-size:12.5px;color:var(--text-3)}
+.card dd.std{font-family:var(--mono);font-size:11.5px;color:var(--text-3)}
+.zero-tag{
+  display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;
+  padding:2px 7px;border-radius:99px;
+  background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bd);
+}
+.evi{display:flex;align-items:center;gap:8px;margin-top:3px}
+.evi .num{font-family:var(--mono);font-size:12.5px;font-weight:700}
+.evi .nb{flex:1;height:6px;background:var(--surface-2);border-radius:3px;overflow:hidden}
+.evi .nb i{display:block;height:100%;background:var(--accent)}
+.evi .nb i.z{background:var(--amber-bd)}
+
+.empty{grid-column:1/-1;text-align:center;padding:50px 20px;color:var(--text-3);
+  font-size:14px}
+
+/* ============================================================ PROSE */
+section{margin-top:44px;scroll-margin-top:14px}
+section > h2{
+  font-size:19px;font-weight:680;letter-spacing:-.01em;
+  padding-bottom:8px;border-bottom:2px solid var(--accent);margin-bottom:14px;
+  display:flex;align-items:baseline;gap:9px;
+}
+section > h2 .n{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:700}
+section h3{font-size:14.5px;font-weight:650;margin:18px 0 7px}
+section p{color:var(--text-2);margin-bottom:9px;max-width:78ch}
+section ul{margin:0 0 10px 20px;color:var(--text-2)}
+section li{margin-bottom:4px}
+.prose-tbl{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0;
+  border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.prose-tbl th{background:var(--surface-2);text-align:left;padding:8px 11px;
+  font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-3);
+  border-bottom:1px solid var(--border-strong)}
+.prose-tbl td{padding:7px 11px;border-bottom:1px solid var(--border);
+  background:var(--surface);color:var(--text-2)}
+.prose-tbl tr:last-child td{border-bottom:0}
+.prose-tbl td strong{color:var(--text)}
+
+/* bar chart */
+.chart{display:grid;gap:9px;margin:12px 0}
+.row{display:grid;grid-template-columns:88px 1fr 130px;align-items:center;gap:10px;
+  font-size:13px}
+.row .lb{font-family:var(--mono);font-weight:700;font-size:12.5px}
+.track{height:20px;background:var(--surface-2);border-radius:4px;overflow:hidden;
+  position:relative;border:1px solid var(--border)}
+.track .v0{position:absolute;inset:0;width:var(--w0);background:var(--border-strong)}
+.track .v2{position:absolute;inset:0;width:var(--w2);
+  background:linear-gradient(90deg,var(--blue-800),var(--blue-500))}
+.row .rd{font-family:var(--mono);font-size:12px;color:var(--text-2);text-align:right}
+.row .rd b{color:var(--green)}
+.legend{display:flex;gap:16px;font-size:11.5px;color:var(--text-3);margin-top:4px}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+.foot{margin-top:56px;padding-top:16px;border-top:1px solid var(--border);
+  font-size:12px;color:var(--text-3);display:flex;flex-wrap:wrap;gap:6px 18px}
+.foot code{font-size:11.5px}
+
+/* theme toggle */
+.tt{
+  position:fixed;right:18px;bottom:18px;z-index:40;width:40px;height:40px;
+  display:grid;place-items:center;cursor:pointer;
+  background:var(--surface);color:var(--text-2);
+  border:1px solid var(--border-strong);border-radius:50%;box-shadow:var(--shadow);
+  transition:color .15s,border-color .15s;
+}
+.tt:hover{color:var(--accent);border-color:var(--accent)}
+.tt svg{width:18px;height:18px}
+.toast{
+  position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(60px);
+  background:var(--text);color:var(--bg);font-size:13px;font-weight:600;
+  padding:8px 16px;border-radius:99px;opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;z-index:50;
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ============================================================ RESPONSIVE */
+@media (max-width:1000px){
+  .shell{grid-template-columns:1fr}
+  .side{position:static;height:auto;border-right:0;
+    border-bottom:1px solid var(--border)}
+  .nav{display:flex;flex-wrap:wrap;gap:2px}
+  .nav .grp{width:100%;padding:8px 12px 2px}
+  .main{padding:20px 18px 70px}
+}
+@media (max-width:560px){
+  .cards{grid-template-columns:1fr}
+  .row{grid-template-columns:64px 1fr;grid-template-areas:"lb tr" "rd rd"}
+  .row .lb{grid-area:lb} .track{grid-area:tr} .row .rd{grid-area:rd;text-align:left}
+  .count{margin-left:0;width:100%}
+}
+
+/* ============================================================ PRINT */
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#f5f5f5;--text:#000;--text-2:#333;
+        --text-3:#666;--border:#ccc;--border-strong:#999;--accent:#1E40AF;
+        --accent-soft:#eef3ff;--shadow:none}
+  .side,.controls,.tt,.toast{display:none!important}
+  .shell{display:block}
+  .main{padding:0;max-width:none}
+  .card,.grp-h,section,tr{break-inside:avoid}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .card{box-shadow:none;border:1px solid #ccc}
+  a{color:#000;text-decoration:none}
+  #pane-full{display:grid!important}
+  #pane-quick{display:none!important}
+  .hdr::after{content:"Bản in — tab TOÀN VĂN, đủ 161 mã.";display:block;
+    font-size:11px;color:#666;margin-top:8px}
+}
+
+/* ============================================================ CN additions */
+/* khoi THEM cho trang Code-New — khong sua phan goc phia tren */
+td.num{text-align:right;font-family:var(--mono);font-size:12px;white-space:nowrap}
+.prose-tbl th.num{text-align:right}
+.esc-badge{display:inline-flex;align-items:center;font-size:10.5px;font-weight:700;
+  letter-spacing:.04em;padding:2px 8px;border-radius:99px;white-space:nowrap;
+  background:var(--surface-2);color:var(--text-2);border:1px solid var(--border-strong)}
+.rtag{display:inline-block;font-family:var(--mono);font-size:10.5px;line-height:1.5;
+  padding:1px 6px;margin:2px 4px 0 0;border-radius:4px;
+  background:var(--surface-2);border:1px solid var(--border);color:var(--text-2)}
+.nbar i.z{background:var(--amber-bd)}
+.steps{list-style:none;margin:12px 0;padding:0}
+.steps li{position:relative;margin-bottom:8px;padding:9px 13px 9px 62px;
+  border:1px solid var(--border);border-left:3px solid var(--accent);
+  border-radius:var(--r);background:var(--surface);font-size:13.5px;color:var(--text-2)}
+.steps li .b{position:absolute;left:12px;top:10px;font-family:var(--mono);
+  font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);
+  border:1px solid var(--border);border-radius:4px;padding:1px 7px}
+.steps li strong{color:var(--text)}
+.legend{flex-wrap:wrap}
+@media (max-width:700px){
+  .prose-tbl{display:block;overflow-x:auto}
+}
+/* [SYNC-CN] override print-note gốc ("đủ 161 mã") nằm ở css_base phía trên — SỬA Ở ĐÂY, đừng sửa dòng gốc */
+@media print{
+  .hdr::after{content:"Bản in — tab TOÀN VĂN theo bộ lọc hiện tại; bấm 'Tất cả' trước khi in để đủ 76 mục."}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ============================================================ SIDEBAR -->
+<aside class="side">
+  <div class="brand">
+    <h1>Codebook Code-New</h1>
+    <div class="sub">Newtecons · 5 trường T1–T5 · rules-as-data</div>
+    <span class="ver">CN-1.0.0</span>
+  </div>
+  <nav aria-label="Mục lục">
+    <ul class="nav">
+      <li class="grp">Tra cứu</li>
+      <!-- [SYNC-CN] số 76 tĩnh trong nhãn TOC — cập nhật khi nâng nhãn -->
+      <li><a href="#tra-cuu">Bảng mã (76)</a></li>
+      <li><a href="#s1">§1 · Nguyên tắc &amp; quy cách</a></li>
+      <li><a href="#s2">§2 · T1 Bộ môn</a></li>
+      <li><a href="#s3">§3 · T2 Khối nhà</a></li>
+      <li><a href="#s4">§4 · T3 Khối tích</a></li>
+      <li><a href="#s5">§5 · T4 Cấu kiện</a></li>
+      <li><a href="#s6">§6 · T5 Vật liệu/Công tác</a></li>
+      <li><a href="#s7">§7 · Luồng gán mã</a></li>
+      <li class="grp warn">Chất lượng &amp; giới hạn</li>
+      <li><a href="#s8">§8 · Quản trị &amp; mở rộng</a></li>
+      <li><a href="#s9">§9 · Độ phủ đo thật</a></li>
+      <li><a href="#s10">§10 · Giới hạn &amp; trung thực</a></li>
+      <li><a href="#s11">§11 · Changelog</a></li>
+    </ul>
+  </nav>
+</aside>
+
+<!-- ============================================================ MAIN -->
+<main class="main">
+
+<header class="hdr">
+  <h2>Codebook Code-New — phân loại BOQ Newtecons</h2>
+  <p>Hệ mã phân loại item BOQ theo <strong>5 trường T1–T5</strong>: vocab <strong>đóng</strong> ở 4 facet
+    T1/T3/T4/T5, riêng <strong>T2 MỞ</strong> theo dự án. Nguồn luật duy nhất là
+    <code>Rulebook_CodeNew_v1.0.xlsx</code> (kiến trúc rules-as-data). Trang này là
+    <strong>ảnh chụp tra cứu</strong> của hệ mã tại nhãn <strong>CN-1.0.0</strong> —
+    nếu trang lệch xlsx, xlsx là bản chuẩn.
+    Code-New do chủ đồ án tự thiết kế, thay thế bộ mã cũ 161 mã (tài liệu tại
+    <code>Codebook.html</code> — vẫn giữ song song); các chú thích “(FA cũ)”,
+    “(COR cũ)”… trong ghi chú mã là dấu vết gộp/đổi từ bộ mã cũ.</p>
+
+  <!-- [SYNC-CN] dải stats 76/67/9/6/249/8.024 — cập nhật khi nâng nhãn -->
+  <div class="stats">
+    <div class="stat"><div class="v">76</div><div class="k">mục vocab</div></div>
+    <div class="stat ok"><div class="v">67</div><div class="k">THUC</div></div>
+    <div class="stat rsv"><div class="v">9</div><div class="k">ESCAPE</div></div>
+    <div class="stat warn"><div class="v">6</div><div class="k">mã 0 quan sát</div></div>
+    <div class="stat"><div class="v">249</div><div class="k">luật</div></div>
+    <div class="stat"><div class="v">8.024</div><div class="k">item đo</div></div>
+  </div>
+
+  <div class="callout">
+    <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+      3 lá chắn engine</h4>
+    <p><strong>(1) Ranh giới từ — cấm chuỗi con.</strong> Mọi từ khoá so khớp bằng regex
+      <code>(?&lt;!\w)kw(?!\w)</code>; bug lịch sử của hệ cũ — <code>ốp</code> khớp chuỗi con trong
+      <code>cốp pha</code> làm <strong>223 item / 79,1 tỷ VND</strong> gán nhầm — không thể tái phát.
+      <strong>(2) First-match-wins</strong> theo cột <code>uu_tien</code> — kết quả tất định,
+      không phụ thuộc may rủi thứ tự chạy.
+      <strong>(3) Liên thông CHỈ điền ô trống/OTH/OTHR</strong> — không bao giờ đè mã thật
+      hay XX/XXX/ZZZ.</p>
+  </div>
+
+  <!-- [SYNC-CN] số 2.562 (T3 default SUP) trong callout dưới — cập nhật khi nâng nhãn -->
+  <div class="callout">
+    <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+      Bỏ UNKNOWN — escape có ngữ nghĩa</h4>
+    <p>Hệ mã không có token vô nghĩa; mỗi escape nói rõ nó là gì:
+      <code>XX</code> = T1 ngoài bộ mã / không áp dụng ·
+      <code>XXX</code> = không áp dụng ·
+      <code>ZZZ</code> = áp toàn dự án ·
+      <code>OTH</code>/<code>OTHR</code> = CÓ nhưng ngoài bộ mã.
+      T3 hầu như không đọc ra từ mô tả → default <strong>có cơ sở theo bộ môn</strong>,
+      <strong>2.562 dòng suy đoán SUP được đếm công khai</strong> (xem §9).</p>
+  </div>
+</header>
+
+<!-- ============================================================ TRA CUU -->
+<section id="tra-cuu" style="margin-top:26px">
+  <div class="controls">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <!-- [SYNC-CN] số 76 tĩnh trong aria-label ô tìm kiếm — cập nhật khi nâng nhãn -->
+      <input id="q" type="search" autocomplete="off"
+        placeholder="Tìm mã, nhãn, ghi chú…  (thử: tuong — không dấu vẫn ra)"
+        aria-label="Tìm kiếm trong 76 mục">
+    </div>
+
+    <div class="bar">
+      <div class="tabs" role="tablist" aria-label="Chế độ xem">
+        <button role="tab" id="tab-quick" aria-selected="true" aria-controls="pane-quick">Tra nhanh</button>
+        <button role="tab" id="tab-full"  aria-selected="false" aria-controls="pane-full">Toàn văn</button>
+      </div>
+
+      <div class="chips" role="group" aria-label="Lọc theo trường">
+        <span class="lbl">Trường</span>
+        <button class="chip f" data-f="ALL" aria-pressed="true">Tất cả</button>
+        <button class="chip f" data-f="T1" aria-pressed="false">T1 Bộ môn</button>
+        <button class="chip f" data-f="T2" aria-pressed="false">T2 Khối nhà</button>
+        <button class="chip f" data-f="T3" aria-pressed="false">T3 Khối tích</button>
+        <button class="chip f" data-f="T4" aria-pressed="false">T4 Cấu kiện</button>
+        <button class="chip f" data-f="T5" aria-pressed="false">T5 Vật liệu/Công tác</button>
+      </div>
+
+      <div class="chips" role="group" aria-label="Lọc theo loại">
+        <span class="lbl">Loại</span>
+        <button class="chip t" data-t="ALL" aria-pressed="true">Tất cả</button>
+        <button class="chip t" data-t="THUC" aria-pressed="false">THUC</button>
+        <button class="chip t" data-t="ESCAPE" aria-pressed="false">ESCAPE</button>
+        <button class="chip t zero" data-t="ZERO" aria-pressed="false">0 quan sát</button>
+      </div>
+
+      <output class="count" id="count" aria-live="polite"></output>
+    </div>
+  </div>
+
+  <!-- TAB 1 -->
+  <div id="pane-quick" role="tabpanel" aria-labelledby="tab-quick">
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:110px">Mã</th>
+          <th>Tiếng Việt</th>
+          <th style="width:90px">Trường</th>
+          <th style="width:120px">Loại</th>
+          <th style="width:150px" class="c-n">n</th>
+          <th style="width:110px" class="c-n">tỷ VND</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div id="pane-full" role="tabpanel" aria-labelledby="tab-full" class="cards" hidden></div>
+</section>
+
+<!-- ============================================================ S1 -->
+<section id="s1">
+  <h2><span class="n">§1</span> Nguyên tắc &amp; quy cách</h2>
+  <p><strong>Mô hình 5 trường.</strong> Mỗi dòng BOQ được gắn thẻ độc lập trên 5 trường;
+    mỗi trường trả lời đúng MỘT câu hỏi:</p>
+  <table class="prose-tbl">
+    <thead><tr><th style="width:70px">Trường</th><th style="width:170px">Tên</th>
+      <th>Câu hỏi trả lời</th><th style="width:150px">Vocab</th></tr></thead>
+    <tbody>
+      <tr><td><strong>T1</strong></td><td>Bộ môn</td><td>AI thi công?</td><td>đóng — 8 mã</td></tr>
+      <tr><td><strong>T2</strong></td><td>Khối nhà</td><td>Ở TOÀ nào?</td><td><strong>MỞ</strong> theo dự án</td></tr>
+      <tr><td><strong>T3</strong></td><td>Khối tích</td><td>Ở KHỐI TÍCH nào?</td><td>đóng — 10 mã</td></tr>
+      <tr><td><strong>T4</strong></td><td>Cấu kiện</td><td>Là CẤU KIỆN gì?</td><td>đóng — 23 mã</td></tr>
+      <tr><td><strong>T5</strong></td><td>Vật liệu/Công tác</td><td>LÀM GÌ / bằng GÌ?</td><td>đóng — 33 mã</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Quy tắc ký tự</h3>
+  <table class="prose-tbl">
+    <thead><tr><th style="width:120px">Trường</th><th>Quy cách mã</th></tr></thead>
+    <tbody>
+      <tr><td><strong>T1</strong></td><td>2 ký tự <code>[A-Z]</code></td></tr>
+      <tr><td><strong>T3 / T4</strong></td><td>3 ký tự <code>[A-Z]</code></td></tr>
+      <tr><td><strong>T5</strong></td><td>4 ký tự <code>[A-Z]</code></td></tr>
+      <tr><td><strong>T2</strong></td><td><code>[A-Z0-9_]</code>, tối đa 16 ký tự (vocab mở)</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Namespace theo trường.</strong> Mã chỉ có nghĩa TRONG trường của nó:
+    <code>ROF</code> hợp lệ ở cả T3 (khối tích Mái) lẫn T4 (cấu kiện Mái);
+    <code>ZZZ</code>/<code>XXX</code> dùng lại ở nhiều trường.</p>
+
+  <h3>Ma trận escape</h3>
+  <table class="prose-tbl">
+    <thead><tr><th style="width:80px">Token</th><th>Nghĩa</th>
+      <th style="width:150px">Trường áp dụng</th><th>Hành động quản trị</th></tr></thead>
+    <tbody>
+      <tr><td><code>XX</code></td><td>Ngoài bộ mã / không áp dụng (MEP, phá dỡ, provisional, không đọc ra)</td>
+        <td>T1</td><td>Theo dõi bucket — thiết kế mã MEP khi mở rộng (§8)</td></tr>
+      <tr><td><code>XXX</code></td><td>Không áp dụng</td>
+        <td>T2 · T3 · T4 · T5</td><td>Không cần — đúng ngữ nghĩa</td></tr>
+      <tr><td><code>ZZZ</code></td><td>Áp dụng toàn dự án</td>
+        <td>T2 · T3</td><td>Không cần — đúng ngữ nghĩa</td></tr>
+      <tr><td><code>OTH</code></td><td>CÓ cấu kiện nhưng ngoài bộ mã</td>
+        <td>T4</td><td>Theo dõi — nhóm đủ lớn thì thêm mã mới + golden case</td></tr>
+      <tr><td><code>OTHR</code></td><td>CÓ vật liệu/công tác nhưng ngoài bộ mã</td>
+        <td>T5</td><td>Theo dõi — như OTH</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Mã tổ hợp</h3>
+  <p><code>class_code</code> = T1-T2-T3-T4-T5 — <strong>CHỈ để hiển thị/báo cáo</strong>.
+    <code>class_key</code> = T1-T3-T4-T5 — khoá phân tích;
+    <strong>T2 cố ý nằm ngoài khoá</strong> vì vocab mở theo dự án.</p>
+</section>
+
+<!-- ============================================================ S2 -->
+<section id="s2">
+  <h2><span class="n">§2</span> T1 · Bộ môn (8 mã)</h2>
+  <p>T1 trả lời <strong>“AI thi công?”</strong>. 8 mã: ST Kết cấu · SS Kết cấu thép ·
+    AR Hoàn thiện · FF Nội thất · IF Hạ tầng kỹ thuật · LA Cảnh quan &amp; Sân vườn ·
+    PR Hạng mục chung · XX escape.</p>
+  <ul>
+    <li><strong>AR</strong> gồm cả <strong>vỏ bao che</strong> — facade (FA cũ) nhập vào AR.</li>
+    <li><strong>XX</strong> gộp MEP, phá dỡ, provisional và dòng không đọc ra — gộp có chủ đích, xem §10.</li>
+    <li><strong>PR</strong> = prelims / chi phí chung — luôn đi cùng T2=ZZZ, T3=ZZZ.</li>
+  </ul>
+  <p>Phân bố giá trị nghiêng mạnh về ST (61,3%) và AR (22,1%) — bảng phân bố đầy đủ ở §9.</p>
+  <p>→ <a href="#tra-cuu" data-jump="T1">Xem đủ 8 mã T1 trong bảng tra cứu</a></p>
+</section>
+
+<!-- ============================================================ S3 -->
+<section id="s3">
+  <h2><span class="n">§3</span> T2 · Khối nhà (MỞ)</h2>
+  <p>T2 trả lời <strong>“Ở TOÀ nào?”</strong>. Vocab MỞ theo dự án — trong bộ mã chỉ có
+    2 escape <code>ZZZ</code> (áp toàn dự án) và <code>XXX</code> (không áp dụng);
+    mã khối thật do 7 regex của sheet <code>07_block</code> sinh ra từ tín hiệu nguồn.</p>
+
+  <h3>7 regex nhận khối (sheet 07_block)</h3>
+  <table class="prose-tbl">
+    <thead><tr><th style="width:36px">#</th><th>Regex</th>
+      <th style="width:110px">Thay thế</th><th>Ví dụ</th></tr></thead>
+    <tbody>
+<tr><td>1</td><td><code>RBW([A-Z])(?![A-Z])</code></td><td><code>WH\1</code></td><td>B2_RBWA → WHA (Yên Phong/Thuận Đạo)</td></tr>
+<tr><td>2</td><td><code>RBF([A-Z])(?![A-Z])</code></td><td><code>F\1</code></td><td>B5_RBFD → FD</td></tr>
+<tr><td>3</td><td><code>WAREHOUSE[\s_\-.]*(\d+)</code></td><td><code>WH\1</code></td><td>B2- Warehouse 4 → WH4 (Mapletree)</td></tr>
+<tr><td>4</td><td><code>(?&lt;![A-Z])WH[\s_\-.]*(\d+)</code></td><td><code>WH\1</code></td><td>B5.1.Office WH1 → WH1</td></tr>
+<tr><td>5</td><td><code>(?&lt;![A-ZÀ-Ỹ0-9])(?:THÁP|THAP|TOWER)[\s_\-.]+([A-Z0-9]+)</code></td><td><code>THAP_\1</code></td><td>dự phòng: Tháp 1 / Tower B</td></tr>
+<tr><td>6</td><td><code>(?&lt;![A-ZÀ-Ỹ0-9])ZONE[\s_\-.]+([A-Z0-9]+)</code></td><td><code>ZONE_\1</code></td><td>dự phòng: Zone A</td></tr>
+<tr><td>7</td><td><code>(?&lt;![A-ZÀ-Ỹ0-9])(?:TOÀ|TÒA|TOA)[\s_\-.]+([A-Z0-9]+)</code></td><td><code>TOA_\1</code></td><td>dự phòng: Toà CT3</td></tr>
+    </tbody>
+  </table>
+  <p>Quy tắc nhận khối <strong>số lẫn chữ</strong>: Warehouse 4 → WH4 (số),
+    RBWA → WHA, RBFD → FD (chữ).</p>
+
+  <!-- [SYNC-CN] bảng 13 mã khối T2 (n + tỷ VND) và số 8.024 — đo lại khi nâng nhãn -->
+  <h3>Mã khối quan sát thật (13 mã, trên 8.024 item có giá)</h3>
+  <table class="prose-tbl">
+    <thead><tr><th style="width:110px">Mã khối</th><th class="num">n</th><th class="num">tỷ VND</th></tr></thead>
+    <tbody>
+<tr><td><span class="pill">WHB</span></td><td class="num">611</td><td class="num">386,53 tỷ</td></tr>
+<tr><td><span class="pill">WHA</span></td><td class="num">590</td><td class="num">308,08 tỷ</td></tr>
+<tr><td><span class="pill">WHC</span></td><td class="num">597</td><td class="num">228,15 tỷ</td></tr>
+<tr><td><span class="pill">FD</span></td><td class="num">278</td><td class="num">128,68 tỷ</td></tr>
+<tr><td><span class="pill">WH1</span></td><td class="num">289</td><td class="num">106,27 tỷ</td></tr>
+<tr><td><span class="pill">WH4</span></td><td class="num">290</td><td class="num">104,20 tỷ</td></tr>
+<tr><td><span class="pill">WH2</span></td><td class="num">230</td><td class="num">100,49 tỷ</td></tr>
+<tr><td><span class="pill">WH3</span></td><td class="num">230</td><td class="num">98,69 tỷ</td></tr>
+<tr><td><span class="pill">WH5</span></td><td class="num">231</td><td class="num">98,53 tỷ</td></tr>
+<tr><td><span class="pill">FH</span></td><td class="num">232</td><td class="num">36,00 tỷ</td></tr>
+<tr><td><span class="pill">FG</span></td><td class="num">232</td><td class="num">28,93 tỷ</td></tr>
+<tr><td><span class="pill">FF</span></td><td class="num">232</td><td class="num">28,71 tỷ</td></tr>
+<tr><td><span class="pill">FE</span></td><td class="num">232</td><td class="num">28,53 tỷ</td></tr>
+    </tbody>
+  </table>
+  <p>→ <a href="#tra-cuu" data-jump="T2">Xem 2 escape T2 trong bảng tra cứu</a></p>
+</section>
+
+<!-- ============================================================ S4 -->
+<section id="s4">
+  <h2><span class="n">§4</span> T3 · Khối tích (10 mã)</h2>
+  <p>T3 trả lời <strong>“Ở KHỐI TÍCH nào?”</strong>. 10 mã: BAS · POD · SUP · ROF · FAC ·
+    SIT · LND · ANC + 2 escape ZZZ/XXX.</p>
+  <p><strong>BAS = “Phần ngầm”</strong> — gồm cả <strong>móng của công trình không có tầng hầm</strong>
+    (quyết định đã chốt: hầm + móng đọc chung là phần ngầm).</p>
+
+  <h3>Cascade default T3 (sheet 06_default, dòng 4–12)</h3>
+  <p>T3 hầu như không đọc ra trực tiếp từ mô tả — engine suy từ T1/T4 theo thứ tự,
+    dừng ở dòng khớp đầu tiên:</p>
+  <table class="prose-tbl">
+    <thead><tr><th style="width:70px">Thứ tự</th><th>Điều kiện</th>
+      <th style="width:90px">Mã</th><th>Lý do</th></tr></thead>
+    <tbody>
+<tr><td>4</td><td>T1=PR</td><td><span class="pill">ZZZ</span></td><td>chi phí chung toàn dự án</td></tr>
+<tr><td>5</td><td>T1=XX</td><td><span class="pill">XXX</span></td><td>dòng ngoài bộ mã → vị trí không xét</td></tr>
+<tr><td>6</td><td>T4 IN PIL;FND;RET;PIT</td><td><span class="pill">BAS</span></td><td>cấu kiện ngầm</td></tr>
+<tr><td>7</td><td>T4=ROF</td><td><span class="pill">ROF</span></td><td>cấu kiện mái</td></tr>
+<tr><td>8</td><td>T4 IN CWL;LVR</td><td><span class="pill">FAC</span></td><td>mặt dựng</td></tr>
+<tr><td>9</td><td>T1=IF</td><td><span class="pill">SIT</span></td><td>hạ tầng ngoài nhà</td></tr>
+<tr><td>10</td><td>T1=LA</td><td><span class="pill">LND</span></td><td>cảnh quan</td></tr>
+<tr><td>11</td><td>T1 IN ST;SS;AR;FF</td><td><span class="pill">SUP</span></td><td>khối tích mặc định = phần thân (quyết định 19/07 — chấp nhận suy đoán có cơ sở; số dòng dùng default này BÁO CÁO RIÊNG)</td></tr>
+<tr><td>12</td><td>(trống)</td><td><span class="pill">XXX</span></td><td>còn lại</td></tr>
+    </tbody>
+  </table>
+
+  <!-- [SYNC-CN] số 2.562 (T3 default SUP) trong callout dưới — cập nhật khi nâng nhãn -->
+  <div class="callout warn">
+    <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 12v4"/></svg>
+      2.562 dòng suy đoán SUP</h4>
+    <p>Dòng 11 của cascade (T1 IN ST;SS;AR;FF → SUP) là suy đoán có cơ sở, đã áp cho
+      <strong>2.562 dòng</strong> — số này được đếm và báo cáo công khai ở §9,
+      không giấu trong dữ liệu.</p>
+  </div>
+  <p>→ <a href="#tra-cuu" data-jump="T3">Xem đủ 10 mã T3 trong bảng tra cứu</a></p>
+</section>
+
+<!-- ============================================================ S5 -->
+<section id="s5">
+  <h2><span class="n">§5</span> T4 · Cấu kiện (23 mã)</h2>
+  <p>T4 trả lời <strong>“Là CẤU KIỆN gì?”</strong>. Keyword T4 chạy theo
+    <strong><code>gate_T1</code></strong>: chỉ những luật thuộc bộ môn đã xác định ở T1
+    mới được xét — cùng chữ “sàn” nhưng gate ST đọc ra SLB (kết cấu),
+    gate AR đọc ra FLR (hoàn thiện). 32 luật keyword T4 chia 4 gate:</p>
+
+  <h3>Gate T1=ST — 12 luật</h3>
+  <table class="prose-tbl">
+    <thead><tr><th style="width:120px">Luật</th><th style="width:90px">Mã đích</th><th>Cấu kiện</th></tr></thead>
+    <tbody>
+      <tr><td><code>T4-ST-01</code></td><td><span class="pill" data-copy="FND">FND</span></td><td>Móng</td></tr>
+      <tr><td><code>T4-ST-02</code></td><td><span class="pill" data-copy="PIL">PIL</span></td><td>Cọc</td></tr>
+      <tr><td><code>T4-ST-03</code></td><td><span class="pill" data-copy="RET">RET</span></td><td>Tường hầm / Tường chắn</td></tr>
+      <tr><td><code>T4-ST-04</code></td><td><span class="pill" data-copy="PIT">PIT</span></td><td>Bể / Hố</td></tr>
+      <tr><td><code>T4-ST-05</code></td><td><span class="pill" data-copy="STR">STR</span></td><td>Cầu thang bộ</td></tr>
+      <tr><td><code>T4-ST-06</code></td><td><span class="pill" data-copy="RMP">RMP</span></td><td>Ramp dốc</td></tr>
+      <tr><td><code>T4-ST-07</code></td><td><span class="pill" data-copy="DEK">DEK</span></td><td>Sàn liên hợp</td></tr>
+      <tr><td><code>T4-ST-07B</code></td><td><span class="pill" data-copy="ROF">ROF</span></td><td>Mái</td></tr>
+      <tr><td><code>T4-ST-08</code></td><td><span class="pill" data-copy="COL">COL</span></td><td>Cột/Vách</td></tr>
+      <tr><td><code>T4-ST-09</code></td><td><span class="pill" data-copy="SLB">SLB</span></td><td>Dầm/Sàn</td></tr>
+      <tr><td><code>T4-ST-10</code></td><td><span class="pill" data-copy="ROF">ROF</span></td><td>Mái</td></tr>
+      <tr><td><code>T4-ST-11</code></td><td><span class="pill" data-copy="MAS">MAS</span></td><td>Tường xây</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Gate T1=SS — 6 luật</h3>
+  <table class="prose-tbl">
+    <thead><tr><th style="width:120px">Luật</th><th style="width:90px">Mã đích</th><th>Cấu kiện</th></tr></thead>
+    <tbody>
+      <tr><td><code>T4-SS-01</code></td><td><span class="pill" data-copy="DEK">DEK</span></td><td>Sàn liên hợp</td></tr>
+      <tr><td><code>T4-SS-02</code></td><td><span class="pill" data-copy="ROF">ROF</span></td><td>Mái</td></tr>
+      <tr><td><code>T4-SS-03</code></td><td><span class="pill" data-copy="STR">STR</span></td><td>Cầu thang bộ</td></tr>
+      <tr><td><code>T4-SS-04</code></td><td><span class="pill" data-copy="BAL">BAL</span></td><td>Lan can / Tay vịn</td></tr>
+      <tr><td><code>T4-SS-05</code></td><td><span class="pill" data-copy="LVR">LVR</span></td><td>Lam / Louver</td></tr>
+      <tr><td><code>T4-SS-06</code></td><td><span class="pill" data-copy="SFR">SFR</span></td><td>Khung thép</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Gate T1=AR — 13 luật</h3>
+  <table class="prose-tbl">
+    <thead><tr><th style="width:120px">Luật</th><th style="width:90px">Mã đích</th><th>Cấu kiện</th></tr></thead>
+    <tbody>
+      <tr><td><code>T4-AR-01</code></td><td><span class="pill" data-copy="WIN">WIN</span></td><td>Cửa sổ</td></tr>
+      <tr><td><code>T4-AR-02</code></td><td><span class="pill" data-copy="DOR">DOR</span></td><td>Cửa trong</td></tr>
+      <tr><td><code>T4-AR-03</code></td><td><span class="pill" data-copy="BAL">BAL</span></td><td>Lan can / Tay vịn</td></tr>
+      <tr><td><code>T4-AR-04</code></td><td><span class="pill esc" data-copy="OTH">OTH</span></td><td>Cấu kiện khác</td></tr>
+      <tr><td><code>T4-AR-4B</code></td><td><span class="pill" data-copy="FIT">FIT</span></td><td>Phụ kiện &amp; thiết bị gắn</td></tr>
+      <tr><td><code>T4-AR-05</code></td><td><span class="pill" data-copy="CWL">CWL</span></td><td>Tường kính / Vách dựng / Ốp mặt dựng</td></tr>
+      <tr><td><code>T4-AR-06</code></td><td><span class="pill" data-copy="LVR">LVR</span></td><td>Lam / Louver</td></tr>
+      <tr><td><code>T4-AR-07</code></td><td><span class="pill" data-copy="CLG">CLG</span></td><td>Trần</td></tr>
+      <tr><td><code>T4-AR-08</code></td><td><span class="pill" data-copy="ROF">ROF</span></td><td>Mái</td></tr>
+      <tr><td><code>T4-AR-09</code></td><td><span class="pill" data-copy="FLR">FLR</span></td><td>Sàn</td></tr>
+      <tr><td><code>T4-AR-10</code></td><td><span class="pill" data-copy="COL">COL</span></td><td>Cột/Vách</td></tr>
+      <tr><td><code>T4-AR-11</code></td><td><span class="pill" data-copy="MAS">MAS</span></td><td>Tường xây</td></tr>
+      <tr><td><code>T4-AR-12</code></td><td><span class="pill" data-copy="PIT">PIT</span></td><td>Bể / Hố</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Gate T1=FF — 1 luật</h3>
+  <table class="prose-tbl">
+    <thead><tr><th style="width:120px">Luật</th><th style="width:90px">Mã đích</th><th>Cấu kiện</th></tr></thead>
+    <tbody>
+      <tr><td><code>T4-FF-01</code></td><td><span class="pill" data-copy="FFE">FFE</span></td><td>Nội thất &amp; Đồ gỗ</td></tr>
+    </tbody>
+  </table>
+
+  <ul>
+    <li><strong>MAS</strong> = cấu kiện <strong>TƯỜNG nói chung</strong> — cả xây lẫn hoàn thiện
+      lên tường (trát/ốp/sơn lên tường đều là MAS).</li>
+    <li><strong>FLR</strong> = sàn <strong>HOÀN THIỆN</strong> — phân biệt với SLB (sàn kết cấu)
+      bằng liên thông T5.</li>
+  </ul>
+  <p><strong>Liên hệ ô ④.</strong> Cặp (T1, T4) quyết định ô của dashboard ④ —
+    bảng tổng hợp chi phí theo nhóm công tác trong báo cáo public
+    (<code>p_agg_proj_wg</code>) — ánh xạ qua sheet <code>08_dashboard</code> (10 luật);
+    ví dụ ô “Móng” = T1=ST &amp; T4∈{FND, PIL}, ô “Tường” = T1=AR &amp; T4=MAS.
+    Chi tiết bảng ④ ở <a href="#s9">§9</a>.</p>
+  <p>→ <a href="#tra-cuu" data-jump="T4">Xem đủ 23 mã T4 trong bảng tra cứu</a></p>
+</section>
+
+<!-- ============================================================ S6 -->
+<section id="s6">
+  <h2><span class="n">§6</span> T5 · Vật liệu/Công tác (33 mã)</h2>
+  <p>T5 trả lời <strong>“LÀM GÌ / bằng GÌ?”</strong> — 33 mã, từ CONC/REBR/FORM (kết cấu)
+    đến TILE/PANT/CEIL (hoàn thiện). Hai nguyên tắc xếp thứ tự luật:</p>
+  <ul>
+    <li><strong>Công tác PHỦ kiểm trước vật liệu NỀN</strong> — “chống thấm sàn mái” phải ra
+      WPRF trước khi chữ “bê tông” kịp ra CONC. Ngoại lệ chủ đích:
+      <em>“bê tông chống thấm W8”</em> là bê tông trộn phụ gia → <strong>CONC</strong>
+      (golden G41, §7).</li>
+    <li><strong>Mã cụ thể trước generic</strong> — ROOF (Công tác mái) và WAFN (Hoàn thiện tường)
+      là mã generic, chỉ bắt cụm tường minh “công tác mái” / “hoàn thiện tường”,
+      không bắt từ đơn “mái”, “tường”.</li>
+  </ul>
+  <p>→ <a href="#tra-cuu" data-jump="T5">Xem đủ 33 mã T5 trong bảng tra cứu</a></p>
+</section>
+
+<!-- ============================================================ S7 -->
+<section id="s7">
+  <h2><span class="n">§7</span> Luồng gán mã</h2>
+  <p>Engine đọc bảng luật từ Rulebook và chạy 7 bước, <strong>first-match-wins</strong>
+    trong từng bảng theo cột <code>uu_tien</code>:</p>
+  <ol class="steps">
+    <li><span class="b">B1</span><strong>02_cat</strong> — 20 luật theo category nguồn
+      (dự án có phân loại sẵn).</li>
+    <li><span class="b">B2</span><strong>03_costcode</strong> — 81 luật theo cost-code
+      (PREFIX + SEG_*).</li>
+    <li><span class="b">B3</span><strong>04_keyword</strong> — 99 luật từ khoá ranh giới từ;
+      thứ tự trường: T1 → T5 → T4 (gate_T1) → T3.</li>
+    <li><span class="b">B4</span><strong>07_block</strong> — 7 regex nhận khối nhà → T2.</li>
+    <li><span class="b">B5</span><strong>05_lien_thong</strong> — 25 luật suy chéo giữa trường;
+      CHỈ điền ô trống/OTH/OTHR.</li>
+    <li><span class="b">B6</span><strong>06_default</strong> — 17 luật mặc định có cơ sở
+      (gồm cascade T3, §4).</li>
+    <li><span class="b">B7</span><strong>ASSERT</strong> — 5 trường NOT NULL;
+      T1/T3/T4/T5 ⊆ vocab; T2 chỉ cần NOT NULL (vocab mở).</li>
+  </ol>
+  <p>Tổng <strong>249 luật</strong> = 20 cat + 81 costcode + 99 keyword + 7 block +
+    25 liên thông + 17 default · kèm 10 luật dashboard ④ và 64 golden case.</p>
+  <p><strong>Thứ tự tín hiệu:</strong> mô tả dòng &gt; mô tả cha &gt; section header &gt; bill/sheet.
+    <strong>Tie-break:</strong> cụm hẹp kiểm trước từ rộng (“tạm tính” trước “tạm”).</p>
+
+  <h3>8 bẫy đã cài guard (trích bộ 64 golden)</h3>
+  <table class="prose-tbl">
+    <thead><tr><th style="width:60px">Case</th><th>Đầu vào</th>
+      <th style="width:210px">Kỳ vọng T1…T5</th><th>Vì sao là bẫy</th></tr></thead>
+    <tbody>
+      <tr><td><code>G01</code></td><td>Cốp pha cột</td>
+        <td><code>ST · — · SUP · COL · FORM</code></td>
+        <td>chặn bug chuỗi con: 'ốp' không được khớp 'cốp pha'</td></tr>
+      <tr><td><code>G10</code></td><td><code>Tham_Mang.Tuongchan</code> (item_code)</td>
+        <td><code>AR · — · BAS · RET · WPRF</code></td>
+        <td>BẪY Tham_ = chống thấm; tường chắn → ngầm</td></tr>
+      <tr><td><code>G25</code></td><td>Hệ thống cấp nước tạm phục vụ thi công</td>
+        <td><code>PR · ZZZ · ZZZ · XXX · XXX</code></td>
+        <td>'tạm' thắng 'cấp nước' — chi phí chung, không phải MEP</td></tr>
+      <tr><td><code>G41</code></td><td>Bê tông chống thấm W8 M350 vách tầng hầm</td>
+        <td><code>ST · — · BAS · COL · CONC</code></td>
+        <td>bê tông phụ gia — không phải công tác chống thấm (ca 5)</td></tr>
+      <tr><td><code>G43</code></td><td>Xây tường gạch không nung dày 200</td>
+        <td><code>AR · — · SUP · MAS · BLOK</code></td>
+        <td>BLOK trước BRIK (ca 10)</td></tr>
+      <tr><td><code>G53</code></td><td>Sàn nâng tự động Dock leveler 13.6 Ton</td>
+        <td><code>XX · — · XXX · OTH · OTHR</code></td>
+        <td>R3: dock leveler là MEP — "sàn" không được nuốt</td></tr>
+      <tr><td><code>G59</code></td><td>Vách ngăn compact laminate ngăn bồn tiểu nam phụ kiện inox 304</td>
+        <td><code>AR · — · SUP · OTH · AMET</code></td>
+        <td>bẫy phản biện: là VÁCH NGĂN, không phải SANW dù có chữ bồn tiểu</td></tr>
+      <tr><td><code>G62</code></td><td>Cục thí tủ bếp trên 500x300x80</td>
+        <td><code>ST · — · — · — · —</code></td>
+        <td>guard: bê tông chờ liên kết tủ bếp là KẾT CẤU, không phải nội thất</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:12px;color:var(--text-3)">— = golden case không ràng buộc trường đó.</p>
+
+  <h3>Quy trình sửa luật</h3>
+  <p>Sửa bảng trong xlsx → chạy test golden <strong>64/64 PASS</strong> → classify → verify.
+    <strong>KHÔNG sửa engine.</strong> Xlsx là nguồn luật duy nhất — trang này chỉ là ảnh chụp.</p>
+</section>
+
+<!-- ============================================================ S8 -->
+<section id="s8">
+  <h2><span class="n">§8</span> Quản trị &amp; mở rộng</h2>
+  <ul>
+    <li><strong>Thêm mã = thêm dòng bảng + golden case.</strong> Không sửa engine — rules-as-data.</li>
+    <li><strong>Nhãn CN-x.y.z</strong> nâng CÙNG Rulebook; trang này nâng phiên bản theo (§11).</li>
+  </ul>
+
+  <h3>Khoảng trống chờ bổ sung</h3>
+  <ul>
+    <li><strong>MEP toàn bộ</strong> — chưa thiết kế mã, hiện gộp T1=XX.</li>
+    <li><strong>Hạ tầng / cảnh quan</strong> ở mức T4-T5 — hiện dồn OTH/OTHR.</li>
+    <li><strong>Vách ngăn nhẹ ở T4</strong> — T5=PART đã có mã, T4 vẫn OTH.</li>
+  </ul>
+
+  <!-- [SYNC-CN] bảng bucket XX/OTH/OTHR (n + tỷ VND) — đo lại khi nâng nhãn -->
+  <h3>Bucket ngoài-bộ-mã hiện tại (số thật)</h3>
+  <table class="prose-tbl">
+    <thead><tr><th style="width:130px">Bucket</th><th class="num">n item</th><th class="num">tỷ VND</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill esc" data-copy="XX">T1.XX</span></td><td class="num">542</td><td class="num">91,12 tỷ</td></tr>
+      <tr><td><span class="pill esc" data-copy="OTH">T4.OTH</span></td><td class="num">1.269</td><td class="num">392,40 tỷ</td></tr>
+      <tr><td><span class="pill esc" data-copy="OTHR">T5.OTHR</span></td><td class="num">675</td><td class="num">310,45 tỷ</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================ S9 -->
+<section id="s9">
+  <h2><span class="n">§9</span> Độ phủ đo thật</h2>
+  <!-- [SYNC-CN] §9: mọi số trong section là số ĐO trên classified — 4 bảng facet + dashboard ④ + KPI + 2.562 — đo lại toàn bộ khi nâng nhãn -->
+  <p>Đo trên <strong>8.024 item có giá</strong> (trong 10.458 dòng item) ·
+    Σ = <strong>3.487.539.341.531 VND</strong>. Mỗi bảng facet đóng cộng dồn đúng 8.024 item.</p>
+
+  <!-- [SYNC-CN] bảng phân bố T1 -->
+  <h3>T1 · Bộ môn</h3>
+  <table class="prose-tbl">
+    <thead><tr><th style="width:90px">Mã</th><th>Tiếng Việt</th>
+      <th class="num">n</th><th class="num">tỷ VND</th><th class="num">%</th></tr></thead>
+    <tbody>
+<tr><td><span class="pill" data-copy="ST">ST</span></td><td>Kết cấu</td><td class="num">3.408</td><td class="num">2.137,75 tỷ</td><td class="num">61,3%</td></tr>
+<tr><td><span class="pill" data-copy="AR">AR</span></td><td>Hoàn thiện</td><td class="num">2.910</td><td class="num">770,08 tỷ</td><td class="num">22,1%</td></tr>
+<tr><td><span class="pill" data-copy="SS">SS</span></td><td>Kết cấu thép</td><td class="num">656</td><td class="num">267,49 tỷ</td><td class="num">7,7%</td></tr>
+<tr><td><span class="pill" data-copy="IF">IF</span></td><td>Hạ tầng kỹ thuật</td><td class="num">332</td><td class="num">135,84 tỷ</td><td class="num">3,9%</td></tr>
+<tr><td><span class="pill" data-copy="XX">XX</span></td><td>Không áp dụng / ngoài bộ mã</td><td class="num">542</td><td class="num">91,12 tỷ</td><td class="num">2,6%</td></tr>
+<tr><td><span class="pill" data-copy="PR">PR</span></td><td>Hạng mục chung</td><td class="num">91</td><td class="num">63,01 tỷ</td><td class="num">1,8%</td></tr>
+<tr><td><span class="pill" data-copy="LA">LA</span></td><td>Cảnh quan &amp; Sân vườn</td><td class="num">85</td><td class="num">22,26 tỷ</td><td class="num">0,6%</td></tr>
+<tr><td><span class="pill" data-copy="FF">FF</span></td><td>Nội thất</td><td class="num">0</td><td class="num">0,0 tỷ</td><td class="num">0,0%</td></tr>
+    </tbody>
+  </table>
+
+  <!-- [SYNC-CN] bảng phân bố T3 -->
+  <h3>T3 · Khối tích</h3>
+  <table class="prose-tbl">
+    <thead><tr><th style="width:90px">Mã</th><th>Tiếng Việt</th>
+      <th class="num">n</th><th class="num">tỷ VND</th><th class="num">%</th></tr></thead>
+    <tbody>
+<tr><td><span class="pill" data-copy="SUP">SUP</span></td><td>Phần thân</td><td class="num">2.907</td><td class="num">1.287,54 tỷ</td><td class="num">36,9%</td></tr>
+<tr><td><span class="pill" data-copy="BAS">BAS</span></td><td>Phần ngầm (hầm + móng)</td><td class="num">2.569</td><td class="num">1.060,52 tỷ</td><td class="num">30,4%</td></tr>
+<tr><td><span class="pill" data-copy="ROF">ROF</span></td><td>Mái</td><td class="num">765</td><td class="num">504,01 tỷ</td><td class="num">14,5%</td></tr>
+<tr><td><span class="pill" data-copy="FAC">FAC</span></td><td>Mặt đứng / Vỏ bao che</td><td class="num">462</td><td class="num">241,32 tỷ</td><td class="num">6,9%</td></tr>
+<tr><td><span class="pill" data-copy="SIT">SIT</span></td><td>Hạ tầng / ngoài nhà</td><td class="num">520</td><td class="num">183,66 tỷ</td><td class="num">5,3%</td></tr>
+<tr><td><span class="pill" data-copy="XXX">XXX</span></td><td>Không áp dụng</td><td class="num">435</td><td class="num">65,21 tỷ</td><td class="num">1,9%</td></tr>
+<tr><td><span class="pill" data-copy="LND">LND</span></td><td>Cảnh quan / Sân vườn</td><td class="num">102</td><td class="num">58,27 tỷ</td><td class="num">1,7%</td></tr>
+<tr><td><span class="pill" data-copy="ZZZ">ZZZ</span></td><td>Áp dụng toàn dự án</td><td class="num">75</td><td class="num">48,72 tỷ</td><td class="num">1,4%</td></tr>
+<tr><td><span class="pill" data-copy="POD">POD</span></td><td>Khối đế</td><td class="num">21</td><td class="num">24,64 tỷ</td><td class="num">0,7%</td></tr>
+<tr><td><span class="pill" data-copy="ANC">ANC</span></td><td>Công trình phụ trợ</td><td class="num">168</td><td class="num">13,65 tỷ</td><td class="num">0,4%</td></tr>
+    </tbody>
+  </table>
+
+  <!-- [SYNC-CN] bảng phân bố T4 -->
+  <h3>T4 · Cấu kiện</h3>
+  <table class="prose-tbl">
+    <thead><tr><th style="width:90px">Mã</th><th>Tiếng Việt</th>
+      <th class="num">n</th><th class="num">tỷ VND</th><th class="num">%</th></tr></thead>
+    <tbody>
+<tr><td><span class="pill" data-copy="SLB">SLB</span></td><td>Dầm/Sàn</td><td class="num">819</td><td class="num">927,12 tỷ</td><td class="num">26,6%</td></tr>
+<tr><td><span class="pill" data-copy="PIL">PIL</span></td><td>Cọc</td><td class="num">706</td><td class="num">472,61 tỷ</td><td class="num">13,6%</td></tr>
+<tr><td><span class="pill" data-copy="OTH">OTH</span></td><td>Cấu kiện khác</td><td class="num">1.269</td><td class="num">392,40 tỷ</td><td class="num">11,3%</td></tr>
+<tr><td><span class="pill" data-copy="COL">COL</span></td><td>Cột/Vách</td><td class="num">498</td><td class="num">371,78 tỷ</td><td class="num">10,7%</td></tr>
+<tr><td><span class="pill" data-copy="MAS">MAS</span></td><td>Tường xây</td><td class="num">894</td><td class="num">325,59 tỷ</td><td class="num">9,3%</td></tr>
+<tr><td><span class="pill" data-copy="FND">FND</span></td><td>Móng</td><td class="num">883</td><td class="num">280,79 tỷ</td><td class="num">8,1%</td></tr>
+<tr><td><span class="pill" data-copy="SFR">SFR</span></td><td>Khung thép</td><td class="num">443</td><td class="num">173,51 tỷ</td><td class="num">5,0%</td></tr>
+<tr><td><span class="pill" data-copy="ROF">ROF</span></td><td>Mái</td><td class="num">338</td><td class="num">152,60 tỷ</td><td class="num">4,4%</td></tr>
+<tr><td><span class="pill" data-copy="FLR">FLR</span></td><td>Sàn</td><td class="num">429</td><td class="num">115,64 tỷ</td><td class="num">3,3%</td></tr>
+<tr><td><span class="pill" data-copy="DOR">DOR</span></td><td>Cửa trong</td><td class="num">472</td><td class="num">68,09 tỷ</td><td class="num">2,0%</td></tr>
+<tr><td><span class="pill" data-copy="XXX">XXX</span></td><td>Không áp dụng</td><td class="num">87</td><td class="num">62,94 tỷ</td><td class="num">1,8%</td></tr>
+<tr><td><span class="pill" data-copy="CLG">CLG</span></td><td>Trần</td><td class="num">235</td><td class="num">43,17 tỷ</td><td class="num">1,2%</td></tr>
+<tr><td><span class="pill" data-copy="STR">STR</span></td><td>Cầu thang bộ</td><td class="num">297</td><td class="num">24,15 tỷ</td><td class="num">0,7%</td></tr>
+<tr><td><span class="pill" data-copy="PIT">PIT</span></td><td>Bể / Hố</td><td class="num">147</td><td class="num">22,25 tỷ</td><td class="num">0,6%</td></tr>
+<tr><td><span class="pill" data-copy="RET">RET</span></td><td>Tường hầm / Tường chắn</td><td class="num">56</td><td class="num">19,58 tỷ</td><td class="num">0,6%</td></tr>
+<tr><td><span class="pill" data-copy="CWL">CWL</span></td><td>Tường kính / Vách dựng / Ốp mặt dựng</td><td class="num">27</td><td class="num">13,67 tỷ</td><td class="num">0,4%</td></tr>
+<tr><td><span class="pill" data-copy="BAL">BAL</span></td><td>Lan can / Tay vịn</td><td class="num">66</td><td class="num">8,30 tỷ</td><td class="num">0,2%</td></tr>
+<tr><td><span class="pill" data-copy="FIT">FIT</span></td><td>Phụ kiện &amp; thiết bị gắn</td><td class="num">219</td><td class="num">7,15 tỷ</td><td class="num">0,2%</td></tr>
+<tr><td><span class="pill" data-copy="RMP">RMP</span></td><td>Ramp dốc</td><td class="num">75</td><td class="num">3,99 tỷ</td><td class="num">0,1%</td></tr>
+<tr><td><span class="pill" data-copy="WIN">WIN</span></td><td>Cửa sổ</td><td class="num">42</td><td class="num">1,57 tỷ</td><td class="num">0,0%</td></tr>
+<tr><td><span class="pill" data-copy="LVR">LVR</span></td><td>Lam / Louver</td><td class="num">22</td><td class="num">0,7 tỷ</td><td class="num">0,0%</td></tr>
+<tr><td><span class="pill" data-copy="DEK">DEK</span></td><td>Sàn liên hợp</td><td class="num">0</td><td class="num">0,0 tỷ</td><td class="num">0,0%</td></tr>
+<tr><td><span class="pill" data-copy="FFE">FFE</span></td><td>Nội thất &amp; Đồ gỗ</td><td class="num">0</td><td class="num">0,0 tỷ</td><td class="num">0,0%</td></tr>
+    </tbody>
+  </table>
+
+  <!-- [SYNC-CN] bảng phân bố T5 -->
+  <h3>T5 · Vật liệu/Công tác</h3>
+  <table class="prose-tbl">
+    <thead><tr><th style="width:90px">Mã</th><th>Tiếng Việt</th>
+      <th class="num">n</th><th class="num">tỷ VND</th><th class="num">%</th></tr></thead>
+    <tbody>
+<tr><td><span class="pill" data-copy="CONC">CONC</span></td><td>Bê tông / Bê tông đổ tại chỗ</td><td class="num">993</td><td class="num">558,27 tỷ</td><td class="num">16,0%</td></tr>
+<tr><td><span class="pill" data-copy="REBR">REBR</span></td><td>Cốt thép</td><td class="num">681</td><td class="num">491,69 tỷ</td><td class="num">14,1%</td></tr>
+<tr><td><span class="pill" data-copy="FORM">FORM</span></td><td>Ván khuôn / Cốp pha</td><td class="num">748</td><td class="num">426,14 tỷ</td><td class="num">12,2%</td></tr>
+<tr><td><span class="pill" data-copy="PILE">PILE</span></td><td>Đập đầu cọc / Công tác cọc</td><td class="num">611</td><td class="num">341,13 tỷ</td><td class="num">9,8%</td></tr>
+<tr><td><span class="pill" data-copy="OTHR">OTHR</span></td><td>Vật liệu khác / Công tác khác</td><td class="num">675</td><td class="num">310,45 tỷ</td><td class="num">8,9%</td></tr>
+<tr><td><span class="pill" data-copy="EART">EART</span></td><td>Đào, đắp, đầm chặt, vận chuyển đất</td><td class="num">554</td><td class="num">177,99 tỷ</td><td class="num">5,1%</td></tr>
+<tr><td><span class="pill" data-copy="STEL">STEL</span></td><td>Thép hình</td><td class="num">618</td><td class="num">163,68 tỷ</td><td class="num">4,7%</td></tr>
+<tr><td><span class="pill" data-copy="BLOK">BLOK</span></td><td>Block bê tông / Gạch khí chưng áp</td><td class="num">46</td><td class="num">147,99 tỷ</td><td class="num">4,2%</td></tr>
+<tr><td><span class="pill" data-copy="PANT">PANT</span></td><td>Sơn / Chất phủ</td><td class="num">529</td><td class="num">126,29 tỷ</td><td class="num">3,6%</td></tr>
+<tr><td><span class="pill" data-copy="GLAS">GLAS</span></td><td>Kính</td><td class="num">343</td><td class="num">110,95 tỷ</td><td class="num">3,2%</td></tr>
+<tr><td><span class="pill" data-copy="WPRF">WPRF</span></td><td>Công tác chống thấm</td><td class="num">263</td><td class="num">102,49 tỷ</td><td class="num">2,9%</td></tr>
+<tr><td><span class="pill" data-copy="MROF">MROF</span></td><td>Tôn lợp mái / Vách</td><td class="num">178</td><td class="num">90,96 tỷ</td><td class="num">2,6%</td></tr>
+<tr><td><span class="pill" data-copy="XXX">XXX</span></td><td>Không áp dụng</td><td class="num">102</td><td class="num">69,19 tỷ</td><td class="num">2,0%</td></tr>
+<tr><td><span class="pill" data-copy="TILE">TILE</span></td><td>Gạch ốp / Ốp gạch</td><td class="num">212</td><td class="num">54,36 tỷ</td><td class="num">1,6%</td></tr>
+<tr><td><span class="pill" data-copy="BRIK">BRIK</span></td><td>Gạch đất nung / Gạch đặc / gạch lỗ</td><td class="num">188</td><td class="num">46,71 tỷ</td><td class="num">1,3%</td></tr>
+<tr><td><span class="pill" data-copy="AMET">AMET</span></td><td>Kim loại kiến trúc</td><td class="num">281</td><td class="num">38,78 tỷ</td><td class="num">1,1%</td></tr>
+<tr><td><span class="pill" data-copy="PLAS">PLAS</span></td><td>Công tác Trát / Tô</td><td class="num">261</td><td class="num">36,73 tỷ</td><td class="num">1,1%</td></tr>
+<tr><td><span class="pill" data-copy="PTEN">PTEN</span></td><td>Cáp ứng lực</td><td class="num">20</td><td class="num">36,69 tỷ</td><td class="num">1,1%</td></tr>
+<tr><td><span class="pill" data-copy="STON">STON</span></td><td>Đá trang trí</td><td class="num">154</td><td class="num">32,99 tỷ</td><td class="num">0,9%</td></tr>
+<tr><td><span class="pill" data-copy="EPOX">EPOX</span></td><td>Sàn epoxy / PU</td><td class="num">62</td><td class="num">29,85 tỷ</td><td class="num">0,9%</td></tr>
+<tr><td><span class="pill" data-copy="CEIL">CEIL</span></td><td>Trần thạch cao / Tấm trần</td><td class="num">60</td><td class="num">24,98 tỷ</td><td class="num">0,7%</td></tr>
+<tr><td><span class="pill" data-copy="INSU">INSU</span></td><td>Cách nhiệt / Cách âm</td><td class="num">41</td><td class="num">23,07 tỷ</td><td class="num">0,7%</td></tr>
+<tr><td><span class="pill" data-copy="PART">PART</span></td><td>Vách ngăn nhẹ</td><td class="num">47</td><td class="num">22,86 tỷ</td><td class="num">0,7%</td></tr>
+<tr><td><span class="pill" data-copy="SCRD">SCRD</span></td><td>Công tác cán nền</td><td class="num">81</td><td class="num">10,31 tỷ</td><td class="num">0,3%</td></tr>
+<tr><td><span class="pill" data-copy="SANW">SANW</span></td><td>Thiết bị vệ sinh &amp; phụ kiện WC</td><td class="num">225</td><td class="num">5,86 tỷ</td><td class="num">0,2%</td></tr>
+<tr><td><span class="pill" data-copy="PCON">PCON</span></td><td>Bê tông đúc sẵn</td><td class="num">10</td><td class="num">3,08 tỷ</td><td class="num">0,1%</td></tr>
+<tr><td><span class="pill" data-copy="ROOF">ROOF</span></td><td>Công tác mái</td><td class="num">8</td><td class="num">2,22 tỷ</td><td class="num">0,1%</td></tr>
+<tr><td><span class="pill" data-copy="VNYL">VNYL</span></td><td>Sàn vinyl / Sàn nhựa</td><td class="num">19</td><td class="num">1,53 tỷ</td><td class="num">0,0%</td></tr>
+<tr><td><span class="pill" data-copy="WAFN">WAFN</span></td><td>Công tác hoàn thiện tường</td><td class="num">9</td><td class="num">0,2 tỷ</td><td class="num">0,0%</td></tr>
+<tr><td><span class="pill" data-copy="CWAL">CWAL</span></td><td>Hệ nhôm mặt dựng</td><td class="num">5</td><td class="num">0,0 tỷ</td><td class="num">0,0%</td></tr>
+<tr><td><span class="pill" data-copy="ISPN">ISPN</span></td><td>Tấm panel cách nhiệt</td><td class="num">0</td><td class="num">0,0 tỷ</td><td class="num">0,0%</td></tr>
+<tr><td><span class="pill" data-copy="FIRP">FIRP</span></td><td>Bọc chống cháy kết cấu</td><td class="num">0</td><td class="num">0,0 tỷ</td><td class="num">0,0%</td></tr>
+<tr><td><span class="pill" data-copy="JOIN">JOIN</span></td><td>Gỗ công nghiệp / đồ gỗ nội thất</td><td class="num">0</td><td class="num">0,0 tỷ</td><td class="num">0,0%</td></tr>
+    </tbody>
+  </table>
+
+  <!-- [SYNC-CN] bảng dashboard ④ + dòng "(ngoài ④)" 1.050 -->
+  <h3>Dashboard ④ — 10 ô quản trị</h3>
+  <table class="prose-tbl">
+    <thead><tr><th style="width:130px">Nhóm</th><th>Ô</th>
+      <th class="num">n</th><th class="num">tỷ VND</th></tr></thead>
+    <tbody>
+<tr><td>Kết cấu</td><td>Dầm sàn</td><td class="num">819</td><td class="num">927,12 tỷ</td></tr>
+<tr><td>Kết cấu</td><td>Móng</td><td class="num">1.546</td><td class="num">741,22 tỷ</td></tr>
+<tr><td>Hoàn thiện</td><td>Tường</td><td class="num">879</td><td class="num">321,44 tỷ</td></tr>
+<tr><td>(ngoài ④)</td><td>chưa thuộc ô dashboard nào</td><td class="num">1.050</td><td class="num">312,22 tỷ</td></tr>
+<tr><td>Kết cấu</td><td>Cột vách</td><td class="num">346</td><td class="num">302,14 tỷ</td></tr>
+<tr><td>Hoàn thiện</td><td>Khác</td><td class="num">1.368</td><td class="num">289,83 tỷ</td></tr>
+<tr><td>Kết cấu thép</td><td>(thép)</td><td class="num">656</td><td class="num">267,49 tỷ</td></tr>
+<tr><td>Kết cấu</td><td>Khác</td><td class="num">697</td><td class="num">167,26 tỷ</td></tr>
+<tr><td>Hoàn thiện</td><td>Nền</td><td class="num">428</td><td class="num">115,64 tỷ</td></tr>
+<tr><td>Hoàn thiện</td><td>Trần</td><td class="num">235</td><td class="num">43,17 tỷ</td></tr>
+    </tbody>
+  </table>
+  <p>Dòng “(ngoài ④)” = <strong>1.050 item</strong> chưa thuộc ô dashboard nào —
+    nằm ngoài 10 ô theo thiết kế, không phải lỗi phân loại.</p>
+
+  <!-- [SYNC-CN] KPI XX/OTH/OTHR + số 2.562 -->
+  <h3>KPI ngoài-bộ-mã</h3>
+  <p><code>T1.XX</code> 542 item · 91,12 tỷ — <code>T4.OTH</code> 1.269 item · 392,40 tỷ —
+    <code>T5.OTHR</code> 675 item · 310,45 tỷ (chi tiết quản trị ở §8).</p>
+  <p><strong>2.562 dòng T3 điền bởi default SUP</strong> — đánh đổi đầy đủ ↔ chính xác,
+    minh bạch bằng số.</p>
+</section>
+
+<!-- ============================================================ S10 -->
+<section id="s10">
+  <h2><span class="n">§10</span> Giới hạn &amp; trung thực</h2>
+  <ul>
+    <li><strong>3/5 dự án chỉ có tín hiệu mô tả</strong> — không có category, không có
+      cost-code; độ sâu phân loại ở các dự án đó phụ thuộc hoàn toàn chất lượng mô tả.</li>
+    <li><strong>MEP chỉ ~1,2%</strong> giá trị vì cả 5 gói đều là builder's work —
+      mã MEP chưa thiết kế, tạm gộp T1=XX.</li>
+    <li><strong>TBVS host tạm ở AR</strong> — khi tách MEP sẽ pivot qua T4=FIT / T5=SANW
+      mà không phải sửa dữ liệu gốc.</li>
+    <li><strong>6 mã THUC 0 quan sát</strong> (<code>T1.FF</code>, <code>T4.DEK</code>,
+      <code>T4.FFE</code>, <code>T5.ISPN</code>, <code>T5.FIRP</code>, <code>T5.JOIN</code>)
+      là mã ĐỂ DÀNH cho dữ liệu tương lai — 0 quan sát là đúng trạng thái, không phải lỗi.</li>
+  </ul>
+  <p><strong>Triết lý:</strong> escape có ngữ nghĩa + số suy đoán công khai —
+    thà đếm được cái chưa biết còn hơn giấu nó sau một nhãn vô nghĩa.</p>
+</section>
+
+<!-- ============================================================ S11 -->
+<section id="s11">
+  <h2><span class="n">§11</span> Changelog</h2>
+  <h3>CN-1.0.0 — 2026-07-19 · ban hành</h3>
+  <p>Ô <code>00_INFO!A1</code> của Rulebook: <em>“RULEBOOK CODE-NEW — BẢN BAN HÀNH v1.0.0
+    (chủ đồ án duyệt GĐ2 ngày 2026-07-19)”</em>. Gộp các đợt duyệt ngày 19/07:</p>
+  <ul>
+    <li>TBVS → AR (thêm T4=FIT, T5=SANW);</li>
+    <li>thêm T5=JOIN — gỗ công nghiệp / đồ gỗ nội thất;</li>
+    <li>rà soát R1–R5 nhóm hoàn thiện;</li>
+    <li>+518 biến thể tiếng Việt không dấu, +58 thuật ngữ EN;</li>
+    <li>bỏ token UNKNOWN toàn hệ.</li>
+  </ul>
+  <p><strong>Quy ước:</strong> trang này nâng phiên bản CÙNG Rulebook — mỗi nhãn CN-x.y.z mới
+    phải kèm bản cập nhật trang tra cứu.</p>
+</section>
+
+<!-- ============================================================ FOOTER -->
+<!-- [SYNC-CN] footer: nhãn CN-1.0.0 + ngày soạn + bất biến 10.458/8.024/Σ — cập nhật khi nâng nhãn -->
+<footer class="foot">
+  <span><strong>Nguồn sự thật:</strong> <code>1_Codebook/Rulebook_CodeNew_v1.0.xlsx</code></span>
+  <span>Trang = ảnh chụp tại <strong>CN-1.0.0</strong></span>
+  <span>Soạn 2026-07-20</span>
+  <span>Bất biến: 10.458 item · 8.024 có giá · Σ 3.487.539.341.531 VND</span>
+  <span style="width:100%;color:var(--text-3)">Nếu trang lệch xlsx, xlsx là bản chuẩn.</span>
+</footer>
+
+</main>
+</div>
+
+<button class="tt" id="tt" aria-label="Đổi giao diện sáng/tối" title="Sáng / Tối">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+    stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* [SYNC-CN] TONG HOP — moi vi tri so TINH phai cap nhat cung nhau khi nang nhan CN-x.y.z:
+   1) sidebar "Bảng mã (76)"                    2) dai stats header (76/67/9/6/249/8.024)
+   3) callout "Bỏ UNKNOWN" (2.562)              4) aria-label o tim kiem (76)
+   5) §3 bang 13 ma khoi T2 (n + tỷ) + 8.024    6) §4 callout 2.562
+   7) §8 bang bucket XX/OTH/OTHR                8) §9 4 bang facet + dashboard ④ + KPI + 2.562
+   9) footer (CN-1.0.0 / ngay soan / 10.458 / 8.024 / Σ)
+   10) print-note trong CN additions ("đủ 76 mục")
+   11) mang DATA ngay duoi day — sinh lai tu Rulebook + classified cung phien ban
+   Tim chuoi [SYNC-CN] trong file de nhay den tung vi tri. */
+/*DATA-START*/
+const DATA=[
+{"t": "T1", "c": "ST", "vi": "Kết cấu", "lo": "THUC", "gc": "", "n": 3408, "a": 2137746281230, "r": ["cat:CONCRETE", "cat:REBAR", "cat:FORMWORK", "cat:POST-TE", "cat:PILING", "cat:EW-WO", "cc:dat", "cc:duc", "cc:bt", "cc:vk", "cc:thep", "cc:lanhto", "cc:botru", "cc:kicker", "cc:giangtuong", "cc:cucthibt", "cc:kc.khac", "T1-09", "T1-10B", "I01", "I07", "I23"]},
+{"t": "T1", "c": "SS", "vi": "Kết cấu thép", "lo": "THUC", "gc": "", "n": 656, "a": 267490980406, "r": ["cat:STL-STR", "cat:PURLIN", "cat:M SHEET", "cat:M-SHEET", "cc:bulong", "T1-04", "I03", "I06", "I16", "I20", "I21"]},
+{"t": "T1", "c": "AR", "vi": "Hoàn thiện", "lo": "THUC", "gc": "gồm cả vỏ bao che (FA cũ)", "n": 2910, "a": 770082648155, "r": ["cat:BWALL", "cat:PARTITION", "cat:FWC-FINISH", "cat:DO-WD-SH", "cat:SANITARY", "cc:xay", "cc:trat", "cc:skim", "cc:langnen", "cc:son", "cc:vangden", "cc:gach", "cc:da", "cc:thachcao", "cc:tham", "cc:chongtham", "cc:chongnong", "cc:epoxy", "cc:hardener", "cc:kl", "cc:ht.khac", "T1-05", "T1-06", "T1-08B", "T1-09B", "T1-12B", "T1-10", "I10", "I11", "I12", "I15", "I17", "I22", "I24"]},
+{"t": "T1", "c": "FF", "vi": "Nội thất", "lo": "THUC", "gc": "", "n": 0, "a": 0, "r": ["T1-19", "I25"]},
+{"t": "T1", "c": "IF", "vi": "Hạ tầng kỹ thuật", "lo": "THUC", "gc": "", "n": 332, "a": 135838828374, "r": ["cat:ROAD", "cat:SDS-INFRA", "cat:SWS-INFRA", "cat:WWS-INFRA", "cc:hc", "cc:gt", "cc:nhuadeo", "T1-08"]},
+{"t": "T1", "c": "LA", "vi": "Cảnh quan & Sân vườn", "lo": "THUC", "gc": "", "n": 85, "a": 22255220285, "r": ["T1-07"]},
+{"t": "T1", "c": "PR", "vi": "Hạng mục chung", "lo": "THUC", "gc": "prelims/chi phí chung", "n": 91, "a": 63010374807, "r": ["cat:PRELIM", "cc:mb", "T1-02"]},
+{"t": "T1", "c": "XX", "vi": "Không áp dụng / ngoài bộ mã", "lo": "ESCAPE", "gc": "MEP, phá dỡ, provisional, không đọc ra", "n": 542, "a": 91115008274, "r": ["T1-01", "T1-03", "T1-03B", "T1-11", "T1-12", "T1-13", "T1-14", "T1-15", "T1-16", "T1-17", "T1-18", "D1"]},
+{"t": "T2", "c": "ZZZ", "vi": "Áp dụng toàn dự án", "lo": "ESCAPE", "gc": "prelims/chi phí chung", "n": 91, "a": 63010374807, "r": ["D2"]},
+{"t": "T2", "c": "XXX", "vi": "Không áp dụng", "lo": "ESCAPE", "gc": "dự án 1 toà / phụ trợ / hạ tầng", "n": 3659, "a": 1742723418816, "r": ["D3"]},
+{"t": "T3", "c": "BAS", "vi": "Phần ngầm (hầm + móng)", "lo": "THUC", "gc": "đã chốt: đọc là PHẦN NGẦM", "n": 2569, "a": 1060519614365, "r": ["seg:ham", "T3-07", "I01", "I05", "I18", "D6"]},
+{"t": "T3", "c": "POD", "vi": "Khối đế", "lo": "THUC", "gc": "", "n": 21, "a": 24636770937, "r": ["T3-04"]},
+{"t": "T3", "c": "SUP", "vi": "Phần thân", "lo": "THUC", "gc": "", "n": 2907, "a": 1287542768694, "r": ["seg:than", "T3-05B", "T3-08", "D11"]},
+{"t": "T3", "c": "ROF", "vi": "Mái", "lo": "THUC", "gc": "", "n": 765, "a": 504009152219, "r": ["seg:mai", "T3-06", "I02", "I03", "I04", "I19", "D7"]},
+{"t": "T3", "c": "FAC", "vi": "Mặt đứng / Vỏ bao che", "lo": "THUC", "gc": "", "n": 462, "a": 241323396695, "r": ["T3-05", "I14", "D8"]},
+{"t": "T3", "c": "SIT", "vi": "Hạ tầng / ngoài nhà", "lo": "THUC", "gc": "", "n": 520, "a": 183658151746, "r": ["T3-02", "D9"]},
+{"t": "T3", "c": "LND", "vi": "Cảnh quan / Sân vườn", "lo": "THUC", "gc": "", "n": 102, "a": 58266240670, "r": ["seg:lsc", "T3-01", "D10"]},
+{"t": "T3", "c": "ANC", "vi": "Công trình phụ trợ", "lo": "THUC", "gc": "", "n": 168, "a": 13650675626, "r": ["T3-03"]},
+{"t": "T3", "c": "ZZZ", "vi": "Áp dụng toàn dự án", "lo": "ESCAPE", "gc": "", "n": 75, "a": 48723794379, "r": ["D4"]},
+{"t": "T3", "c": "XXX", "vi": "Không áp dụng", "lo": "ESCAPE", "gc": "", "n": 435, "a": 65208776201, "r": ["D5", "D12"]},
+{"t": "T4", "c": "PIL", "vi": "Cọc", "lo": "THUC", "gc": "", "n": 706, "a": 472605284789, "r": ["cat:PILING", "seg:cockn", "seg:daococ", "T4-ST-02", "I01"]},
+{"t": "T4", "c": "FND", "vi": "Móng", "lo": "THUC", "gc": "", "n": 883, "a": 280785726892, "r": ["cat:EW-WO", "seg:mong", "seg:daodat", "T4-ST-01", "I08"]},
+{"t": "T4", "c": "RET", "vi": "Tường hầm / Tường chắn", "lo": "THUC", "gc": "", "n": 56, "a": 19575396360, "r": ["seg:tuongchan", "T4-ST-03"]},
+{"t": "T4", "c": "PIT", "vi": "Bể / Hố", "lo": "THUC", "gc": "", "n": 147, "a": 22250651044, "r": ["seg:bengam", "seg:bemay", "seg:tuongbe", "seg:be", "seg:hopit", "T4-AR-12", "T4-ST-04"]},
+{"t": "T4", "c": "COL", "vi": "Cột/Vách", "lo": "THUC", "gc": "gồm cả lõi (COR cũ)", "n": 498, "a": 371784333890, "r": ["seg:cot", "seg:vach", "seg:loi", "seg:botru", "seg:kicker", "T4-AR-10", "T4-ST-08"]},
+{"t": "T4", "c": "SLB", "vi": "Dầm/Sàn", "lo": "THUC", "gc": "", "n": 819, "a": 927119044947, "r": ["seg:damsan", "seg:dam", "seg:san", "seg:lanhto", "seg:giangtuong", "T4-ST-09"]},
+{"t": "T4", "c": "DEK", "vi": "Sàn liên hợp", "lo": "THUC", "gc": "đổi từ DECK cho đúng 3 ký tự", "n": 0, "a": 0, "r": ["T4-SS-01", "T4-ST-07"]},
+{"t": "T4", "c": "STR", "vi": "Cầu thang bộ", "lo": "THUC", "gc": "", "n": 297, "a": 24153524110, "r": ["seg:cauthang", "seg:staircase", "T4-SS-03", "T4-ST-05"]},
+{"t": "T4", "c": "RMP", "vi": "Ramp dốc", "lo": "THUC", "gc": "", "n": 75, "a": 3987108413, "r": ["seg:ramp", "T4-ST-06"]},
+{"t": "T4", "c": "SFR", "vi": "Khung thép", "lo": "THUC", "gc": "gồm cả vì kèo/dàn (TRS cũ)", "n": 443, "a": 173509621219, "r": ["cat:STL-STR", "cat:PURLIN", "T4-SS-06", "I06"]},
+{"t": "T4", "c": "MAS", "vi": "Tường xây", "lo": "THUC", "gc": "cấu kiện TƯỜNG nói chung (xây+hoàn thiện lên tường)", "n": 894, "a": 325594799607, "r": ["cat:BWALL", "seg:op", "seg:tuong", "seg:lenchan", "seg:aac", "seg:dacnung", "T4-AR-11", "T4-ST-11", "I12", "I15"]},
+{"t": "T4", "c": "CWL", "vi": "Tường kính / Vách dựng / Ốp mặt dựng", "lo": "THUC", "gc": "", "n": 27, "a": 13666946281, "r": ["T4-AR-05", "I13"]},
+{"t": "T4", "c": "CLG", "vi": "Trần", "lo": "THUC", "gc": "", "n": 235, "a": 43171655103, "r": ["seg:tran", "T4-AR-07", "I10"]},
+{"t": "T4", "c": "FLR", "vi": "Sàn", "lo": "THUC", "gc": "sàn HOÀN THIỆN (phân biệt SLB kết cấu bằng liên thông T5)", "n": 429, "a": 115639035910, "r": ["seg:lat", "seg:nen", "T4-AR-09", "I11"]},
+{"t": "T4", "c": "DOR", "vi": "Cửa trong", "lo": "THUC", "gc": "", "n": 472, "a": 68085883994, "r": ["cat:DO-WD-SH", "T4-AR-02"]},
+{"t": "T4", "c": "WIN", "vi": "Cửa sổ", "lo": "THUC", "gc": "", "n": 42, "a": 1573364878, "r": ["T4-AR-01"]},
+{"t": "T4", "c": "LVR", "vi": "Lam / Louver", "lo": "THUC", "gc": "", "n": 22, "a": 654448371, "r": ["T4-AR-06", "T4-SS-05"]},
+{"t": "T4", "c": "ROF", "vi": "Mái", "lo": "THUC", "gc": "gồm sê nô/parapet/mái đón (PAR+CAN cũ)", "n": 338, "a": 152601197552, "r": ["cat:M SHEET", "cat:M-SHEET", "seg:parapet", "seg:go", "seg:mai", "T4-AR-08", "T4-SS-02", "T4-ST-07B", "T4-ST-10", "I02", "I03", "I04"]},
+{"t": "T4", "c": "FFE", "vi": "Nội thất & Đồ gỗ", "lo": "THUC", "gc": "", "n": 0, "a": 0, "r": ["T4-FF-01", "I25"]},
+{"t": "T4", "c": "BAL", "vi": "Lan can / Tay vịn", "lo": "THUC", "gc": "", "n": 66, "a": 8295960836, "r": ["seg:lancan", "seg:thang", "seg:thangleo", "T4-AR-03", "T4-SS-04"]},
+{"t": "T4", "c": "FIT", "vi": "Phụ kiện & thiết bị gắn", "lo": "THUC", "gc": "TBVS + gương + máy sấy tay (bổ sung 19/07)", "n": 219, "a": 7150637058, "r": ["cat:SANITARY", "T4-AR-4B", "I24"]},
+{"t": "T4", "c": "OTH", "vi": "Cấu kiện khác", "lo": "ESCAPE", "gc": "có cấu kiện nhưng ngoài bộ mã (vd vách ngăn nhẹ)", "n": 1269, "a": 392396562053, "r": ["cat:PARTITION", "cat:ROAD", "cat:SDS-INFRA", "cat:SWS-INFRA", "cat:WWS-INFRA", "seg:cong", "seg:bovia", "seg:lapcat", "T4-AR-04", "D14"]},
+{"t": "T4", "c": "XXX", "vi": "Không áp dụng", "lo": "ESCAPE", "gc": "prelims/provisional", "n": 87, "a": 62938158222, "r": ["cat:PRELIM", "cc:mb", "D13"]},
+{"t": "T5", "c": "CONC", "vi": "Bê tông / Bê tông đổ tại chỗ", "lo": "THUC", "gc": "", "n": 993, "a": 558272613662, "r": ["cat:CONCRETE", "cc:bt", "cc:lanhto", "cc:botru", "cc:kicker", "cc:giangtuong", "cc:cucthibt", "T5-04B", "T5-23"]},
+{"t": "T5", "c": "PCON", "vi": "Bê tông đúc sẵn", "lo": "THUC", "gc": "", "n": 10, "a": 3083700785, "r": ["T5-22"]},
+{"t": "T5", "c": "REBR", "vi": "Cốt thép", "lo": "THUC", "gc": "", "n": 681, "a": 491691285623, "r": ["cat:REBAR", "cc:thep", "seg:luoihan", "T5-02"]},
+{"t": "T5", "c": "FORM", "vi": "Ván khuôn / Cốp pha", "lo": "THUC", "gc": "", "n": 748, "a": 426143794480, "r": ["cat:FORMWORK", "cc:vk", "T5-03"]},
+{"t": "T5", "c": "PTEN", "vi": "Cáp ứng lực", "lo": "THUC", "gc": "", "n": 20, "a": 36687753365, "r": ["cat:POST-TE", "T5-01"]},
+{"t": "T5", "c": "STEL", "vi": "Thép hình", "lo": "THUC", "gc": "", "n": 618, "a": 163684438063, "r": ["cat:STL-STR", "cat:PURLIN", "cc:bulong", "seg:hinh", "T5-14"]},
+{"t": "T5", "c": "PILE", "vi": "Đập đầu cọc / Công tác cọc", "lo": "THUC", "gc": "", "n": 611, "a": 341129831243, "r": ["cat:PILING", "cc:duc", "T5-04"]},
+{"t": "T5", "c": "EART", "vi": "Đào, đắp, đầm chặt, vận chuyển đất", "lo": "THUC", "gc": "", "n": 554, "a": 177985785258, "r": ["cat:EW-WO", "cc:dat", "T5-28"]},
+{"t": "T5", "c": "WPRF", "vi": "Công tác chống thấm", "lo": "THUC", "gc": "", "n": 263, "a": 102492972155, "r": ["cc:tham", "cc:chongtham", "T5-05"]},
+{"t": "T5", "c": "BRIK", "vi": "Gạch đất nung / Gạch đặc / gạch lỗ", "lo": "THUC", "gc": "", "n": 188, "a": 46706254664, "r": ["cat:BWALL", "cc:xay", "T5-24"]},
+{"t": "T5", "c": "BLOK", "vi": "Block bê tông / Gạch khí chưng áp", "lo": "THUC", "gc": "", "n": 46, "a": 147992217987, "r": ["seg:aac", "T5-25"]},
+{"t": "T5", "c": "PLAS", "vi": "Công tác Trát / Tô", "lo": "THUC", "gc": "láng nền tách sang SCRD", "n": 261, "a": 36731805827, "r": ["cc:trat", "cc:skim", "T5-20"]},
+{"t": "T5", "c": "INSU", "vi": "Cách nhiệt / Cách âm", "lo": "THUC", "gc": "", "n": 41, "a": 23067910265, "r": ["cc:chongnong", "seg:xps", "T5-06"]},
+{"t": "T5", "c": "PANT", "vi": "Sơn / Chất phủ", "lo": "THUC", "gc": "", "n": 529, "a": 126288472493, "r": ["cc:son", "cc:vangden", "T5-13B", "T5-21"]},
+{"t": "T5", "c": "GLAS", "vi": "Kính", "lo": "THUC", "gc": "", "n": 343, "a": 110950487725, "r": ["T5-16"]},
+{"t": "T5", "c": "CWAL", "vi": "Hệ nhôm mặt dựng", "lo": "THUC", "gc": "", "n": 5, "a": 39591883, "r": ["T5-17"]},
+{"t": "T5", "c": "ISPN", "vi": "Tấm panel cách nhiệt", "lo": "THUC", "gc": "", "n": 0, "a": 0, "r": ["T5-12"]},
+{"t": "T5", "c": "PART", "vi": "Vách ngăn nhẹ", "lo": "THUC", "gc": "", "n": 47, "a": 22861103149, "r": ["cat:PARTITION", "T5-26"]},
+{"t": "T5", "c": "WAFN", "vi": "Công tác hoàn thiện tường", "lo": "THUC", "gc": "đổi từ WFN cho đúng 4 ký tự; mã GENERIC dùng khi không đặc tả được công tác", "n": 9, "a": 240963887, "r": ["T5-30"]},
+{"t": "T5", "c": "STON", "vi": "Đá trang trí", "lo": "THUC", "gc": "", "n": 154, "a": 32992056389, "r": ["cc:da", "T5-08"]},
+{"t": "T5", "c": "CEIL", "vi": "Trần thạch cao / Tấm trần", "lo": "THUC", "gc": "", "n": 60, "a": 24977353723, "r": ["cc:thachcao", "T5-27"]},
+{"t": "T5", "c": "SCRD", "vi": "Công tác cán nền", "lo": "THUC", "gc": "", "n": 81, "a": 10307232646, "r": ["cc:langnen", "T5-19"]},
+{"t": "T5", "c": "VNYL", "vi": "Sàn vinyl / Sàn nhựa", "lo": "THUC", "gc": "", "n": 19, "a": 1530850336, "r": ["T5-10"]},
+{"t": "T5", "c": "EPOX", "vi": "Sàn epoxy / PU", "lo": "THUC", "gc": "", "n": 62, "a": 29852873540, "r": ["cc:epoxy", "cc:hardener", "T5-09"]},
+{"t": "T5", "c": "TILE", "vi": "Gạch ốp / Ốp gạch", "lo": "THUC", "gc": "", "n": 212, "a": 54363155041, "r": ["cc:gach", "T5-07"]},
+{"t": "T5", "c": "ROOF", "vi": "Công tác mái", "lo": "THUC", "gc": "đổi từ ROF; mã GENERIC khi không rõ vật liệu mái", "n": 8, "a": 2219723533, "r": ["T5-29"]},
+{"t": "T5", "c": "FIRP", "vi": "Bọc chống cháy kết cấu", "lo": "THUC", "gc": "", "n": 0, "a": 0, "r": ["T5-13"]},
+{"t": "T5", "c": "AMET", "vi": "Kim loại kiến trúc", "lo": "THUC", "gc": "gồm inox/lan can kim loại/grating", "n": 281, "a": 38777880372, "r": ["cc:kl", "seg:inox", "T5-15", "T5-18"]},
+{"t": "T5", "c": "MROF", "vi": "Tôn lợp mái / Vách", "lo": "THUC", "gc": "", "n": 178, "a": 90961511009, "r": ["cat:M SHEET", "cat:M-SHEET", "T5-11", "I09"]},
+{"t": "T5", "c": "SANW", "vi": "Thiết bị vệ sinh & phụ kiện WC", "lo": "THUC", "gc": "sứ, sen vòi, gương soi, hộp giấy, thoát sàn (host tạm ở AR — pivot tách MEP sau: T4=FIT/T5=SANW)", "n": 225, "a": 5861414402, "r": ["cat:SANITARY", "T5-31"]},
+{"t": "T5", "c": "JOIN", "vi": "Gỗ công nghiệp / đồ gỗ nội thất", "lo": "THUC", "gc": "bổ sung 19/07", "n": 0, "a": 0, "r": ["T5-32"]},
+{"t": "T5", "c": "OTHR", "vi": "Vật liệu khác / Công tác khác", "lo": "ESCAPE", "gc": "đổi từ OTH cho đúng 4 ký tự; có vật liệu nhưng ngoài bộ mã", "n": 675, "a": 310451591039, "r": ["cc:kc.khac", "cc:ht.khac", "cc:gt", "cc:nhuadeo", "D17"]},
+{"t": "T5", "c": "XXX", "vi": "Không áp dụng", "lo": "ESCAPE", "gc": "prelims / dòng thuần nhân công-dịch vụ", "n": 102, "a": 69192716987, "r": ["cat:PRELIM", "cc:mb", "D15", "D16"]}
+];
+/*DATA-END*/
+
+/* ===========================================================================
+   JS — adapt tu trang cu: giu ha tang (tabs, chips, copy, toast, theme,
+   scroll-spy), viet lai phan data cho field moi {t,c,vi,lo,gc,n,a,r}.
+=========================================================================== */
+const FACET_NAME = {T1:"Bộ môn", T2:"Khối nhà", T3:"Khối tích",
+  T4:"Cấu kiện", T5:"Vật liệu/Công tác"};
+
+let fFacet = "ALL", fLoai = "ALL", q = "";
+
+const $  = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* bo dau tieng Viet — ap cho CA blob lan query (go "tuong" van ra "tường") */
+const norm = s => (s||"").toLowerCase().normalize("NFD")
+  .replace(/[̀-ͯ]/g,"").replace(/đ/g,"d");
+
+/* tu dong nghia — de "tuong" ra du MAS/CWL/RET/PART/WAFN, "coc" ra PIL... */
+const SYN = {
+  "T4|MAS":  "tường xây trát ốp sơn",
+  "T4|CWL":  "tường kính mặt dựng",
+  "T4|RET":  "tường chắn tường hầm",
+  "T5|PART": "vách ngăn tường",
+  "T5|WAFN": "hoàn thiện tường",
+  "T4|COL":  "cột vách lõi",
+  "T4|SLB":  "dầm sàn",
+  "T4|PIL":  "cọc",
+  "T4|FND":  "móng",
+};
+const blob = m => norm(m.c+" "+(m.vi||"")+" "+(m.gc||"")+" "
+  +((m.r||[]).join(" "))+" "+(SYN[m.t+"|"+m.c]||""));
+
+/* dinh dang so kieu vi-VN */
+const nf = n => n.toLocaleString("vi-VN");
+const ty = a => {const t=a/1e9;
+  const s = t>=1
+    ? t.toLocaleString("vi-VN",{minimumFractionDigits:2,maximumFractionDigits:2})
+    : t.toLocaleString("vi-VN",{minimumFractionDigits:1,maximumFractionDigits:1});
+  return s+" tỷ";};
+
+/* max n TRONG TUNG TRUONG (cho thanh bar tuong doi) */
+const MAXN = {};
+DATA.forEach(m => { MAXN[m.t] = Math.max(MAXN[m.t]||1, m.n); });
+
+const isZero = m => m.lo === "THUC" && m.n === 0;
+
+function match(m){
+  if (fFacet !== "ALL" && m.t !== fFacet) return false;
+  if (fLoai === "ZERO"   && !isZero(m)) return false;
+  if (fLoai === "THUC"   && m.lo !== "THUC")   return false;
+  if (fLoai === "ESCAPE" && m.lo !== "ESCAPE") return false;
+  if (!q) return true;
+  return blob(m).includes(q);
+}
+
+const loaiBadge = m => m.lo === "ESCAPE"
+  ? '<span class="esc-badge">ESCAPE</span>'
+  : '<span class="tier a">THUC</span>';
+
+/* chu giai tien to tag "Duoc gan boi" — hien co dinh dau tab Toan van */
+const LEGEND = '<div class="legend" style="grid-column:1/-1;margin:2px 0 0">'
+  + '<span>Chú giải “Được gán bởi”:</span>'
+  + '<span><code>cat:</code> = sheet 02_cat</span>'
+  + '<span><code>cc:</code>/<code>seg:</code> = 03_costcode</span>'
+  + '<span><code>T…</code> = 04_keyword</span>'
+  + '<span><code>I…</code> = 05_lien_thong</span>'
+  + '<span><code>D…</code> = 06_default</span>'
+  + '</div>';
+
+function render(){
+  const rows = DATA.filter(match);
+  $("#count").textContent = rows.length + " / " + DATA.length + " mục";
+
+  /* ---------- TAB 1: bang ---------- */
+  const tb = [];
+  let lastF = null;
+  for (const m of rows){
+    if (m.t !== lastF){
+      lastF = m.t;
+      tb.push('<tr class="grp-row"><td colspan="6" data-f="'+esc(m.t)+'">'
+              + esc(FACET_NAME[m.t]) + "</td></tr>");
+    }
+    const z = isZero(m);
+    const w = Math.round(100 * m.n / (MAXN[m.t]||1));
+    tb.push(
+      "<tr>"
+      + '<td class="c-code"><button class="pill'+(m.lo==="ESCAPE"?" esc":"")
+        +'" data-copy="'+esc(m.c)+'" title="Bấm để copy mã">'+esc(m.c)+"</button></td>"
+      + "<td>"+esc(m.vi)+"</td>"
+      + '<td><code style="font-size:11.5px;color:var(--text-3)">'+esc(m.t)+"</code></td>"
+      + "<td>"+loaiBadge(m)
+        + (z?' <span class="zero-tag" style="margin-left:4px" title="0 quan sát trên 5 mẫu">0 q.sát</span>':"")+"</td>"
+      + '<td class="c-n">'+nf(m.n)
+        + '<span class="nbar"><i class="'+(z?"z":"")+'" style="width:'+w+'%"></i></span></td>'
+      + '<td class="c-n">'+ty(m.a)+"</td>"
+      + "</tr>");
+  }
+  $("#tbody").innerHTML = tb.length ? tb.join("")
+    : '<tr><td colspan="6" class="empty">Không có mục nào khớp bộ lọc.</td></tr>';
+
+  /* ---------- TAB 2: the toan van ---------- */
+  const cd = [];
+  let lastG = null;
+  for (const m of rows){
+    if (m.t !== lastG){
+      lastG = m.t;
+      cd.push('<div class="grp-h"><span class="f">'+esc(m.t)+'</span>'
+        + '<span class="t">'+esc(FACET_NAME[m.t])+"</span></div>");
+    }
+    const z = isZero(m);
+    const w = Math.round(100 * m.n / (MAXN[m.t]||1));
+    const parts = [];
+    if (m.gc) parts.push("<dt>Ghi chú</dt><dd>"+esc(m.gc)+"</dd>");
+    parts.push("<dt>Được gán bởi</dt><dd>"
+      + ((m.r && m.r.length)
+          ? m.r.map(x => '<span class="rtag">'+esc(x)+"</span>").join("")
+          : '<span style="color:var(--text-3)">chưa có luật trỏ tới</span>')
+      + "</dd>");
+    parts.push('<dt>Bằng chứng · 5 mẫu</dt><dd><div class="evi">'
+      + '<span class="num">'+nf(m.n)+"</span>"
+      + '<span class="nb"><i class="'+(z?"z":"")+'" style="width:'+w+'%"></i></span>'
+      + '<span style="font-size:11px;color:var(--text-3)">'+ty(m.a)+"</span></div></dd>");
+
+    cd.push(
+      '<article class="card" id="'+esc(m.t+"-"+m.c)+'">'
+      + '<div class="card-top">'
+      +   '<button class="pill'+(m.lo==="ESCAPE"?" esc":"")+'" data-copy="'+esc(m.c)
+        +'" title="Bấm để copy mã">'+esc(m.c)+"</button>"
+      +   "<span>"+(z?'<span class="zero-tag" title="0 quan sát trên 5 mẫu">0 q.sát</span> ':"")
+        + loaiBadge(m)+"</span>"
+      + "</div>"
+      + "<h3>"+esc(m.vi || m.c)+"</h3>"
+      + "<dl>"+parts.join("")+"</dl>"
+      + "</article>");
+  }
+  $("#pane-full").innerHTML = LEGEND + (cd.length ? cd.join("")
+    : '<div class="empty">Không có mục nào khớp bộ lọc.</div>');
+}
+
+/* ---------- tabs ---------- */
+function setTab(full){
+  $("#tab-quick").setAttribute("aria-selected", String(!full));
+  $("#tab-full").setAttribute("aria-selected", String(full));
+  $("#pane-quick").hidden = full;
+  $("#pane-full").hidden  = !full;
+}
+$("#tab-quick").onclick = () => setTab(false);
+$("#tab-full").onclick  = () => setTab(true);
+
+/* ---------- filters ---------- */
+document.querySelectorAll(".chip.f").forEach(b => b.onclick = () => {
+  fFacet = b.dataset.f;
+  document.querySelectorAll(".chip.f").forEach(x =>
+    x.setAttribute("aria-pressed", String(x === b)));
+  render();
+});
+document.querySelectorAll(".chip.t").forEach(b => b.onclick = () => {
+  fLoai = b.dataset.t;
+  document.querySelectorAll(".chip.t").forEach(x =>
+    x.setAttribute("aria-pressed", String(x === b)));
+  render();
+});
+$("#q").addEventListener("input", e => {
+  q = norm(e.target.value.trim());
+  render();
+});
+
+/* deep-link tu cac muc van xuoi */
+document.querySelectorAll("[data-jump]").forEach(a => a.addEventListener("click", () => {
+  const f = a.dataset.jump;
+  const btn = document.querySelector('.chip.f[data-f="'+f+'"]');
+  if (btn) btn.click();
+}));
+
+/* ---------- copy ma ---------- */
+let tmo;
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-copy]");
+  if (!b) return;
+  const code = b.dataset.copy;
+  navigator.clipboard?.writeText(code).then(() => {
+    const t = $("#toast");
+    t.textContent = "Đã copy: " + code;
+    t.classList.add("on");
+    clearTimeout(tmo);
+    tmo = setTimeout(() => t.classList.remove("on"), 1400);
+  }).catch(() => {});
+});
+
+/* ---------- theme (khoa rieng cbcn-theme — khong dung khoa trang cu) ---------- */
+const root = document.documentElement;
+const saved = localStorage.getItem("cbcn-theme");
+if (saved) root.dataset.theme = saved;
+$("#tt").onclick = () => {
+  const dark = getComputedStyle(root).getPropertyValue("--bg").trim()
+               .toLowerCase().startsWith("#0b");
+  root.dataset.theme = dark ? "light" : "dark";
+  localStorage.setItem("cbcn-theme", root.dataset.theme);
+};
+
+/* ---------- scroll-spy ---------- */
+const links = [...document.querySelectorAll(".nav a[href^='#']")];
+const obs = new IntersectionObserver(es => {
+  es.forEach(en => {
+    if (!en.isIntersecting) return;
+    links.forEach(a => a.classList.toggle("on",
+      a.getAttribute("href") === "#" + en.target.id));
+  });
+}, {rootMargin: "-10% 0px -75% 0px"});
+document.querySelectorAll("section[id]").forEach(s => obs.observe(s));
+
+render();
+</script>
+</body>
+</html>

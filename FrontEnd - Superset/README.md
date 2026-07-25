@@ -16,7 +16,7 @@ Image custom `superset-lakehouse:6.1.0` = `apache/superset:6.1.0` + `fastmcp` (M
 ## Chạy
 
 ```powershell
-cd "d:\59.DE01-BTL\FrontEnd - Superset"
+cd "d:\lakehouse-tender\FrontEnd - Superset"
 docker compose up -d --build     # lần đầu
 docker compose up -d             # các lần sau
 docker compose down              # dừng (giữ data)
@@ -27,7 +27,7 @@ docker compose down -v           # dừng + XÓA metadata DB
 
 ## MCP
 
-- **Superset MCP** (built-in): HTTP endpoint `http://localhost:5008/mcp` — đã khai báo trong [d:\59.DE01-BTL\.mcp.json](../.mcp.json), Claude Code tự nhận khi mở project.
+- **Superset MCP** (built-in): HTTP endpoint `http://localhost:5008/mcp` — đã khai báo trong [d:\lakehouse-tender\.mcp.json](../.mcp.json), Claude Code tự nhận khi mở project.
 - **Higgsfield MCP** (external): `https://mcp.higgsfield.ai/mcp` — cũng trong `.mcp.json`; nếu server yêu cầu OAuth thì chạy `/mcp` trong phiên Claude Code interactive để đăng nhập.
 
 ## Kết nối lakehouse (add Database trong UI: Settings → Database Connections)

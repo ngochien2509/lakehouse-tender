@@ -1,6 +1,6 @@
 ---
 name: higgsfield-media
-description: Quy trình chuẩn dùng MCP Higgsfield tạo media cho HUB (d:\59.DE01-BTL) — chọn model (gpt_image_2 chữ Việt / nano_banana_2 map / seedance_2_0 video start+end-frame), upload→confirm→generate→poll→download về public/media, prompt template EN, preflight cost, và các lesson TÍCH HỢP WEB (nền đen video không key được bằng canvas 'lighter'/mix-blend trong wrapper transform — ưu tiên animation code cho text). Dùng khi cần tạo ảnh/video/asset mới bằng Higgsfield hoặc nhúng media AI vào frontend.
+description: Quy trình chuẩn dùng MCP Higgsfield tạo media cho HUB (d:\lakehouse-tender) — chọn model (gpt_image_2 chữ Việt / nano_banana_2 map / seedance_2_0 video start+end-frame), upload→confirm→generate→poll→download về public/media, prompt template EN, preflight cost, và các lesson TÍCH HỢP WEB (nền đen video không key được bằng canvas 'lighter'/mix-blend trong wrapper transform — ưu tiên animation code cho text). Dùng khi cần tạo ảnh/video/asset mới bằng Higgsfield hoặc nhúng media AI vào frontend.
 ---
 
 # higgsfield-media — Higgsfield MCP cho HUB

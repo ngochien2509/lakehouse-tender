@@ -1,7 +1,7 @@
 # Deploy custom-assets (da build boi build-plugin.ps1) vao image superset-lakehouse.
 # Idempotent: patch Dockerfile COPY layer 1 lan, compose build + up, poll health.
 $ErrorActionPreference = "Continue"
-$dir = "D:\59.DE01-BTL\FrontEnd - Superset"
+$dir = $PSScriptRoot
 $log = "$dir\build-plugin.log"
 function Log($m) { "$(Get-Date -Format 'HH:mm:ss') $m" | Tee-Object -FilePath $log -Append }
 

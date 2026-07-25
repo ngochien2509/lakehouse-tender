@@ -32,7 +32,7 @@ Thứ tự theo `ORCHESTRATOR.md`: Docker → Superset → backend → frontend.
 # 1. Bật Docker Desktop trước (đợi engine "Running")
 
 # 2. Dựng stack Superset (Superset UI :8088, MCP :5008, superset-db nội bộ)
-cd "d:\59.DE01-BTL\FrontEnd - Superset"
+cd "d:\lakehouse-tender\FrontEnd - Superset"
 docker compose up -d --build     # lần đầu (build image superset-lakehouse:6.1.0)
 docker compose up -d             # các lần sau
 
@@ -50,7 +50,7 @@ docker compose ps                # 4 service: superset (healthy), superset-mcp, 
 ## 2. Chạy backend (FastAPI :8000)
 
 ```powershell
-cd "d:\59.DE01-BTL\backend"
+cd "d:\lakehouse-tender\backend"
 python -m venv .venv; .\.venv\Scripts\Activate.ps1     # lần đầu
 pip install -r requirements.txt                        # fastapi, uvicorn, httpx, python-dotenv, pytest
 
@@ -66,7 +66,7 @@ curl "http://localhost:8000/api/kpi/1"         # 3 dòng Bắc/Trung/Nam (2/0/3)
 
 **Chạy test:**
 ```powershell
-cd "d:\59.DE01-BTL\backend"
+cd "d:\lakehouse-tender\backend"
 python -m pytest tests/ -v
 # Kỳ vọng: test_kpi_service (kpi1 2/0/3 Σ=5, kpi2 24 dòng, kpi3 2 chiều, kpi4 14 required, gate 7)
 #          + test_routes (kpi không 404, media prompt số thật, generate 501, guest-token 503)
@@ -81,7 +81,7 @@ DROP CASCADE + CREATE + INSERT + views). Lệnh lấy đúng từ docstring `mir
 
 ```powershell
 # 1. Sinh mirror.sql (đọc Supabase REST force=True → backend/scripts/mirror.sql, UTF-8 không BOM)
-cd "d:\59.DE01-BTL\backend"
+cd "d:\lakehouse-tender\backend"
 python scripts\mirror_to_superset_db.py
 # OK: ...\mirror.sql (5 du an, 20 dong wg, published_at=2026-07-22 14:56:51)
 # (Nếu đọc Supabase lỗi → script dừng, KHÔNG ghi mirror rỗng)
@@ -100,7 +100,7 @@ Dựng DB connection "Lakehouse Mirror" → 4 dataset (v_kpi1..4) → 4 chart �
 Idempotent (tìm theo tên, tạo/PUT nếu cần) — **chạy lại mỗi khi đổi chart/dataset**:
 
 ```powershell
-cd "d:\59.DE01-BTL\backend"
+cd "d:\lakehouse-tender\backend"
 python scripts\setup_superset.py
 # database   : Lakehouse Mirror (id=...)
 # dataset    : v_kpi1_projects_by_region (id=...)  ... (4 dataset)
@@ -121,7 +121,7 @@ python scripts\setup_superset.py
 Stack: Next.js 16.2.11 + React 19.2.4 + Tailwind v4 + echarts 6.1 + @superset-ui/embedded-sdk.
 
 ```powershell
-cd "d:\59.DE01-BTL\frontend"
+cd "d:\lakehouse-tender\frontend"
 npm install          # lần đầu
 npm run dev          # http://localhost:3000
 npm run build        # verify production build (GATE 5) — hiện PASS

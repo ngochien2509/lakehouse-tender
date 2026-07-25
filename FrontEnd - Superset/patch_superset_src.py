@@ -8,7 +8,7 @@ import json
 import sys
 from pathlib import Path
 
-FE = Path(r"D:\59.DE01-BTL\.superset-src\superset-frontend")
+FE = Path(__file__).resolve().parent.parent / ".superset-src" / "superset-frontend"
 PKG_NAME = "@superset-ui/plugin-chart-newtecons-barbreaks"
 
 # -- 1. MainPreset.ts ----------------------------------------------------------

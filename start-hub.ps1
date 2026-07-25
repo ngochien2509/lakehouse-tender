@@ -3,7 +3,7 @@
 # (heal lỗi WSL 0x80070569 "logon type not granted" — docker/for-win#14550),
 # rồi engine + containers Superset, FastAPI :8000, Next.js :3000.
 
-$log = "D:\59.DE01-BTL\start-hub.log"
+$log = "$PSScriptRoot\start-hub.log"
 function Log($m) { "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  $m" | Add-Content $log }
 
 Log "=== start-hub ==="
@@ -38,13 +38,13 @@ if ($engineUp) {
 
 if (-not (Get-NetTCPConnection -State Listen -LocalPort 8000 -ErrorAction SilentlyContinue)) {
   Start-Process python -ArgumentList "-m","uvicorn","app.main:app","--host","0.0.0.0","--port","8000" `
-    -WorkingDirectory "D:\59.DE01-BTL\backend" -WindowStyle Hidden
+    -WorkingDirectory "$PSScriptRoot\backend" -WindowStyle Hidden
   Log "FastAPI :8000 started"
 } else { Log "FastAPI :8000 da chay" }
 
 if (-not (Get-NetTCPConnection -State Listen -LocalPort 3000 -ErrorAction SilentlyContinue)) {
   Start-Process cmd -ArgumentList "/c","npm","run","dev" `
-    -WorkingDirectory "D:\59.DE01-BTL\frontend" -WindowStyle Hidden
+    -WorkingDirectory "$PSScriptRoot\frontend" -WindowStyle Hidden
   Log "Next.js :3000 started"
 } else { Log "Next.js :3000 da chay" }
 
