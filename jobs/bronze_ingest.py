@@ -17,7 +17,7 @@ from pyspark.sql.types import (StructType, StructField, StringType, IntegerType,
                                BooleanType, TimestampType)
 from spark_session import get_spark
 
-RAW = "/opt/data/raw"
+RAW = os.environ.get("RAW_DIR", "/opt/data/raw")
 VN = timezone(timedelta(hours=7))          # Asia/Ho_Chi_Minh
 
 SCHEMA = StructType([

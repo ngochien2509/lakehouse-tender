@@ -9,8 +9,9 @@ from datetime import datetime, timezone, timedelta
 from pyspark.sql import functions as F
 from spark_session import get_spark
 
-JDBC = "jdbc:postgresql://postgres:5432/serving"
-PROPS = {"user": os.environ["POSTGRES_USER"], "password": os.environ["POSTGRES_PASSWORD"],
+JDBC = os.environ.get("PUBLISH_JDBC_URL", "jdbc:postgresql://postgres:5432/serving")
+PROPS = {"user": os.environ.get("PUBLISH_USER") or os.environ["POSTGRES_USER"],
+         "password": os.environ.get("PUBLISH_PASSWORD") or os.environ["POSTGRES_PASSWORD"],
          "driver": "org.postgresql.Driver"}
 VN = timezone(timedelta(hours=7))
 BANG = [("agg_project", "p_agg_project"), ("agg_proj_wg", "p_agg_proj_wg")]

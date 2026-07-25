@@ -13,6 +13,8 @@ import rulebook_cn as rb
 from projects import BOQ2LABEL as FILE2PROJ           # danh muc du an (nguon su that)
 
 from spark_session import get_spark
+import os
+
 
 ITEM_SCHEMA = StructType([
     StructField("project", StringType()), StructField("source_file", StringType()),
@@ -113,7 +115,8 @@ if __name__ == "__main__":
     spark.sql("CREATE NAMESPACE IF NOT EXISTS lakehouse.silver")
 
     for f in ["boq_parser.py", "rulebook_cn.py", "paths.py", "projects.py"]:
-        spark.sparkContext.addPyFile("/opt/jobs/" + f)
+        spark.sparkContext.addPyFile(os.path.join(os.path.dirname(os.path.abspath(__file__)), f))
+
 
     grid = spark.table("lakehouse.bronze.b_boq_raw_grid")
     items = (grid.groupBy("source_file", "sheet_name")

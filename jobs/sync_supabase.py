@@ -12,7 +12,7 @@ import sys
 
 from spark_session import get_spark
 
-SRC_JDBC = "jdbc:postgresql://postgres:5432/serving"
+SRC_JDBC = os.environ.get("SUPABASE_SRC_JDBC", "jdbc:postgresql://postgres:5432/serving")
 BANG = ["p_agg_project", "p_agg_proj_wg"]
 
 
@@ -65,8 +65,8 @@ def siet_quyen(spark, url, props, bang):
 if __name__ == "__main__":
     spark = get_spark("sync_supabase")
     spark.sparkContext.setLogLevel("WARN")
-    src_props = {"user": os.environ["POSTGRES_USER"],
-                 "password": os.environ["POSTGRES_PASSWORD"],
+    src_props = {"user": os.environ.get("SUPABASE_SRC_USER") or os.environ["POSTGRES_USER"],
+                 "password": os.environ.get("SUPABASE_SRC_PASSWORD") or os.environ["POSTGRES_PASSWORD"],
                  "driver": "org.postgresql.Driver"}
     url, dst_props = dich()
     print(f"Nguon: serving (PostgreSQL noi bo)\nDich : {os.environ['SUPABASE_HOST']}\n")

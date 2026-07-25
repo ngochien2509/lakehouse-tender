@@ -19,11 +19,11 @@ import openpyxl
 
 from spark_session import get_spark
 
-OUT = "/opt/expectations/results"
+OUT = os.environ.get("GE_OUT", "/opt/expectations/results")
 VN = timezone(timedelta(hours=7))
-JDBC = "jdbc:postgresql://postgres:5432/serving"
-PROPS = {"user": os.environ.get("POSTGRES_USER", ""),
-         "password": os.environ.get("POSTGRES_PASSWORD", ""),
+JDBC = os.environ.get("PUBLISH_JDBC_URL", "jdbc:postgresql://postgres:5432/serving")
+PROPS = {"user": os.environ.get("PUBLISH_USER") or os.environ.get("POSTGRES_USER", ""),
+         "password": os.environ.get("PUBLISH_PASSWORD") or os.environ.get("POSTGRES_PASSWORD", ""),
          "driver": "org.postgresql.Driver"}
 RULES = os.path.join(os.environ.get("RULES_DIR", "/opt/rules"), "Rulebook_CodeNew_v1.1.xlsx")
 CAT_NGOAI_BANG = {"OTHER"}     # catch-all co that trong nguon, khong nam trong 02_cat
@@ -170,7 +170,7 @@ if __name__ == "__main__":
     tang = sys.argv[1] if len(sys.argv) > 1 else "silver"
     spark = get_spark(f"ge_{tang}")
     spark.sparkContext.setLogLevel("ERROR")
-    spark.sparkContext.addPyFile("/opt/jobs/boq_parser.py")
+    spark.sparkContext.addPyFile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "boq_parser.py"))
     print(f"=== GREAT EXPECTATIONS — tang {tang.upper()} ===")
     ok = {"silver": silver, "gold": gold, "public": public}[tang](spark)
     os.makedirs(OUT, exist_ok=True)

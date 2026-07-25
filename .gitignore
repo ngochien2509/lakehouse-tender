@@ -15,3 +15,8 @@ node_modules/
 .qodo/
 .DS_Store
 
+# Build/deploy artifacts (KHONG commit — qua lon / sinh khi trien khai)
+deploy/
+*.tar.gz
+env_unpacked/
+

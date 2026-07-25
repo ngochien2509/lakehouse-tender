@@ -64,6 +64,12 @@ services:
       TRINO_USER: ${TRINO_USER}
       TRINO_PASSWORD: ${TRINO_PASSWORD}
 
+      CATALOG_MODE: ${CATALOG_MODE:-rest}
+      ICEBERG_WAREHOUSE: s3://tender01/cls
+      ICEBERG_JDBC_URL: jdbc:postgresql://${TRINO_HOST}:${TRINO_PORT}/publish_db?currentSchema=tender01_cat
+      ICEBERG_JDBC_USER: ${TRINO_USER}
+      ICEBERG_JDBC_PASSWORD: ${TRINO_PASSWORD}
+
       AF_SFTP_HOST: ${AF_SFTP_HOST}
       AF_SFTP_PORT: ${AF_SFTP_PORT}
       AF_SFTP_USER: ${AF_SFTP_USER}
@@ -76,6 +82,8 @@ services:
       - ./data:/opt/data
       - ./answers:/opt/answers
       - ./expectations:/opt/expectations
+      - ./deploy:/opt/deploy
+      
 
     command: ["tail", "-f", "/dev/null"]
 
