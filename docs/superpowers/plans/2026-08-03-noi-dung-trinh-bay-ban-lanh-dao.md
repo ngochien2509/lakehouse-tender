@@ -162,9 +162,26 @@ Nội dung phần đầu, đặt TRƯỚC slide 1, gồm đúng 5 khối theo th
 
 | Khung | Cách xử |
 |---|---|
-| **20 phút** | 14 slide. Bỏ slide 9 và 13 · gộp 3+4 · gộp 17+18 · rút slide 5, 6, 8, 11, 12 còn 90 giây mỗi slide · rút demo 2 (slide 10) còn 120 giây · slide 15 còn 60 giây. ⚠️ Nhịp demo chỉ còn ~8 phút — nếu luồng chạy lâu hơn thì **bỏ demo 1**, dùng ảnh chụp. |
+| **20 phút** | 14 slide — xem checklist bên dưới |
 | **27:30** | Bản chuẩn — 18 slide như tài liệu này. |
 | **35 phút** | Giữ 18 slide, thêm: 1 slide sơ đồ tổng thể sau slide 7 (+90s) · tách slide 11 thành 2 (+120s) · tách slide 12 thành 2 (+120s) · giãn demo 2 lên 5 phút (+120s). |
+
+### Checklist rút xuống 20 phút (14 slide)
+
+Từ bản chuẩn 1650 giây, thực hiện đủ 7 việc dưới đây → còn **1200 giây = 20:00**.
+
+| # | Việc | Thay đổi |
+|---|---|---|
+| 1 | Bỏ slide 13 (tài sản dùng lại được) | −60s |
+| 2 | Bỏ slide 9 (tổng quát hoá) | −90s |
+| 3 | Gộp slide 3+4 thành một slide 120 giây | −30s |
+| 4 | Gộp slide 17+18 thành một slide 90 giây | −30s |
+| 5 | Slide 5, 6, 8, 11, 12 → 90 giây mỗi slide | −150s |
+| 6 | Slide 10 (demo 2) → 120 giây | −60s |
+| 7 | Slide 15 → 60 giây | −30s |
+| | **Tổng cắt** | **−450s** |
+
+⚠️ Ở khung này nhịp demo chỉ còn **~8 phút** (bấm ở slide 7 ≈ phút 6:40, xem lại ở slide 14 ≈ phút 15:00). Nếu luồng chạy lâu hơn 8 phút thì **bỏ demo 1**, dùng ảnh chụp màn hình đã chuẩn bị sẵn.
 
 ## Ba chỗ dễ vỡ thời gian
 
