@@ -27,13 +27,13 @@ Từ bản chuẩn 1650 giây, thực hiện đủ 7 việc dưới đây → c�
 | 7 | Slide 15 → 60 giây | −30s |
 | | **Tổng cắt** | **−450s** |
 
-⚠️ Ở khung này nhịp demo chỉ còn **~8 phút** (bấm ở slide 7 ≈ phút 6:40, xem lại ở slide 14 ≈ phút 15:00). Nếu luồng chạy lâu hơn 8 phút thì **bỏ demo 1**, dùng ảnh chụp màn hình đã chuẩn bị sẵn.
+⚠️ Ở khung này nhịp demo chỉ còn **~8 phút** (bấm ở slide 7 ≈ phút 7:00, xem lại ở slide 14 ≈ phút 15:00). Nếu luồng chạy lâu hơn 8 phút thì **bỏ demo 1**, dùng ảnh chụp màn hình đã chuẩn bị sẵn.
 
 ## Ba chỗ dễ vỡ thời gian
 
 | Chỗ | Rủi ro | Cách chặn |
 |---|---|---|
-| Slide 5–6 (hệ mã) | Người trình bày am hiểu sâu → rất dễ nói quá 4 phút | Mốc cứng: đến phút 8:00 mà còn ở slide 5 hoặc 6 → dừng ngay, sang slide 7. Tập trước có bấm giờ. |
+| Slide 5–6 (hệ mã) | Người trình bày am hiểu sâu → rất dễ nói quá 4 phút | Mốc cứng: khung 27:30 → đến phút 8:00 còn ở slide 5/6 thì dừng, sang slide 7. Khung 20 phút → mốc là 6:30. Tập trước có bấm giờ. |
 | Slide 10 (demo 2) | Dễ thành 6–7 phút nếu bấm ngẫu hứng | Kịch bản 3 thao tác cố định, viết ra giấy cầm tay |
 | Bị hỏi giữa chừng | Trôi toàn bộ phần sau | Cắt slide 13 rồi slide 9. **Tuyệt đối không cắt slide 14** — đó là điểm chốt của demo 1 |
 
