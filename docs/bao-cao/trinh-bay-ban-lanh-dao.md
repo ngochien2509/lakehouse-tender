@@ -184,7 +184,8 @@ Phương án dự phòng slide 14: nếu luồng chưa xong thì nói *"còn đa
 
 **Lời thoại gợi ý:**
 > Mỗi dòng trong hồ sơ được gán năm nhãn. Năm nhãn đó trả lời năm câu hỏi: thuộc bộ môn nào, nằm ở khu nào, ở cao độ nào, là cấu kiện gì, và làm bằng vật liệu gì.
-> Các anh chị nhìn cột bên phải sẽ thấy: đây chính là cách một mô hình công trình vốn đã được tổ chức. **Em nhìn ra được năm trục này vì em làm mô hình — đây là cách chúng ta vốn đã phân loại công trình, em chỉ viết lại cho máy hiểu.**
+> Các anh chị nhìn cột bên phải sẽ thấy: đây chính là cách một mô hình công trình vốn đã được tổ chức.
+> **Em nhìn ra được năm trục này vì em làm mô hình — đây là cách chúng ta vốn đã phân loại công trình, em chỉ viết lại cho máy hiểu.**
 > Và đây là điểm quan trọng nhất của cả bài: vì hồ sơ đấu thầu, mô hình công trình và bộ phận quản lý chi phí đều phân loại theo **cùng một trục**, nên ba đầu này nối được với nhau. Lát nữa em sẽ quay lại chuyện này.
 
 *(Sợi chỉ "người có cả hai phía" — lần 1. Đúng một câu, không giảng giải. Không đọc tên viết tắt tiếng Anh của mã quá một lần.)*
@@ -384,3 +385,99 @@ Phương án dự phòng slide 14: nếu luồng chưa xong thì nói *"còn đa
 - **CẤM cắt slide này** khi rút thời lượng — đây là điểm chốt của Demo 1.
 
 **Thời lượng:** 60 giây
+
+---
+
+# PHẦN 4 — CON NGƯỜI & KẾT (5 phút)
+
+> Giọng phải **điềm đạm, không tự khen** — ba phần trước đã chứng minh hộ rồi.
+> Phần này phục vụ trực tiếp hai mục tiêu: báo cáo kết quả học tập, và định vị năng lực.
+
+## Slide 15 — Khoá học đã cho em cái gì
+
+**Thông điệp chính:** Trước khoá học em hiểu công trình, nhưng không biến được nó thành dữ liệu dùng được.
+
+**Nội dung lên slide:** Hai cột.
+
+| TRƯỚC | SAU |
+|---|---|
+| Hiểu cấu kiện và cách phân loại công trình | Dựng được đường đi của dữ liệu từ nguồn tới màn hình |
+| Đọc được hồ sơ, biết chỗ nào là chỗ nào | Biết cách kiểm chứng để **tin được** con số |
+| Dừng lại ở những file Excel rời rạc | Biết tự động hoá việc lặp đi lặp lại |
+
+**Số liệu / hình:** 15 bảng dữ liệu · 10 bước tự động · 48 phép kiểm — nêu như **khối lượng đã dựng**, không phải để khoe kỹ thuật.
+
+**Lời thoại gợi ý:**
+> Em xin nói thẳng cái em **không** làm được trước khoá học. Em hiểu công trình, em đọc được hồ sơ, em biết chỗ nào là chỗ nào. Nhưng em dừng lại ở đó — ở những file Excel rời rạc, và mỗi lần cần thì lại mở ra làm tay từ đầu.
+> Khoá học cho em ba thứ: dựng được đường đi của dữ liệu; biết cách kiểm chứng để tin được con số mình làm ra; và biết tự động hoá việc lặp lại.
+> Toàn bộ chuỗi các anh chị vừa xem — mười lăm bảng dữ liệu, mười bước tự động, bốn mươi tám phép kiểm — là do em tự dựng và tự kiểm chứng.
+
+*(Không liệt kê tên công nghệ đã học. Nói bằng ngôn ngữ kết quả.)*
+
+**Thời lượng:** 90 giây
+
+## Slide 16 — Vì sao việc này cần người có cả hai
+
+**Thông điệp chính:** Bài toán này nằm đúng chỗ giao nhau — thiếu một trong hai phía đều không đi hết được.
+
+**Nội dung lên slide:** Bảng ba cột.
+
+| Chỉ giỏi dữ liệu | Chỉ giỏi chuyên môn | Có cả hai |
+|---|---|---|
+| Nhìn thấy cột và dòng, không biết "Bill 3" là phần nào của công trình | Gán đúng, nhưng bằng tay và mỗi người một kiểu | Viết được luật, vì hiểu công trình |
+| Không biết cọc khoan nhồi khác cọc ép ở đâu → gán theo mặt chữ, sai mà không biết sai | Không lặp lại được cho dự án sau | Dựng được đường đi để chạy tự động |
+| Dựng được chuỗi xử lý, nhưng số ra không dùng được | Không kiểm chứng nổi gần bốn trăm nghìn ô | Tự kiểm chứng được kết quả của chính mình |
+
+**Số liệu / hình:** 397.404 ô đối chiếu — nhắc lại để nối về slide 8.
+
+**Lời thoại gợi ý:**
+> Em xin lấy một ví dụ rất cụ thể ở cột đầu. Một người chỉ giỏi dữ liệu, khi gặp dòng "cọc khoan nhồi" và dòng "cọc ép", sẽ thấy hai chuỗi chữ gần giống nhau và gán chung một mã. Số vẫn ra, hệ thống vẫn chạy, không có lỗi nào cả — nhưng số đó sai, và **sai một cách im lặng**.
+> Cột giữa là cách chúng ta vẫn làm hôm nay: gán đúng, vì người làm hiểu công trình. Chỉ có điều làm bằng tay, mỗi người một kiểu, và không ai ngồi đối chiếu nổi gần bốn trăm nghìn ô.
+> Em không nói mình giỏi hơn ai. Em nói **bài toán này đòi hỏi đứng được ở cả hai phía** — và đó là chỗ khoá học vừa rồi đã bù vào cho em.
+
+*(Cột giữa nói **nhẹ tay** — đó là cách làm của đồng nghiệp đang ngồi trong phòng. Không dùng chữ "người lai", "hybrid", "unicorn".)*
+
+**Thời lượng:** 90 giây
+
+## Slide 17 — Giới hạn — và bước tiếp theo
+
+**Thông điệp chính:** Em biết rõ ranh giới của cái mình làm ra.
+
+**Nội dung lên slide:** Hai khối.
+- **Giới hạn:**
+  - Mới chạy trên **5 bộ hồ sơ mẫu**, chưa phải toàn bộ kho của công ty
+  - Bộ môn cơ điện **chưa thiết kế mã** — chiếm 2,6% số dòng
+  - **2.562 dòng** có phân vùng do máy suy đoán — đã đếm và ghi công khai
+- **Bước tiếp theo:** đề nghị cho bộ phận quản lý chi phí **dùng thử trên một dự án đang chào**
+
+**Số liệu / hình:** 5 bộ mẫu · 2,6% · 2.562 dòng.
+
+**Lời thoại gợi ý:**
+> Em xin nói phần giới hạn, vì em nghĩ nó quan trọng ngang phần kết quả.
+> Thứ nhất: mới năm bộ hồ sơ mẫu, chưa phải toàn bộ kho của công ty. Thứ hai: bộ môn cơ điện em chưa thiết kế mã — chiếm khoảng hai phẩy sáu phần trăm số dòng. Thứ ba: có hai nghìn năm trăm sáu mươi hai dòng mà máy phải suy đoán phân vùng thay vì đọc được chắc chắn.
+> Điểm em muốn nhấn: **chỗ nào máy suy đoán thì em đếm và ghi ra**, không giấu. Con số đáng tin là con số biết rõ phần nào của nó chưa chắc.
+> Còn bước tiếp theo, em xin đề nghị một việc nhỏ thôi: cho bộ phận quản lý chi phí dùng thử trên **một dự án đang chào**, để xem nó có thật sự đỡ việc không.
+
+*(Giọng bình thản, **không xin lỗi**. Đề xuất nhẹ và cụ thể — một dự án, một bộ phận. Không xin ngân sách, không xin người.)*
+
+**Thời lượng:** 90 giây
+
+## Slide 18 — Kết
+
+**Thông điệp chính:** Em không phát minh hệ mã này. Em lấy cách chúng ta vốn đã nhìn công trình, và dạy cho máy hiểu.
+
+**Nội dung lên slide:** Đúng một câu, cỡ chữ lớn, không thêm gì khác:
+
+> **"Em không phát minh hệ mã này.
+> Em lấy cách chúng ta vốn đã nhìn công trình, và dạy cho máy hiểu."**
+
+**Số liệu / hình:** Không.
+
+**Lời thoại gợi ý:**
+> *(đọc câu chốt, chậm)*
+> Em xin cảm ơn các anh chị đã lắng nghe.
+> Em sẵn sàng nhận câu hỏi ạ.
+
+*(Tổng không quá 3 câu. Đừng thêm lời cảm ơn dài — câu chốt cần khoảng lặng sau nó.)*
+
+**Thời lượng:** 30 giây
