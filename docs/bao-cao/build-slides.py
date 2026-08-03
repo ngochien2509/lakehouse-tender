@@ -23,8 +23,11 @@ ASSETS = {
     "__FONT_JB_LATIN__": (MEDIA / "70bc3e132a0a741e-s.p.3t6q91iet4nsy.woff2", "font/woff2"),
     "__FONT_JB_VN__":    (MEDIA / "89b21bb081cb7469-s.p.1fby2rem9ngyr.woff2", "font/woff2"),
     "__IMG_LOGO_WHITE__": (ROOT / "frontend/public/brand/logo-ngang-white.png", "image/png"),
-    "__IMG_WORDMARK__":   (ROOT / "frontend/public/media/wordmark.png", "image/png"),
 }
+
+# Ngan phinh file: ban mang di hop phai nhe. Nguong 800 KB la co y - font
+# chiem ~181 KB, logo ~24 KB, con lai la HTML/CSS/JS.
+MAX_BYTES = 800_000
 
 
 def main():
@@ -45,8 +48,12 @@ def main():
         sys.exit(f"*** con placeholder chua thay: {sorted(set(con_lai))}")
 
     OUT.write_text(html, encoding="utf-8", newline="\n")
+    kich_thuoc = OUT.stat().st_size
     n_slide = html.count('class="slide')
-    print(f"\n[OK] {OUT}  ({OUT.stat().st_size:,d} B · {n_slide} slide)")
+    print(f"\n[OK] {OUT}  ({kich_thuoc:,d} B · {n_slide} slide)")
+    if kich_thuoc > MAX_BYTES:
+        sys.exit(f"*** file {kich_thuoc:,d} B vuot nguong {MAX_BYTES:,d} B "
+                 f"— kiem lai anh nhung, dung nhet anh nhieu MB vao")
 
 
 if __name__ == "__main__":

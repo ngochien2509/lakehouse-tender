@@ -73,14 +73,18 @@ Slide sáng dùng `--paper/--ink/--accent/--warm/--rule`; slide tối dùng bộ
 
 Đặt `font-display:block` — thà chờ còn hơn nháy chữ hệ thống rồi đổi giữa lúc trình bày.
 
-### RB3 — Hai ảnh nhúng
+### RB3 — MỘT ảnh nhúng duy nhất
 
-| Biến | File |
-|---|---|
-| `__IMG_LOGO_WHITE__` | `frontend/public/brand/logo-ngang-white.png` |
-| `__IMG_WORDMARK__` | `frontend/public/media/wordmark.png` |
+| Biến | File | Kích thước |
+|---|---|---|
+| `__IMG_LOGO_WHITE__` | `frontend/public/brand/logo-ngang-white.png` | 18.181 B |
 
-Chỉ dùng trên slide tối (1 và 18). **Không** nhúng file media neon nào khác.
+Chỉ dùng trên slide tối (1 và 18).
+
+⛔ **Không nhúng `wordmark.png`** — nó nặng **3,5 MB**, làm file đích phồng lên 4,9 MB.
+⛔ **Không nhúng bất kỳ file nào khác trong `frontend/public/media/`** — phần lớn từ 1 tới 4 MB.
+
+`build-slides.py` có chốt chặn `MAX_BYTES = 800_000`: file đích vượt ngưỡng thì thoát mã 1.
 
 ### RB4 — Năm slide nền tối, mười ba slide nền sáng
 
@@ -138,8 +142,11 @@ ASSETS = {
     "__FONT_JB_LATIN__": (MEDIA / "70bc3e132a0a741e-s.p.3t6q91iet4nsy.woff2", "font/woff2"),
     "__FONT_JB_VN__":    (MEDIA / "89b21bb081cb7469-s.p.1fby2rem9ngyr.woff2", "font/woff2"),
     "__IMG_LOGO_WHITE__": (ROOT / "frontend/public/brand/logo-ngang-white.png", "image/png"),
-    "__IMG_WORDMARK__":   (ROOT / "frontend/public/media/wordmark.png", "image/png"),
 }
+
+# Ngan phinh file: ban mang di hop phai nhe. Nguong 800 KB la co y - font
+# chiem ~181 KB, logo ~24 KB, con lai la HTML/CSS/JS.
+MAX_BYTES = 800_000
 
 
 def main():
@@ -160,8 +167,12 @@ def main():
         sys.exit(f"*** con placeholder chua thay: {sorted(set(con_lai))}")
 
     OUT.write_text(html, encoding="utf-8", newline="\n")
+    kich_thuoc = OUT.stat().st_size
     n_slide = html.count('class="slide')
-    print(f"\n[OK] {OUT}  ({OUT.stat().st_size:,d} B · {n_slide} slide)")
+    print(f"\n[OK] {OUT}  ({kich_thuoc:,d} B · {n_slide} slide)")
+    if kich_thuoc > MAX_BYTES:
+        sys.exit(f"*** file {kich_thuoc:,d} B vuot nguong {MAX_BYTES:,d} B "
+                 f"— kiem lai anh nhung, dung nhet anh nhieu MB vao")
 
 
 if __name__ == "__main__":
@@ -194,7 +205,6 @@ code{font-family:JB}
 <h1>Kiểm đường ống — Đầy đủ dấu tiếng Việt</h1>
 <p>Đường ống hoạt động: Ệ Ộ Ữ Ỹ Ự Ằ Đ ữ ị ẩ ợ — <code>397.404 ô · lệch 0</code></p>
 <img src="data:image/png;base64,__IMG_LOGO_WHITE__" alt="logo" style="background:#0A101E;padding:16px;width:280px">
-<img src="data:image/png;base64,__IMG_WORDMARK__" alt="wordmark" style="background:#0A101E;padding:16px;width:280px">
 </body>
 </html>
 ```
@@ -204,7 +214,7 @@ code{font-family:JB}
 ```bash
 cd "d:/lakehouse-tender" && python docs/bao-cao/build-slides.py
 ```
-Kỳ vọng: in 8 dòng asset, kết bằng `[OK] ...trinh-bay-ban-lanh-dao.html (... B · 0 slide)`.
+Kỳ vọng: in 7 dòng asset, kết bằng `[OK] ...trinh-bay-ban-lanh-dao.html (... B · 0 slide)`.
 `0 slide` là đúng ở bước này — chưa có slide nào.
 
 - [ ] **Step 4: Kiểm build script BẮT được lỗi**
@@ -222,7 +232,7 @@ Kỳ vọng: `*** placeholder __FONT_SG_VN__ khong co trong slides.src.html` và
 ```bash
 cd "d:/lakehouse-tender" && powershell -c "Start-Process 'docs\bao-cao\trinh-bay-ban-lanh-dao.html'"
 ```
-Kỳ vọng: dòng `Ệ Ộ Ữ Ỹ Ự Ằ Đ ữ ị ẩ ợ` hiện đủ dấu, **không** ô vuông; hai logo hiện trên nền đen.
+Kỳ vọng: dòng `Ệ Ộ Ữ Ỹ Ự Ằ Đ ữ ị ẩ ợ` hiện đủ dấu, **không** ô vuông; logo hiện trên nền đen.
 
 - [ ] **Step 6: Thêm `.gitignore` cho bản build? KHÔNG**
 
@@ -856,7 +866,7 @@ echo "placeholder: $(grep -oE '__[A-Z0-9_]+__' $H | wc -l) (phai = 0)" && \
 echo "kich thuoc : $(stat -c%s $H) B"
 ```
 
-Kỳ vọng: `18/18` · `5/5` · `13/13` · `4/4` · `0` · dưới `700000` B.
+Kỳ vọng: `18/18` · `5/5` · `13/13` · `4/4` · `0` · dưới `800000` B (chốt chặn của build script).
 
 > Lưu ý: slide 1 mang `class="slide dark on"` — mẫu `class="slide dark` vẫn khớp.
 

@@ -102,22 +102,28 @@ Tổng 135.752 B → base64 ≈ 181.012 B. **Đã dựng thử và chạy đư�
 Không nhúng subset `latin-ext` — chỉ phục vụ ngôn ngữ châu Âu khác, không cần cho bộ slide này.
 Mỗi `@font-face` phải khai đúng `unicode-range` để trình duyệt chọn đúng file.
 
-### 4.4 Ảnh nhúng — chỉ hai file
+### 4.4 Ảnh nhúng — chỉ MỘT file
 
 | Placeholder | File | Kích thước | Dùng ở |
 |---|---|---|---|
 | `__IMG_LOGO_WHITE__` | `frontend/public/brand/logo-ngang-white.png` | 18.181 B | Slide 1 (bìa) và slide 18 (kết) — cả hai đều nền tối |
-| `__IMG_WORDMARK__` | `frontend/public/media/wordmark.png` | — | Slide 1, dưới tiêu đề |
 
 Slide sáng **không dùng logo** — khung tên đã mang định danh bằng chữ, thêm logo vào mỗi
 slide là nhiễu.
 
-**Không dùng** 13 file media neon còn lại (`region-*-neon.png`, `marker-neon.png`,
-`galaxy-bg.jpg`, `vn-map.png`…). Chúng được tạo cho hero của HUB, đặt vào slide sẽ vừa phình
-file vừa rối. Nếu sau này muốn thêm thì thêm placeholder ảnh mới — kiến trúc §7 cho phép.
+**Không dùng `wordmark.png`.** Bản đầu của spec này có nhúng nó vào slide 1, cho tới khi
+build thật lộ ra nó nặng **3.537.859 B** — làm file đích phồng lên 4,9 MB, gấp 8 lần mục tiêu.
+Slide 1 vốn đã có logo cộng tiêu đề chữ Space Grotesk 78px, thêm ảnh wordmark là thừa.
+Bỏ nó, file còn **207.101 B**.
 
-Tổng ảnh nhúng giữ dưới **200 KB**; cộng font ≈ 181 KB → file đích ước **400–600 KB**,
-nhẹ hơn con số 1,5 MB đã ước lúc bàn thiết kế.
+**Không dùng** 12 file media còn lại (`region-*-neon.png`, `marker-neon.png`, `hero-visual.png`,
+`light-bg.png`, `vn-map.png`…). Chúng được tạo cho hero của HUB ở độ phân giải rất cao —
+phần lớn từ 1 tới 4 MB mỗi file. Nếu sau này muốn thêm ảnh thì **phải nén trước**, và
+`build-slides.py` sẽ chặn nếu file đích vượt ngưỡng.
+
+**Chốt chặn kích thước:** `build-slides.py` thoát mã 1 nếu file đích vượt **800.000 B**.
+Ngưỡng này có chủ đích — font chiếm ~181 KB, logo ~24 KB, phần còn lại là HTML/CSS/JS.
+Vượt ngưỡng nghĩa là ai đó vừa nhét một ảnh nhiều MB vào.
 
 ### 4.5 Cấu trúc slide sáng
 
