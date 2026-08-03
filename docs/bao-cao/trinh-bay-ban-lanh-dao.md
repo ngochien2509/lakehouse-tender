@@ -69,3 +69,92 @@ Phương án dự phòng slide 14: nếu luồng chưa xong thì nói *"còn đa
 | "Đã tích hợp BIM" | Đồng đội chưa bàn giao |
 | "Xử lý được mọi BOQ của công ty" | Mới 5 bộ mẫu |
 | Bất kỳ con số nào ngoài kho số liệu | Nguyên tắc truy nguồn |
+
+---
+
+# PHẦN 1 — BÀI TOÁN (4 phút)
+
+> Nhiệm vụ của phần này KHÔNG phải thuyết phục ban lãnh đạo rằng có vấn đề — các anh chị biết rồi.
+> Nhiệm vụ là **đặt tên** cho vấn đề mà mọi người vốn đã cảm thấy, trong 4 phút.
+
+## Slide 1 — Bìa
+
+**Thông điệp chính:** HUB Tra cứu Đơn giá Đấu thầu — sản phẩm cuối khoá Data Engineer.
+
+**Nội dung lên slide:**
+- Tên đề tài: **HUB Tra cứu Đơn giá Đấu thầu**
+- Tên người trình bày + bộ phận
+- Logo Newtecons × MindX
+- Dòng chân: *Tổng kết khoá Data Engineer · 2026*
+
+**Số liệu / hình:** Không có số. Logo lấy tại `frontend/public/brand/logo.png`.
+
+**Lời thoại gợi ý:**
+> Kính chào các anh chị. Em là [tên], bộ phận [bộ phận]. Trước khoá học này, công việc hằng ngày của em là làm mô hình công trình — nói cách khác là sắp xếp thông tin của một toà nhà sao cho máy đọc được. Trong hai mươi tám phút tới, em xin trình bày sản phẩm cuối khoá: một hệ thống tra cứu đơn giá đấu thầu. Có hai lần em sẽ mở máy chạy thật để các anh chị xem, chứ không chỉ chiếu ảnh.
+
+*(Câu thứ hai là hạt giống của toàn bài — gieo ngay ở giây thứ 15, để đến slide 16 không phải chứng minh lại.)*
+
+**Thời lượng:** 30 giây
+
+## Slide 2 — Một câu hỏi chúng ta chưa trả lời nhanh được
+
+**Thông điệp chính:** Câu hỏi "dự án này nên chào bao nhiêu một mét vuông" hôm nay vẫn phải đi hỏi người và tin vào trí nhớ.
+
+**Nội dung lên slide:**
+- Giữa slide, chữ lớn: **"Dự án nhà ở cao tầng sắp tới ở miền Nam — mình nên chào khoảng bao nhiêu triệu/m²?"**
+- Ba dòng nhỏ bên dưới, xếp dọc như một quy trình:
+  - Hỏi người đã từng làm dự án tương tự
+  - Chờ người đó tìm lại hồ sơ cũ
+  - Tin vào con số họ nhớ được
+
+**Số liệu / hình:** Cố ý KHÔNG có số. Slide này chạy bằng cảm giác nhận ra, không bằng dữ liệu.
+
+**Lời thoại gợi ý:**
+> Em xin bắt đầu bằng một câu hỏi. *(đọc to câu hỏi trên slide, rồi **im 2 giây** để phòng họp tự trả lời trong đầu)*
+> Hôm nay, để trả lời câu này, chúng ta thường phải đi hỏi người đã từng làm dự án tương tự. Người đó tìm lại hồ sơ cũ — có khi mất vài hôm. Rồi chúng ta tin vào con số họ nhớ được.
+> Em muốn nói rõ một điều: câu trả lời cho câu hỏi này **đã tồn tại**. Nó nằm trong những bộ hồ sơ mà công ty đã chào thầu. Vấn đề chỉ là chúng ta chưa lấy nó ra nhanh được.
+
+*(Giọng trung tính. Không dùng chữ "thủ công", "lạc hậu", "thiếu chuyên nghiệp" — trong phòng có người đang làm theo cách đó.)*
+
+**Thời lượng:** 60 giây
+
+## Slide 3 — Vì sao khó — không phải vì ai lười
+
+**Thông điệp chính:** Dữ liệu đã có sẵn, nhưng ở dạng máy không đọc được và người thì mỗi người hiểu một kiểu.
+
+**Nội dung lên slide:**
+- Ảnh chụp BOQ thật chiếm nửa slide
+- Bốn gạch đầu dòng bên cạnh:
+  - Mỗi bộ hồ sơ một cách trình bày
+  - Tiếng Anh và tiếng Việt lẫn lộn trong cùng một cột
+  - Tiêu đề gõ sai chính tả, viết tắt tuỳ người
+  - Có trang ẩn bên trong chứa dự án khác
+
+**Số liệu / hình:** 5 bộ BOQ · 186.582 ô dữ liệu trên 70 trang tính.
+`⬜ CHỜ ĐIỀN — T2: 2–3 ảnh chụp màn hình BOQ thật. Chọn ảnh thể hiện rõ nhất sự lộn xộn — khuyến nghị 1 ảnh song ngữ lẫn lộn, 1 ảnh tiêu đề gõ sai chính tả.`
+
+**Lời thoại gợi ý:**
+> Đây là hồ sơ thật của chúng ta. *(chỉ vào ảnh, **đọc to một tiêu đề gõ sai chính tả có thật**)*
+> Chuyện này hoàn toàn bình thường. Mỗi bộ hồ sơ do một người làm, ở một thời điểm khác nhau, cho một chủ đầu tư khác nhau. Không ai làm sai cả.
+> Nhưng hệ quả thì có thật: cùng một công tác, hai dự án ghi hai kiểu. Máy không đọc được, mà người thì mỗi người hiểu một kiểu. Vấn đề của chúng ta không phải là ai đó làm ẩu — mà là **chúng ta chưa có một ngôn ngữ chung**.
+
+**Thời lượng:** 90 giây
+
+## Slide 4 — Cái giá của việc làm tay
+
+**Thông điệp chính:** Làm tay không chỉ chậm — cái mất lớn hơn là kết quả không so sánh được giữa các dự án.
+
+**Nội dung lên slide:** Hai khối cạnh nhau.
+- **Khối trái — "Chậm":** số đo thật cho 5 bộ hồ sơ
+- **Khối phải — "Không so sánh được":** cùng một công tác, hai dự án ghi hai kiểu → không cộng được, không đối chiếu được, không rút ra mặt bằng giá
+
+**Số liệu / hình:** 5 bộ BOQ = 10.458 dòng công tác.
+`⬜ CHỜ ĐIỀN — T1: số đo thật — làm thủ công mất bao lâu / bao nhiêu người cho 5 bộ BOQ này.`
+
+**Lời thoại gợi ý:**
+> Năm bộ hồ sơ này có hơn mười nghìn dòng công tác. Làm bằng tay thì mất [số đo thật].
+> Nhưng em xin nói thẳng: chậm không phải là cái mất lớn nhất. Chậm thì thuê thêm người là xong.
+> Cái mất lớn hơn nằm ở vế thứ hai: kết quả làm ra **không so sánh được giữa các dự án**. Và cái đó thì bao nhiêu người cũng không giải quyết được, vì mỗi người vẫn sẽ ghi một kiểu.
+> Cho nên việc đầu tiên phải làm không phải là làm nhanh hơn — mà là làm cho mọi bộ hồ sơ nói cùng một thứ tiếng.
+
+**Thời lượng:** 60 giây
