@@ -158,3 +158,119 @@ Phương án dự phòng slide 14: nếu luồng chưa xong thì nói *"còn đa
 > Cho nên việc đầu tiên phải làm không phải là làm nhanh hơn — mà là làm cho mọi bộ hồ sơ nói cùng một thứ tiếng.
 
 **Thời lượng:** 60 giây
+
+---
+
+# PHẦN 2 — GIẢI PHÁP (9 phút 30)
+
+> Phần dài nhất và quan trọng nhất. Vừa trả lời mối quan tâm của ban lãnh đạo
+> (tự động gán mã + luồng tự động), vừa chứng minh khối lượng công việc đã làm.
+
+## Slide 5 — Dạy máy nhìn công trình như người làm mô hình nhìn
+
+**Thông điệp chính:** Hệ mã này không phải phát minh mới — đó là cách một mô hình công trình vốn đã tổ chức thông tin, được viết lại thành luật máy chạy được.
+
+**Nội dung lên slide:** Một bảng duy nhất, 5 dòng:
+
+| Trục | Ví dụ mã | Tương ứng trong mô hình |
+|---|---|---|
+| 1 | Kết cấu · Hoàn thiện · Nội thất · Hạ tầng · Cảnh quan | **Bộ môn** |
+| 2 | Khối / phân khu | **Phân khu mô hình** |
+| 3 | Ngầm · Đế · Thân · Mái · Vỏ | **Phân vùng cao độ** |
+| 4 | Cọc · Móng · Cột · Sàn · Tường xây | **Loại cấu kiện** |
+| 5 | Bê tông · Cốt thép · Ván khuôn · Thép hình | **Vật liệu** |
+
+**Số liệu / hình:** 76 mã trên 5 trục (8 · 2 · 10 · 23 · 33).
+
+**Lời thoại gợi ý:**
+> Mỗi dòng trong hồ sơ được gán năm nhãn. Năm nhãn đó trả lời năm câu hỏi: thuộc bộ môn nào, nằm ở khu nào, ở cao độ nào, là cấu kiện gì, và làm bằng vật liệu gì.
+> Các anh chị nhìn cột bên phải sẽ thấy: đây chính là cách một mô hình công trình vốn đã được tổ chức. **Em nhìn ra được năm trục này vì em làm mô hình — đây là cách chúng ta vốn đã phân loại công trình, em chỉ viết lại cho máy hiểu.**
+> Và đây là điểm quan trọng nhất của cả bài: vì hồ sơ đấu thầu, mô hình công trình và bộ phận quản lý chi phí đều phân loại theo **cùng một trục**, nên ba đầu này nối được với nhau. Lát nữa em sẽ quay lại chuyện này.
+
+*(Sợi chỉ "người có cả hai phía" — lần 1. Đúng một câu, không giảng giải. Không đọc tên viết tắt tiếng Anh của mã quá một lần.)*
+
+**Thời lượng:** 120 giây
+
+## Slide 6 — Luật nằm trong bảng, không nằm trong phần mềm
+
+**Thông điệp chính:** Người hiểu nghiệp vụ sửa được luật bằng một file Excel — công ty không bị khoá vào người viết phần mềm.
+
+**Nội dung lên slide:**
+- Ảnh chụp một trang của bảng luật, chiếm nửa slide
+- Ba gạch đầu dòng:
+  - Toàn bộ luật nằm trong **một file Excel**
+  - Sửa một dòng trong bảng là đổi cách máy gán mã
+  - Không phải sửa phần mềm, không phải chờ ai
+
+**Số liệu / hình:** 254 luật — gồm 103 từ khoá và 8 mẫu nhận dạng khối — trong 1 file Excel.
+Ảnh: chụp trang `04_keyword` của `rules/Rulebook_CodeNew_v1.1.xlsx`.
+
+**Lời thoại gợi ý:**
+> Cách máy làm rất đơn giản: nó đọc phần mô tả của một công tác, tra vào bảng luật này, rồi gán ra năm nhãn.
+> Điều em muốn các anh chị chú ý không phải là con số hai trăm năm mươi tư luật, mà là **nơi chúng nằm**. Chúng nằm trong một file Excel, không nằm trong phần mềm. Mai này nghiệp vụ thay đổi — có vật liệu mới, có cách gọi mới — thì người trong công ty tự mở file ra sửa.
+> **Người viết được bảng luật này phải là người biết cọc khoan nhồi khác cọc ép ở chỗ nào — đó không phải việc của người viết phần mềm.**
+> Nghĩa là hệ thống không chết theo một cá nhân nào cả.
+
+*(Sợi chỉ lần 2. Câu cuối là điều ban lãnh đạo quan tâm nhất ở slide này — rủi ro phụ thuộc người.)*
+
+**Thời lượng:** 120 giây
+
+## Slide 7 — Một cú bấm, từ hồ sơ trên mạng nội bộ tới màn hình 🎬
+
+**Thông điệp chính:** Toàn bộ chuỗi xử lý chạy tự động — người chỉ bấm một lần.
+
+**Nội dung lên slide:** Một sơ đồ 5 ô, mũi tên một chiều, **không có tên công nghệ nào**:
+
+`Hồ sơ trên mạng nội bộ → Đọc & làm sạch → Gán mã tự động → Kiểm chất lượng → Màn hình tra cứu`
+
+**Số liệu / hình:** 10 bước tự động nối tiếp nhau.
+
+**Lời thoại gợi ý:**
+> *(chỉ vào sơ đồ, đọc 5 ô trong khoảng 20 giây, không giải thích sâu)*
+> Điều duy nhất con người phải làm là: đặt file vào đúng thư mục, rồi bấm chạy. Từ đó trở đi không ai can thiệp nữa.
+> Và em xin bấm chạy ngay bây giờ. *(**bấm thật**)* Nó chạy mất khoảng mười phút. Em để nó chạy nền, lát nữa quay lại xem kết quả.
+
+**⚠️ Ghi chú vận hành:** Đây là điểm bấm của Demo 1. Bấm xong **chuyển slide ngay**, KHÔNG để màn hình đang chạy làm nền — nó kéo hết sự chú ý. Xem lại ở slide 14.
+
+**Thời lượng:** 120 giây
+
+## Slide 8 — Vì sao tin được con số này
+
+**Thông điệp chính:** Nếu số sai, hệ thống tự dừng và không cho ra kết quả.
+
+**Nội dung lên slide:** Ba lớp xếp dọc, đánh số:
+1. Đối chiếu **từng ô** với bộ số chuẩn đã kiểm tay
+2. **48 phép kiểm tự động** chạy xen giữa các bước
+3. **Cổng chặn** — không đạt thì dừng, không xuất số
+
+**Số liệu / hình:** 397.404 ô đối chiếu · lệch 0 · 48/48 phép kiểm đạt · tổng chi phí 5 dự án 3.487.539.341.531 đồng.
+
+**Lời thoại gợi ý:**
+> Câu hỏi đầu tiên các anh chị sẽ đặt ra là: máy gán mã thì lấy gì bảo đảm nó gán đúng?
+> Em trả lời bằng ba lớp. Lớp thứ nhất: em có một bộ số chuẩn làm tay từ trước, và em đối chiếu **từng ô một** — **gần bốn trăm nghìn ô, không lệch một ô nào**.
+> Lớp thứ hai: bốn mươi tám phép kiểm tự động chạy xen giữa các bước. Lớp thứ ba, và là lớp quan trọng nhất: **cổng chặn**. Ví dụ, nếu tổng chi phí sau khi gộp theo nhóm mà không khớp tổng ban đầu, hệ thống dừng ngay tại đó và không xuất số ra ngoài.
+> Cho nên cái đáng tin ở đây không phải là hệ thống chạy đúng — mà là **khi nó sai thì nó không im lặng**.
+
+*(Nói "gần bốn trăm nghìn ô, không lệch một ô nào" — KHÔNG đọc trần "397.404 ô lệch 0".)*
+
+**Thời lượng:** 120 giây
+
+## Slide 9 — Không phải làm riêng cho 5 bộ hồ sơ này
+
+> ✂️ Slide cắt được nếu trôi thời gian.
+
+**Thông điệp chính:** Thêm một dự án mới tốn đúng một dòng khai báo.
+
+**Nội dung lên slide:** Ba dòng, xếp dọc:
+- Đăng ký dự án thứ 6 = **1 dòng khai báo**
+- Chạy lại y nguyên — không sửa gì trong hệ thống
+- Tổng chi phí mới = tổng cũ + dự án mới, **khớp từng đồng**
+
+**Số liệu / hình:** 5 dự án → 3.487.539.341.531 đồng. Thêm dự án thứ 6 → 4.054.575.826.267 đồng.
+
+**Lời thoại gợi ý:**
+> Phép thử này quan trọng, vì nó phân biệt hai chuyện rất khác nhau: "làm được cho năm bộ hồ sơ mẫu" và "làm được cho kho hồ sơ của công ty".
+> Em đăng ký thêm một dự án thứ sáu — tốn đúng một dòng khai báo — rồi cho chạy lại, không sửa gì cả. Tổng chi phí mới bằng đúng tổng cũ cộng dự án mới, **khớp từng đồng**.
+> Khớp từng đồng là bằng chứng chuỗi xử lý không bịa thêm và cũng không bỏ sót. Và chi phí để mở rộng thì không đổi: dự án thứ bảy, thứ tám, hay thứ năm mươi đều cùng một thao tác đó.
+
+**Thời lượng:** 90 giây
