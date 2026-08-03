@@ -274,3 +274,113 @@ Phương án dự phòng slide 14: nếu luồng chưa xong thì nói *"còn đa
 > Khớp từng đồng là bằng chứng chuỗi xử lý không bịa thêm và cũng không bỏ sót. Và chi phí để mở rộng thì không đổi: dự án thứ bảy, thứ tám, hay thứ năm mươi đều cùng một thao tác đó.
 
 **Thời lượng:** 90 giây
+
+---
+
+# PHẦN 3 — GIÁ TRỊ (9 phút)
+
+## Slide 10 — Sản phẩm: HUB tra cứu 🎬
+
+**Thông điệp chính:** Câu hỏi mở đầu buổi hôm nay, giờ trả lời trong vài giây.
+
+**Nội dung lên slide:** Slide gần như trống — chỉ tiêu đề và một dòng nhắc lại câu hỏi ở slide 2. Toàn bộ thời gian dành cho màn hình thật.
+
+**Số liệu / hình:** 5 dự án · Bắc 2 · Trung 0 · Nam 3 · dải đơn giá 4,29 – 7,19 triệu/m² · 2 loại hình: Nhà ở cao tầng, Công nghiệp.
+
+**Kịch bản demo:** `⬜ CHỜ ĐIỀN — T5: chốt đúng 3 thao tác và VIẾT RA GIẤY cầm tay.`
+Đề xuất mặc định:
+1. Mở bản đồ ba miền → bấm miền Nam
+2. Mở một dự án → đọc to đơn giá trên mét vuông
+3. Mở màn hình cơ cấu chi phí theo nhóm công tác
+
+**Lời thoại gợi ý:**
+> Đầu buổi em có đặt một câu hỏi: dự án nhà ở cao tầng ở miền Nam nên chào bao nhiêu một mét vuông. Giờ em xin trả lời bằng thao tác.
+> *(thao tác 1)* Đây là toàn bộ dự án đã chào thầu, chia theo ba miền. Miền Nam có ba dự án.
+> *(thao tác 2)* Mở một dự án ra — đơn giá là [số trên màn hình] triệu một mét vuông. Cả danh mục hiện nằm trong khoảng bốn phẩy hai đến bảy phẩy hai.
+> *(thao tác 3)* Và đây là cơ cấu: trong một mét vuông sàn thì phần nào chiếm bao nhiêu.
+> Từ lúc có hồ sơ tới lúc có câu trả lời — không cần hỏi ai.
+
+**⚠️ Ghi chú vận hành:** Chỉ bấm đúng 3 thao tác đã chốt. **Không bấm ngẫu hứng** — đây là chỗ dễ trôi thành 6–7 phút nhất. Không bình luận giao diện, không nói tên công nghệ.
+
+**Thời lượng:** 180 giây
+
+## Slide 11 — Dùng cho bộ phận quản lý chi phí
+
+**Thông điệp chính:** Mã gán ra là ngôn ngữ chung để so sánh chi phí giữa các dự án.
+
+**Nội dung lên slide:** Ba việc làm được, xếp dọc:
+- So đơn giá **cùng một loại cấu kiện** giữa các dự án
+- Nhìn ra cơ cấu chi phí **bất thường** so với mặt bằng chung
+- Có **mốc tham chiếu** khi duyệt giá dự án mới
+
+**Số liệu / hình:** Cơ cấu theo nhóm công tác trên 2 loại hình (Nhà ở cao tầng · Công nghiệp).
+
+**Lời thoại gợi ý:**
+> Trước đây vì sao không so được? Vì hai dự án viết cùng một công tác theo hai cách khác nhau — máy không gộp được, người thì phải ngồi đối chiếu tay.
+> Giờ mọi dòng đều mang cùng một bộ nhãn, nên ba việc này làm được ngay: so đơn giá cùng loại cấu kiện giữa các dự án; nhìn ra chỗ nào cơ cấu bất thường so với mặt bằng chung; và có mốc tham chiếu khi duyệt giá một dự án mới.
+> **Bảng mã này bên chi phí hiểu ngay, vì nó phân loại theo đúng trục mà các anh chị vẫn dùng.**
+> Em đã trao đổi với bộ phận quản lý chi phí — **các anh chị đã xem và thấy dùng được**.
+
+*(Sợi chỉ lần 3. **CẤM TUYỆT ĐỐI** nói "CCM đang dùng", "đã triển khai cho CCM", "CCM đã áp dụng".)*
+
+**Thời lượng:** 120 giây
+
+## Slide 12 — Nối với dữ liệu mô hình ⏸️
+
+> **CHỜ BÀN GIAO.** Phần này do đồng đội thực hiện, chưa bàn giao. Không bịa nội dung thay thế.
+>
+> **Ba câu hỏi cần đồng đội trả lời để lắp nội dung vào:**
+> 1. Phần đó làm bằng gì, và đã chạy tới đâu (thử nghiệm một dự án hay đang dùng thật)?
+> 2. Nó nối với hệ mã 5 trục ở điểm nào?
+> 3. Có ảnh hoặc màn hình nào chiếu được không?
+>
+> **Nếu tới ngày trình bày vẫn chưa có** → bỏ slide này, chuyển 120 giây sang slide 10 (demo) và slide 16.
+
+**Thông điệp chính:** `⬜ CHỜ ĐIỀN — T3`
+
+**Nội dung lên slide:** `⬜ CHỜ ĐIỀN — T3`
+
+**Số liệu / hình:** `⬜ CHỜ ĐIỀN — T3`
+
+**Lời thoại gợi ý:** `⬜ CHỜ ĐIỀN — T3`
+
+**Thời lượng:** 120 giây
+
+## Slide 13 — Biến hồ sơ cũ thành tài sản dùng lại được
+
+> ✂️ Slide cắt được nếu trôi thời gian.
+
+**Thông điệp chính:** Số liệu đã chào thầu không còn nằm trong ổ cứng của từng người.
+
+**Nội dung lên slide:** Hai dòng:
+- Kho chung — ai cũng tra được, thay vì phải đi hỏi
+- **Phân quyền theo người** — mỗi tài khoản chỉ thấy phần được cấp
+
+**Số liệu / hình:** 6 màn hình phân tích, phân quyền tới từng màn hình.
+
+**Lời thoại gợi ý:**
+> Mỗi lần chào thầu là một lần công ty đã trả tiền để biết thêm một điều về giá. Nhưng từ trước tới nay, hiểu biết đó nằm rải rác trong máy của từng người.
+> Giờ nó nằm ở một chỗ, và tra được.
+> Về bảo mật: phân quyền tới từng màn hình — mỗi tài khoản chỉ thấy đúng phần được cấp, không thấy phần còn lại.
+
+**Thời lượng:** 60 giây
+
+## Slide 14 — Quay lại: luồng vừa nãy đã chạy xong 🎬
+
+**Thông điệp chính:** Số trên màn hình vừa được cập nhật trong lúc em đang nói — đó là ý nghĩa thật của chữ "tự động".
+
+**Nội dung lên slide:** Gần như trống, chỉ tiêu đề. Toàn bộ dành cho màn hình thật.
+
+**Số liệu / hình:** Mốc thời gian cập nhật hiển thị trên màn hình.
+
+**Lời thoại gợi ý:**
+> Các anh chị còn nhớ lúc nãy em bấm chạy không. *(mở lại màn hình, **chỉ vào mốc thời gian cập nhật**)*
+> Từ lúc bấm tới giờ khoảng mười ba phút. Trong mười ba phút đó không ai can thiệp gì cả — hồ sơ được đọc, được gán mã, được kiểm chất lượng, rồi số lên màn hình.
+> Đây là thứ chạy được hằng ngày, không phải một bản trình diễn.
+
+**⚠️ Ghi chú vận hành:**
+- Nếu luồng **chưa xong**: nói *"còn đang chạy, cuối buổi em mở lại"* rồi đi tiếp — **KHÔNG đứng chờ**.
+- Nếu luồng **lỗi**: chuyển sang ảnh chụp đã chuẩn bị sẵn, nói ngắn gọn rồi đi tiếp.
+- **CẤM cắt slide này** khi rút thời lượng — đây là điểm chốt của Demo 1.
+
+**Thời lượng:** 60 giây
