@@ -103,6 +103,24 @@ body{font-family:IN,system-ui,sans-serif}
 .light .fig{font-family:JB;font-size:52px;font-weight:700;color:var(--accent);line-height:1;
   font-variant-numeric:tabular-nums}
 .light .fig-l{font-size:17px;color:var(--ink-mute);margin-top:6px}
+
+/* so do 5 o (slide 7) */
+.light .flow{margin-top:56px;display:flex;align-items:stretch;gap:0}
+.light .flow .box{flex:1;border:1.5px solid var(--rule);background:rgba(255,255,255,.55);
+  padding:30px 22px;font-size:23px;font-weight:600;line-height:1.35;display:flex;
+  align-items:center;justify-content:center;text-align:center;min-height:180px}
+.light .flow .arw{display:flex;align-items:center;padding:0 14px;color:var(--accent);
+  font-size:34px;font-weight:700}
+
+/* hai khoi (slide 4) */
+.light .duo{margin-top:44px;display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.light .duo section{border-top:3px solid var(--accent);padding-top:26px}
+.light .duo h3{font-family:JB;font-size:18px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--accent);font-weight:700;margin-bottom:20px}
+.light .duo p{font-size:26px;line-height:1.45}
+
+/* cho dien toan slide (slide 12) */
+.light .todo-full{position:absolute;inset:110px 110px 150px;font-size:30px}
 </style>
 </head>
 <body>
@@ -156,6 +174,28 @@ body{font-family:IN,system-ui,sans-serif}
     </div>
   </section>
 
+  <section class="slide light" id="s4">
+    <div class="grid"></div><div class="frame"></div>
+    <div class="body">
+      <p class="eyebrow">PHẦN 1 · BÀI TOÁN</p>
+      <p class="h">Cái giá của việc làm tay</p>
+      <div class="duo">
+        <section>
+          <h3>Chậm</h3>
+          <div class="todo" style="min-height:170px">ĐIỀN SỐ ĐO THẬT<br>làm thủ công mất bao lâu / bao nhiêu người</div>
+        </section>
+        <section>
+          <h3>Không so sánh được</h3>
+          <p>Cùng một công tác, hai dự án ghi hai kiểu — không cộng được, không đối chiếu được, không rút ra mặt bằng giá.</p>
+        </section>
+      </div>
+    </div>
+    <div class="tblock">
+      <div><p class="tb-l">Slide</p><p class="tb-n">04</p></div>
+      <div><p class="tb-l">Dòng công tác</p><p class="tb-n">10.458</p></div>
+    </div>
+  </section>
+
   <section class="slide light" id="s5">
     <div class="grid"></div><div class="frame"></div>
     <div class="body">
@@ -195,6 +235,25 @@ body{font-family:IN,system-ui,sans-serif}
     <div class="tblock">
       <div><p class="tb-l">Luật trong bảng Excel</p><p class="tb-n">254</p></div>
       <div><p class="tb-l">Slide</p><p class="tb-n">06</p></div>
+    </div>
+  </section>
+
+  <section class="slide light" id="s7">
+    <div class="grid"></div><div class="frame"></div>
+    <div class="body">
+      <p class="eyebrow">PHẦN 2 · GIẢI PHÁP</p>
+      <p class="h">Một cú bấm, từ hồ sơ trên mạng nội bộ tới màn hình</p>
+      <div class="flow">
+        <div class="box">Hồ sơ trên<br>mạng nội bộ</div><div class="arw">→</div>
+        <div class="box">Đọc &amp;<br>làm sạch</div><div class="arw">→</div>
+        <div class="box">Gán mã<br>tự động</div><div class="arw">→</div>
+        <div class="box">Kiểm<br>chất lượng</div><div class="arw">→</div>
+        <div class="box">Màn hình<br>tra cứu</div>
+      </div>
+    </div>
+    <div class="tblock">
+      <div><p class="tb-l">Slide</p><p class="tb-n">07</p></div>
+      <div><p class="tb-l">Bước tự động</p><p class="tb-n">10</p></div>
     </div>
   </section>
 
@@ -272,6 +331,20 @@ body{font-family:IN,system-ui,sans-serif}
     <div class="tblock">
       <div><p class="tb-l">Slide</p><p class="tb-n">11</p></div>
       <div><p class="tb-l">Loại hình công trình</p><p class="tb-n">02</p></div>
+    </div>
+  </section>
+
+  <section class="slide light" id="s12">
+    <div class="grid"></div><div class="frame"></div>
+    <div class="body">
+      <p class="eyebrow">PHẦN 3 · GIÁ TRỊ</p>
+      <p class="h">Nối với dữ liệu mô hình</p>
+    </div>
+    <div class="todo todo-full">CHỜ ĐỒNG ĐỘI BÀN GIAO NỘI DUNG BIM<br><br>
+      Nếu tới ngày trình bày vẫn chưa có → bỏ slide này</div>
+    <div class="tblock">
+      <div><p class="tb-l">Slide</p><p class="tb-n">12</p></div>
+      <div><p class="tb-l">Chờ bàn giao</p><p class="tb-n">·</p></div>
     </div>
   </section>
 
