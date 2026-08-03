@@ -91,6 +91,18 @@ body{font-family:IN,system-ui,sans-serif}
   font-variant-numeric:tabular-nums}
 .light td.r{font-weight:600;text-align:right}
 .light .mute{color:var(--ink-mute)}
+
+.light .list{margin-top:34px;display:flex;flex-direction:column;gap:20px;font-size:27px;max-width:34ch}
+.light .list span{display:flex;gap:18px;align-items:baseline}
+.light .list i{width:9px;height:9px;background:var(--warm);border-radius:50%;flex:none;
+  font-style:normal;transform:translateY(-4px)}
+.light .list .n{font-family:JB;color:var(--accent);font-weight:700;flex:none;
+  font-variant-numeric:tabular-nums}
+.light .cols{display:flex;gap:56px;align-items:flex-start}
+.light .figs{margin-left:auto;display:flex;flex-direction:column;gap:26px;text-align:right}
+.light .fig{font-family:JB;font-size:52px;font-weight:700;color:var(--accent);line-height:1;
+  font-variant-numeric:tabular-nums}
+.light .fig-l{font-size:17px;color:var(--ink-mute);margin-top:6px}
 </style>
 </head>
 <body>
@@ -121,6 +133,29 @@ body{font-family:IN,system-ui,sans-serif}
     </div>
   </section>
 
+  <section class="slide light" id="s3">
+    <div class="grid"></div><div class="frame"></div>
+    <div class="body">
+      <p class="eyebrow">PHẦN 1 · BÀI TOÁN</p>
+      <p class="h">Vì sao khó — không phải vì ai lười</p>
+      <div class="cols">
+        <div class="list">
+          <span><i></i>Mỗi bộ hồ sơ một cách trình bày</span>
+          <span><i></i>Tiếng Anh và tiếng Việt lẫn lộn trong cùng một cột</span>
+          <span><i></i>Tiêu đề gõ sai chính tả, viết tắt tuỳ người</span>
+          <span><i></i>Có trang ẩn bên trong chứa dự án khác</span>
+        </div>
+        <div class="todo" style="width:520px;min-height:300px;margin-left:auto">
+          ĐẶT ẢNH CHỤP BOQ THẬT<br>2–3 ảnh, chọn ảnh lộn xộn rõ nhất
+        </div>
+      </div>
+    </div>
+    <div class="tblock">
+      <div><p class="tb-l">Slide</p><p class="tb-n">03</p></div>
+      <div><p class="tb-l">Ô dữ liệu thô · 70 trang</p><p class="tb-n">186.582</p></div>
+    </div>
+  </section>
+
   <section class="slide light" id="s5">
     <div class="grid"></div><div class="frame"></div>
     <div class="body">
@@ -141,6 +176,73 @@ body{font-family:IN,system-ui,sans-serif}
     </div>
   </section>
 
+  <section class="slide light" id="s6">
+    <div class="grid"></div><div class="frame"></div>
+    <div class="body">
+      <p class="eyebrow">PHẦN 2 · GIẢI PHÁP</p>
+      <p class="h">Luật nằm trong bảng, không nằm trong phần mềm</p>
+      <div class="cols">
+        <div class="list">
+          <span><i></i>Toàn bộ luật nằm trong một file Excel</span>
+          <span><i></i>Sửa một dòng trong bảng là đổi cách máy gán mã</span>
+          <span><i></i>Không phải sửa phần mềm, không phải chờ ai</span>
+        </div>
+        <div class="todo" style="width:520px;min-height:300px;margin-left:auto">
+          ĐẶT ẢNH CHỤP BẢNG LUẬT<br>trang 04_keyword của Rulebook
+        </div>
+      </div>
+    </div>
+    <div class="tblock">
+      <div><p class="tb-l">Luật trong bảng Excel</p><p class="tb-n">254</p></div>
+      <div><p class="tb-l">Slide</p><p class="tb-n">06</p></div>
+    </div>
+  </section>
+
+  <section class="slide light" id="s8">
+    <div class="grid"></div><div class="frame"></div>
+    <div class="body">
+      <p class="eyebrow">PHẦN 2 · GIẢI PHÁP</p>
+      <p class="h">Vì sao tin được con số này</p>
+      <div class="cols">
+        <div class="list">
+          <span><span class="n">1</span>Đối chiếu từng ô với bộ số chuẩn đã kiểm tay</span>
+          <span><span class="n">2</span>48 phép kiểm tự động chạy xen giữa các bước</span>
+          <span><span class="n">3</span>Cổng chặn — không đạt thì dừng, không xuất số</span>
+        </div>
+        <div class="figs">
+          <div><p class="fig">397.404</p><p class="fig-l">Ô ĐỐI CHIẾU · LỆCH 0</p></div>
+          <div><p class="fig">48/48</p><p class="fig-l">PHÉP KIỂM ĐẠT</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="tblock">
+      <div><p class="tb-l">Slide</p><p class="tb-n">08</p></div>
+      <div><p class="tb-l">Σ đồng, 5 dự án</p><p class="tb-n">3.487.539.341.531</p></div>
+    </div>
+  </section>
+
+  <section class="slide light" id="s9">
+    <div class="grid"></div><div class="frame"></div>
+    <div class="body">
+      <p class="eyebrow">PHẦN 2 · GIẢI PHÁP</p>
+      <p class="h">Không phải làm riêng cho 5 bộ hồ sơ này</p>
+      <div class="cols">
+        <div class="list">
+          <span><i></i>Đăng ký dự án thứ 6 = 1 dòng khai báo</span>
+          <span><i></i>Chạy lại y nguyên — không sửa gì trong hệ thống</span>
+          <span><i></i>Tổng chi phí mới = tổng cũ + dự án mới, khớp từng đồng</span>
+        </div>
+        <div class="figs">
+          <div><p class="fig" style="font-size:40px">4.054.575.826.267</p><p class="fig-l">TỔNG KHI THÊM DỰ ÁN THỨ 6</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="tblock">
+      <div><p class="tb-l">Slide</p><p class="tb-n">09</p></div>
+      <div><p class="tb-l">Khớp từng đồng</p><p class="tb-n">·</p></div>
+    </div>
+  </section>
+
   <section class="slide dark" id="s10">
     <div class="glow"></div>
     <div class="body">
@@ -148,6 +250,49 @@ body{font-family:IN,system-ui,sans-serif}
       <p class="h">Câu hỏi mở đầu buổi hôm nay, giờ trả lời trong vài giây.</p>
       <div class="rule"></div>
       <div class="sub"><span>Chuyển sang màn hình thật</span></div>
+    </div>
+  </section>
+
+  <section class="slide light" id="s11">
+    <div class="grid"></div><div class="frame"></div>
+    <div class="body">
+      <p class="eyebrow">PHẦN 3 · GIÁ TRỊ</p>
+      <p class="h">Dùng cho bộ phận quản lý chi phí</p>
+      <div class="cols">
+        <div class="list">
+          <span><i></i>So đơn giá cùng một loại cấu kiện giữa các dự án</span>
+          <span><i></i>Nhìn ra cơ cấu chi phí bất thường so với mặt bằng chung</span>
+          <span><i></i>Có mốc tham chiếu khi duyệt giá dự án mới</span>
+        </div>
+        <div class="figs">
+          <div><p class="fig">02</p><p class="fig-l">LOẠI HÌNH: NHÀ Ở CAO TẦNG · CÔNG NGHIỆP</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="tblock">
+      <div><p class="tb-l">Slide</p><p class="tb-n">11</p></div>
+      <div><p class="tb-l">Loại hình công trình</p><p class="tb-n">02</p></div>
+    </div>
+  </section>
+
+  <section class="slide light" id="s13">
+    <div class="grid"></div><div class="frame"></div>
+    <div class="body">
+      <p class="eyebrow">PHẦN 3 · GIÁ TRỊ</p>
+      <p class="h">Biến hồ sơ cũ thành tài sản dùng lại được</p>
+      <div class="cols">
+        <div class="list">
+          <span><i></i>Kho chung — ai cũng tra được, thay vì phải đi hỏi</span>
+          <span><i></i>Phân quyền theo người — mỗi tài khoản chỉ thấy phần được cấp</span>
+        </div>
+        <div class="figs">
+          <div><p class="fig">06</p><p class="fig-l">MÀN HÌNH, PHÂN QUYỀN TỪNG MÀN</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="tblock">
+      <div><p class="tb-l">Slide</p><p class="tb-n">13</p></div>
+      <div><p class="tb-l">Màn hình phân tích</p><p class="tb-n">06</p></div>
     </div>
   </section>
 
@@ -194,6 +339,30 @@ body{font-family:IN,system-ui,sans-serif}
     <div class="tblock">
       <div><p class="tb-l">Slide</p><p class="tb-n">16</p></div>
       <div><p class="tb-l">397.404 ô đối chiếu</p><p class="tb-n">·</p></div>
+    </div>
+  </section>
+
+  <section class="slide light" id="s17">
+    <div class="grid"></div><div class="frame"></div>
+    <div class="body">
+      <p class="eyebrow">PHẦN 4 · CON NGƯỜI</p>
+      <p class="h">Giới hạn — và bước tiếp theo</p>
+      <div class="cols">
+        <div class="list">
+          <span><i></i>Mới chạy trên 5 bộ hồ sơ mẫu, chưa phải toàn bộ kho công ty</span>
+          <span><i></i>Bộ môn cơ điện chưa thiết kế mã</span>
+          <span><i></i>2.562 dòng có phân vùng do máy suy đoán — đã đếm và ghi công khai</span>
+        </div>
+        <div class="figs">
+          <div><p class="fig">2,6%</p><p class="fig-l">SỐ DÒNG CHƯA CÓ MÃ CƠ ĐIỆN</p></div>
+        </div>
+      </div>
+      <p style="margin-top:40px;font-size:26px;color:var(--accent);font-weight:600">
+        Bước tiếp theo: cho bộ phận quản lý chi phí dùng thử trên một dự án đang chào.</p>
+    </div>
+    <div class="tblock">
+      <div><p class="tb-l">Slide</p><p class="tb-n">17</p></div>
+      <div><p class="tb-l">Dòng suy đoán vùng</p><p class="tb-n">2.562</p></div>
     </div>
   </section>
 
