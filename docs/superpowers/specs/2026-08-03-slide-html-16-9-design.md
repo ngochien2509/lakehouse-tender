@@ -152,13 +152,18 @@ Slide 3 và 4 dùng bố cục chuẩn của mình nhưng **có nhúng ô chờ 
 
 ## 6. Ô chờ điền
 
-Ba ô, đều mang class `.todo` để tìm và xoá nhanh:
+Bốn ô, đều mang class `.todo` để tìm và xoá nhanh:
 
 | Mã | Slide | Nội dung ô |
 |---|---|---|
 | T1 | 4 | `ĐIỀN SỐ ĐO THẬT — làm thủ công mất bao lâu / bao nhiêu người` |
 | T2 | 3 | `ĐẶT ẢNH CHỤP BOQ THẬT — 2–3 ảnh, chọn ảnh lộn xộn rõ nhất` |
+| T6 | 6 | `ĐẶT ẢNH CHỤP BẢNG LUẬT — trang 04_keyword của Rulebook` |
 | T3 | 12 | `CHỜ ĐỒNG ĐỘI BÀN GIAO NỘI DUNG BIM` |
+
+> **T6 phát sinh khi dựng.** Bản đầu của spec này chỉ khai 3 ô. Khi rà nội dung 18 slide mới
+> thấy slide 6 cần ảnh chụp bảng luật (`trinh-bay-ban-lanh-dao.md`, mục "Số liệu / hình" của
+> slide 6) — ảnh chủ đồ án chưa có. Xử lý y hệt T2.
 
 Kiểu dáng: viền đứt `2px dashed var(--warm)`, nền `rgba(184,105,10,.06)`, chữ JetBrains Mono
 in hoa, `letter-spacing: .12em`. Cố ý **dễ thấy** — nếu lỡ chiếu thì nhìn ra ngay là chưa xong.
@@ -233,7 +238,7 @@ Kỹ thuật này áp thẳng vào bản dựng thật.
 2. Đủ **18 slide**, đúng thứ tự, chữ khớp mục "Nội dung lên slide" của tài liệu Markdown.
 3. Đúng **5 slide nền tối** (1, 2, 10, 14, 18); 13 slide còn lại nền sáng.
 4. Không có lời thoại, ghi chú vận hành hay thời lượng nào lọt vào HTML.
-5. Ba ô chờ điền T1, T2, T3 hiện rõ với viền đứt.
+5. Bốn ô chờ điền T1, T2, T6, T3 hiện rõ với viền đứt.
 6. Phím `→` `←` `Home` `End` `F` hoạt động; trang không cuộn được.
 7. `Ctrl+P` ra PDF, mỗi slide một trang ngang, không vỡ bố cục.
 8. Bố cục không đổi khi thay đổi kích thước cửa sổ (kiểm ở 1366×768 và 1920×1080).
