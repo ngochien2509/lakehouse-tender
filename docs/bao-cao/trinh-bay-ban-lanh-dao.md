@@ -229,9 +229,10 @@ Phương án dự phòng slide 14: nếu luồng chưa xong thì nói *"còn đa
 **Lời thoại gợi ý:**
 > *(chỉ vào sơ đồ, đọc 5 ô trong khoảng 20 giây, không giải thích sâu)*
 > Điều duy nhất con người phải làm là: đặt file vào đúng thư mục, rồi bấm chạy. Từ đó trở đi không ai can thiệp nữa.
-> Và em xin bấm chạy ngay bây giờ. *(**bấm thật**)* Nó chạy mất khoảng mười phút. Em để nó chạy nền, lát nữa quay lại xem kết quả.
+> Và em xin bấm chạy ngay bây giờ. *(**bấm thật**)* Nó chạy mất khoảng [số phút đo được]. Em để nó chạy nền, lát nữa quay lại xem kết quả.
 
 **⚠️ Ghi chú vận hành:** Đây là điểm bấm của Demo 1. Bấm xong **chuyển slide ngay**, KHÔNG để màn hình đang chạy làm nền — nó kéo hết sự chú ý. Xem lại ở slide 14.
+Con số phút phải lấy từ **T4** (bấm giờ thật) — đừng nói "mười phút" theo thói quen, vì nếu thực tế là mười bốn phút thì slide 14 sẽ hụt.
 
 **Thời lượng:** 120 giây
 
@@ -297,7 +298,7 @@ Phương án dự phòng slide 14: nếu luồng chưa xong thì nói *"còn đa
 **Lời thoại gợi ý:**
 > Đầu buổi em có đặt một câu hỏi: dự án nhà ở cao tầng ở miền Nam nên chào bao nhiêu một mét vuông. Giờ em xin trả lời bằng thao tác.
 > *(thao tác 1)* Đây là toàn bộ dự án đã chào thầu, chia theo ba miền. Miền Nam có ba dự án.
-> *(thao tác 2)* Mở một dự án ra — đơn giá là [số trên màn hình] triệu một mét vuông. Cả danh mục hiện nằm trong khoảng bốn phẩy hai đến bảy phẩy hai.
+> *(thao tác 2)* Mở một dự án ra — đơn giá là [số trên màn hình] triệu một mét vuông. Cả danh mục hiện nằm trong khoảng bốn phẩy ba đến bảy phẩy hai.
 > *(thao tác 3)* Và đây là cơ cấu: trong một mét vuông sàn thì phần nào chiếm bao nhiêu.
 > Từ lúc có hồ sơ tới lúc có câu trả lời — không cần hỏi ai.
 
