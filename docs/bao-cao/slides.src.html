@@ -10,14 +10,69 @@
 @font-face{font-family:IN;src:url(data:font/woff2;base64,__FONT_IN_VN__)format("woff2");font-weight:100 900;unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01B0,U+1EA0-1EF9,U+20AB;font-display:block}
 @font-face{font-family:JB;src:url(data:font/woff2;base64,__FONT_JB_LATIN__)format("woff2");font-weight:100 800;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215;font-display:block}
 @font-face{font-family:JB;src:url(data:font/woff2;base64,__FONT_JB_VN__)format("woff2");font-weight:100 800;unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01B0,U+1EA0-1EF9,U+20AB;font-display:block}
-body{font-family:IN;padding:40px}
-h1{font-family:SG}
-code{font-family:JB}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#1b1f27}
+body{font-family:IN,system-ui,sans-serif}
+
+/* san khau 1600x900 co theo cua so, can giua */
+#stage{position:fixed;left:50%;top:50%;width:1600px;height:900px;
+       transform:translate(-50%,-50%) scale(var(--k,1));transform-origin:center center}
+.slide{position:absolute;inset:0;display:none;overflow:hidden}
+.slide.on{display:block}
+
+/* thanh tien do */
+#bar{position:fixed;left:0;bottom:0;height:3px;background:var(--accent);
+     width:0;transition:width .25s ease;z-index:9}
+@media (prefers-reduced-motion:reduce){#bar{transition:none}}
+
+/* trang thai focus nhin thay duoc */
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* in ra PDF: moi slide 1 trang ngang */
+@page{size:1600px 900px;margin:0}
+@media print{
+  html,body{overflow:visible;background:#fff}
+  #stage{position:static;transform:none;width:auto;height:auto}
+  #bar{display:none}
+  .slide{position:relative;display:block!important;width:1600px;height:900px;
+         page-break-after:always;break-after:page}
+}
 </style>
 </head>
 <body>
-<h1>Kiểm đường ống — Đầy đủ dấu tiếng Việt</h1>
-<p>Đường ống hoạt động: Ệ Ộ Ữ Ỹ Ự Ằ Đ ữ ị ẩ ợ — <code>397.404 ô · lệch 0</code></p>
-<img src="data:image/png;base64,__IMG_LOGO_WHITE__" alt="logo" style="background:#0A101E;padding:16px;width:280px">
+<div id="stage">
+  <section class="slide dark on"><div style="padding:120px;color:#E8EDF7;font-family:SG;font-size:64px">Slide giả 1 — nền tối<br><img src="data:image/png;base64,__IMG_LOGO_WHITE__" alt="" style="width:240px;margin-top:40px"></div></section>
+  <section class="slide light"><div style="padding:120px;color:#141C27;font-family:SG;font-size:64px">Slide giả 2 — nền sáng</div></section>
+</div>
+<div id="bar"></div>
+<script>
+(function(){
+  var s = [].slice.call(document.querySelectorAll('.slide')), i = 0;
+  function fit(){
+    document.documentElement.style.setProperty('--k',
+      Math.min(innerWidth/1600, innerHeight/900).toFixed(4));
+  }
+  function show(n){
+    i = Math.max(0, Math.min(s.length-1, n));
+    s.forEach(function(el,k){ el.classList.toggle('on', k===i); });
+    document.getElementById('bar').style.width = ((i+1)/s.length*100)+'%';
+    location.hash = i+1;
+  }
+  addEventListener('resize', fit);
+  addEventListener('keydown', function(e){
+    var k = e.key;
+    if(k==='ArrowRight'||k===' '||k==='PageDown'){ e.preventDefault(); show(i+1); }
+    else if(k==='ArrowLeft'||k==='PageUp'){ e.preventDefault(); show(i-1); }
+    else if(k==='Home'){ e.preventDefault(); show(0); }
+    else if(k==='End'){ e.preventDefault(); show(s.length-1); }
+    else if(k==='f'||k==='F'){ e.preventDefault();
+      if(document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen(); }
+  });
+  addEventListener('click', function(){ show(i+1); });
+  fit();
+  show(Math.max(0, (parseInt(location.hash.slice(1),10)||1) - 1));
+})();
+</script>
 </body>
 </html>
