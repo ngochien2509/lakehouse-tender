@@ -20,3 +20,6 @@ deploy/
 *.tar.gz
 env_unpacked/
 
+
+# file khoa tam cua Word/Excel/PowerPoint
+~$*

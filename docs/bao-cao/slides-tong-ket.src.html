@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>HUB Tra cứu Đơn giá Đấu thầu — Tổng kết khoá Data Engineer</title>
+<style>
+/* ═══════ FONT — nhúng base64, chạy offline ═══════ */
+@font-face{font-family:SG;src:url(data:font/woff2;base64,__FONT_SG_LATIN__)format("woff2");font-weight:300 700;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215;font-display:block}
+@font-face{font-family:SG;src:url(data:font/woff2;base64,__FONT_SG_VN__)format("woff2");font-weight:300 700;unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01B0,U+1EA0-1EF9,U+20AB;font-display:block}
+
+/* ═══════ TOKEN ═══════
+   KHÔNG có "slide tối". Nhịp bài = XANH THƯƠNG HIỆU ↔ TRẮNG.
+   Slide xanh dùng gradient sáng #2E77FF → #0A3FAD, không phải nền đen/navy. */
+:root{
+  --blue:#0B4FD9; --blue-lt:#2E77FF; --blue-dk:#0A3FAD; --blue-xl:#5A9BFF;
+  --cyan:#41C0F2; --cyan-lt:#8AD9FF;
+  --paper:#F6F9FF; --card:#FFFFFF;
+  --ink:#0C1B33; --mute:rgba(12,27,51,.58); --mute-2:rgba(12,27,51,.40);
+  --line:rgba(12,27,51,.10); --line-2:rgba(11,79,217,.24);
+  --warm:#B8690A;
+  /* ═══ BA MÀU NHẤN — mỗi màu MỘT nghĩa, dùng tiết chế ═══
+     Biến thể SÁNG cho slide xanh · biến thể ĐẬM cho slide trắng.
+     Tỷ lệ tương phản đã đo: xem bảng trong dàn ý.                      */
+  --am:#FFB020;  --am-2:#FFC95C;  --am-ink:#3A2400;   /* TRỌNG TÂM — nhìn vào đây */
+  --em:#34D399;  --em-2:#047857;  --em-ink:#042B1C;   /* ĐẠT — đã kiểm chứng      */
+  --co:#FF6B4A;  --co-2:#C6320D;  --co-ink:#3A0C00;   /* HẬU QUẢ — sai thì mất gì */
+  --g-hero:linear-gradient(145deg,#2E77FF 0%,#0B4FD9 46%,#0A3FAD 100%);
+  --g-blue:linear-gradient(152deg,#2E77FF 4%,#0B4FD9 92%);
+  --g-cyan:linear-gradient(140deg,#41C0F2,#0B4FD9);
+  --g-deep:linear-gradient(152deg,#0B4FD9,#072C7E);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0A2E86}
+body{font-family:SG,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#stage{position:fixed;left:50%;top:50%;width:1600px;height:900px;
+  transform:translate(-50%,-50%) scale(var(--k,1));transform-origin:center center}
+.slide{position:absolute;inset:0;display:none;overflow:hidden}
+.slide.on{display:block;animation:fade .26s ease-out both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}#bar{transition:none}}
+#bar{position:fixed;left:0;bottom:0;height:4px;width:0;z-index:9;
+  background:linear-gradient(90deg,var(--cyan),var(--blue-lt));transition:width .25s ease;
+  box-shadow:0 0 18px rgba(65,192,242,.75)}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.mono{font-family:SG;font-variant-numeric:tabular-nums}
+/* Space Grotesk co bang tinh nang tnum — so van thang cot khi bo JetBrains Mono */
+.kpi .n,.fig,.tb-n,.gm .out .c .m,.funnel .b .v,.layers .ly .no,
+.chain .st .i,.gm .steps .s .i,.bul li b{font-variant-numeric:tabular-nums}
+
+/* ════════════ SLIDE XANH (bản lề) ════════════ */
+.hero{background:var(--g-hero);color:#fff}
+.hero .glow{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(760px 560px at 88% -6%, rgba(138,217,255,.34), transparent 62%),
+             radial-gradient(620px 500px at 4% 106%, rgba(255,255,255,.16), transparent 60%)}
+.hero .mesh{position:absolute;inset:0;pointer-events:none;opacity:.42;
+  background-image:radial-gradient(rgba(255,255,255,.55) 1px,transparent 1px);
+  background-size:26px 26px;
+  -webkit-mask-image:radial-gradient(108% 88% at 84% 0%,#000 4%,transparent 66%);
+          mask-image:radial-gradient(108% 88% at 84% 0%,#000 4%,transparent 66%)}
+/* nêm chéo */
+.hero .wedge{position:absolute;right:-160px;top:-120px;width:820px;height:1180px;
+  transform:rotate(18deg);pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.09),transparent 62%);
+  border-left:1px solid rgba(255,255,255,.16)}
+/* số slide chìm khổng lồ */
+.hero .ghost{position:absolute;right:66px;bottom:-72px;font-family:SG;font-size:400px;
+  font-weight:700;letter-spacing:-.07em;line-height:.7;color:rgba(255,255,255,.10);
+  pointer-events:none}
+.hero .rail{position:absolute;left:84px;top:96px;bottom:96px;width:3px;
+  background:linear-gradient(180deg,var(--cyan-lt),rgba(255,255,255,.12));border-radius:2px}
+.hero .rail i{position:absolute;left:-5px;width:13px;height:13px;background:var(--cyan-lt);
+  border-radius:50%;box-shadow:0 0 16px var(--cyan-lt)}
+.hero .body{position:absolute;left:150px;right:110px;top:96px;bottom:96px;
+  display:flex;flex-direction:column;justify-content:center}
+.hero .kicker{font-family:SG;font-size:13px;letter-spacing:.15em;text-transform:uppercase;
+  font-weight:700;color:var(--cyan-lt);margin-bottom:26px;display:flex;align-items:center;gap:14px}
+.hero .kicker s{text-decoration:none;color:rgba(255,255,255,.5)}
+.hero h1{font-family:SG;font-weight:700;letter-spacing:-.04em;line-height:1.04;font-size:76px;
+  max-width:20ch;text-shadow:0 6px 34px rgba(4,26,74,.34)}
+.hero .dash{width:140px;height:5px;margin:38px 0 0;background:var(--cyan-lt);border-radius:3px;
+  box-shadow:0 0 22px rgba(138,217,255,.8)}
+.hero .sub{margin-top:32px;display:flex;flex-wrap:wrap;font-size:20px;color:rgba(255,255,255,.86)}
+.hero .sub span{padding:0 26px;border-left:1px solid rgba(255,255,255,.26)}
+.hero .sub span:first-child{padding-left:0;border-left:0}
+.hero .lead{margin-top:30px;font-size:22px;line-height:1.6;color:rgba(255,255,255,.86);max-width:48ch}
+.hero .foot{position:absolute;left:150px;bottom:56px;font-family:SG;font-size:12px;
+  letter-spacing:.17em;text-transform:uppercase;color:rgba(255,255,255,.62);font-weight:700}
+
+/* ════════════ SLIDE TRẮNG (nội dung) ════════════ */
+.pg{background:var(--paper);color:var(--ink)}
+.pg .wash{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(900px 580px at 104% -8%, rgba(11,79,217,.13), transparent 62%),
+             radial-gradient(560px 440px at -8% 108%, rgba(65,192,242,.11), transparent 60%)}
+.pg .mesh{position:absolute;inset:0;pointer-events:none;opacity:.6;
+  background-image:radial-gradient(rgba(11,79,217,.30) 1px,transparent 1px);
+  background-size:26px 26px;
+  -webkit-mask-image:radial-gradient(58% 52% at 100% 0%,#000 4%,transparent 76%);
+          mask-image:radial-gradient(58% 52% at 100% 0%,#000 4%,transparent 76%)}
+.pg .ghost{position:absolute;left:-24px;bottom:-96px;font-family:SG;font-size:392px;
+  font-weight:700;letter-spacing:-.07em;line-height:.7;color:rgba(11,79,217,.055);pointer-events:none}
+/* ray 5 phần bên trái */
+.pg .rail{position:absolute;left:46px;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:11px}
+.pg .rail i{width:5px;height:26px;border-radius:3px;background:rgba(11,79,217,.18);display:block}
+.pg .rail i.on{background:var(--g-blue);height:46px;box-shadow:0 0 14px rgba(11,79,217,.5)}
+.pg .wrap{position:absolute;inset:80px 88px 76px 96px;display:flex;flex-direction:column}
+.pg .meta{font-family:SG;font-size:12px;letter-spacing:.17em;text-transform:uppercase;
+  font-weight:700;color:var(--blue);display:flex;justify-content:space-between;
+  align-items:flex-end;padding-bottom:13px;flex:none;position:relative}
+.pg .meta::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
+  background:linear-gradient(90deg,var(--blue) 0%,var(--cyan) 24%,rgba(11,79,217,.12) 100%)}
+.pg .meta s{text-decoration:none;color:var(--mute-2)}
+.pg h1{font-family:SG;font-weight:700;letter-spacing:-.038em;line-height:1.04;
+  font-size:60px;margin-top:30px;max-width:23ch;flex:none}
+.pg h1.sm{font-size:52px;max-width:28ch}
+.pg h1 em{font-style:normal;background:var(--g-cyan);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.pg .lead{margin-top:14px;font-size:20px;line-height:1.55;color:var(--mute);max-width:64ch;flex:none}
+.pg .zone{flex:1;min-height:0;margin-top:30px;display:flex;gap:48px}
+.pg .zone.tight{margin-top:20px}
+
+/* bảng */
+.pg table{width:100%;border-collapse:collapse;font-size:19px;align-self:flex-start}
+.pg th{font-family:SG;font-size:11px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--blue);text-align:left;padding:11px 14px;font-weight:700;
+  background:linear-gradient(90deg,rgba(11,79,217,.11),rgba(65,192,242,.05));
+  border-bottom:2px solid var(--line-2)}
+.pg td{padding:14px;border-bottom:1px solid var(--line);vertical-align:baseline;line-height:1.4}
+.pg tr:nth-child(even) td{background:rgba(11,79,217,.03)}
+.pg td.n{width:60px}
+.pg td.n b{background:var(--g-blue);color:#fff;display:inline-flex;width:34px;height:34px;
+  align-items:center;justify-content:center;font-family:SG;font-size:15px;font-weight:700;
+  box-shadow:0 5px 16px rgba(11,79,217,.38)}
+.pg td.q{width:220px;font-weight:650}
+.pg td.v{color:var(--mute)}
+.pg td.r{text-align:right;font-weight:650}
+
+/* KPI */
+.kpi{background:var(--g-blue);color:#fff;padding:28px 26px 24px;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:center;
+  box-shadow:0 14px 34px -14px rgba(11,79,217,.6)}
+.kpi::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--cyan);
+  box-shadow:0 0 16px rgba(65,192,242,.9)}
+.kpi::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(300px 200px at 96% 2%, rgba(255,255,255,.22), transparent 66%)}
+.kpi.deep{background:var(--g-deep)}
+.kpi.plain{background:var(--card);color:var(--ink);border:1px solid var(--line-2);
+  box-shadow:0 12px 30px -16px rgba(11,79,217,.4)}
+.kpi.plain::after{display:none}
+.kpi .n{font-family:SG;font-size:70px;font-weight:700;letter-spacing:-.05em;line-height:.88;position:relative}
+.kpi .n.sm{font-size:48px}.kpi .n.xs{font-size:35px;letter-spacing:-.03em}
+.kpi.plain .n{background:var(--g-cyan);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kpi .l{font-family:SG;font-size:11px;letter-spacing:.15em;text-transform:uppercase;margin-top:12px;
+  color:rgba(255,255,255,.78);font-weight:700;line-height:1.6;position:relative}
+.kpi.plain .l{color:var(--mute-2)}
+.kpi-row{display:flex;gap:16px}.kpi-row>*{flex:1}
+.kpi-col{display:flex;flex-direction:column;gap:16px}
+
+/* gạch đầu dòng */
+.bul{display:flex;flex-direction:column}
+.bul li{list-style:none;display:flex;gap:19px;align-items:flex-start;padding:17px 0;
+  border-bottom:1px solid var(--line);font-size:20px;line-height:1.45}
+.bul li:first-child{padding-top:0}
+.bul li b{font-family:SG;font-size:12px;font-weight:800;flex:none;padding-top:6px;letter-spacing:.06em;
+  background:var(--g-cyan);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bul li i{width:11px;height:11px;background:var(--g-blue);flex:none;margin-top:8px;font-style:normal;
+  box-shadow:0 0 0 3px rgba(11,79,217,.13)}
+.bul li em{font-style:normal;font-weight:650}
+.bul.lg li{font-size:21px;padding:19px 0}
+.bul.mid-v{justify-content:center}
+.sm-t{color:var(--mute);font-size:18px;display:block;margin-top:3px}
+
+/* dải chữ nhấn */
+.punch{background:var(--g-deep);color:#fff;padding:20px 30px;font-family:SG;font-size:30px;
+  font-weight:700;letter-spacing:-.025em;position:relative;overflow:hidden;
+  box-shadow:0 14px 34px -16px rgba(11,79,217,.6)}
+.punch::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--cyan);
+  box-shadow:0 0 16px var(--cyan)}
+.hero .punch{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);
+  box-shadow:none;backdrop-filter:blur(2px)}
+
+/* ô chờ ảnh */
+.todo{border:2px dashed var(--warm);background:rgba(184,105,10,.05);color:var(--warm);
+  font-family:SG;font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  line-height:1.7;padding:22px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;gap:8px}
+.todo b{font-size:11px;letter-spacing:.17em;opacity:.62}
+
+.note{margin-top:auto;padding-top:16px;font-size:15px;color:var(--mute-2);
+  border-top:1px solid var(--line);flex:none}
+.note b{background:var(--g-cyan);-webkit-background-clip:text;background-clip:text;
+  color:transparent;font-weight:700}
+.col{display:flex;flex-direction:column}.grow{flex:1;min-width:0}.mid{align-self:center}
+
+/* ═══ LỚP TIỆN ÍCH MÀU NHẤN ═══
+   Quy tắc: trên slide XANH dùng biến thể sáng làm CHỮ; trên slide TRẮNG
+   dùng biến thể đậm làm CHỮ, hoặc dùng biến thể sáng làm KHỐI + chữ tối. */
+.t-am{color:var(--am)!important;-webkit-text-fill-color:var(--am)}
+.t-em{color:var(--em)!important;-webkit-text-fill-color:var(--em)}
+.t-co{color:var(--co)!important;-webkit-text-fill-color:var(--co)}
+.pg .t-am{color:var(--warm)!important;-webkit-text-fill-color:var(--warm)}
+.pg .t-em{color:var(--em-2)!important;-webkit-text-fill-color:var(--em-2)}
+.pg .t-co{color:var(--co-2)!important;-webkit-text-fill-color:var(--co-2)}
+
+/* khối màu nhấn — chữ tối trên nền sáng, tương phản ≥ 8:1 */
+.kpi.am{background:linear-gradient(152deg,#FFC95C,#FFA400);color:var(--am-ink);
+  box-shadow:0 14px 34px -14px rgba(255,164,0,.62)}
+.kpi.am::before{background:var(--am-ink);box-shadow:none;opacity:.32}
+.kpi.am .l{color:rgba(58,36,0,.72)}
+.kpi.em{background:linear-gradient(152deg,#5BE3B0,#12B981);color:var(--em-ink);
+  box-shadow:0 14px 34px -14px rgba(18,185,129,.6)}
+.kpi.em::before{background:var(--em-ink);box-shadow:none;opacity:.3}
+.kpi.em .l{color:rgba(4,43,28,.74)}
+
+.punch.am{background:linear-gradient(152deg,#FFC95C,#FFA400);color:var(--am-ink);
+  box-shadow:0 14px 34px -16px rgba(255,164,0,.6)}
+.punch.am::before{background:var(--am-ink);opacity:.4;box-shadow:none}
+.punch.co{background:linear-gradient(152deg,#FF8A6B,#E24012);color:#fff;
+  box-shadow:0 14px 34px -16px rgba(226,64,18,.6)}
+.punch.co::before{background:#FFD9CC;box-shadow:none}
+.hero .punch.am{background:linear-gradient(152deg,#FFC95C,#FFA400);border:0;
+  color:var(--am-ink);backdrop-filter:none}
+.hero .punch.am::before{background:var(--am-ink);opacity:.4}
+
+/* vạch/viền nhấn */
+.dash.am{background:var(--am)!important;box-shadow:0 0 22px rgba(255,176,32,.8)!important}
+.chain .st.gate.am{background:linear-gradient(152deg,#FFC95C,#FFA400);border-color:#FFA400}
+.chain .st.gate.am .i{color:rgba(58,36,0,.6)}
+.chain .st.gate.am .t{color:var(--am-ink)}
+.layers .ly .bd .m.em{background:none;-webkit-text-fill-color:var(--em-2);color:var(--em-2)}
+.layers .ly.ok .no{background:linear-gradient(152deg,#5BE3B0,#12B981);color:var(--em-ink)}
+.layers .ly.ok .no::before{background:var(--em-ink);opacity:.32}
+.bul li b.co{background:none;-webkit-text-fill-color:var(--co-2);color:var(--co-2)}
+.arch .st.end.am{background:linear-gradient(152deg,#FFC95C,#FFA400);border-color:#FFA400;
+  color:var(--am-ink);box-shadow:0 12px 28px -12px rgba(255,164,0,.7)}
+.arch .st.end.am .k{color:rgba(58,36,0,.7)}
+.arch .band.co{border-color:rgba(198,50,13,.4);color:var(--co-2);
+  background:linear-gradient(90deg,rgba(226,64,18,.10),rgba(255,138,107,.05))}
+
+/* ═══ ĐỒ HOẠ ═══ */
+/* GÁN MÃ — slide 9 */
+.gm{display:flex;flex-direction:column;gap:14px;width:100%}
+.gm .src{background:var(--card);border:1px solid var(--line-2);padding:16px 22px;
+  display:flex;align-items:center;gap:20px;box-shadow:0 10px 26px -16px rgba(11,79,217,.4)}
+.gm .src .tag{font-family:SG;font-size:10px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--mute-2);font-weight:700;flex:none}
+.gm .src .txt{font-size:22px;font-weight:650}
+.gm .src .u{margin-left:auto;font-family:SG;font-size:15px;color:var(--blue);font-weight:700;flex:none}
+.gm .steps{display:flex;gap:5px}
+.gm .steps .s{flex:1;background:rgba(11,79,217,.07);border:1px solid var(--line-2);
+  padding:9px 5px;text-align:center;display:flex;flex-direction:column;gap:3px}
+.gm .steps .s .i{font-family:SG;font-size:10px;font-weight:800;color:var(--blue)}
+.gm .steps .s .t{font-size:12px;line-height:1.25;color:var(--mute)}
+.gm .steps .s.stop{background:linear-gradient(152deg,#FF8A6B,#D9380F);border-color:#D9380F}
+.gm .steps .s.stop .i{color:#FFE2D6}.gm .steps .s.stop .t{color:#fff;font-weight:650}
+.gm .out{display:flex;gap:10px}
+.gm .out .c{flex:1;background:var(--g-blue);color:#fff;padding:13px 12px;text-align:center;
+  box-shadow:0 10px 24px -14px rgba(11,79,217,.6);position:relative;overflow:hidden}
+.gm .out .c::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--cyan)}
+.gm .out .c .k{font-family:SG;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(255,255,255,.72);font-weight:700}
+.gm .out .c .m{font-family:SG;font-size:26px;font-weight:700;letter-spacing:-.03em;margin:5px 0 3px}
+.gm .out .c .g{font-size:13px;color:rgba(255,255,255,.86);line-height:1.3}
+
+/* phễu — slide 3 */
+.funnel{display:flex;flex-direction:column;width:100%}
+.funnel .b{color:#fff;padding:19px 22px;display:flex;justify-content:space-between;
+  align-items:baseline;font-family:SG;font-weight:700;position:relative;overflow:hidden}
+.funnel .b::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(220px 120px at 94% 0%, rgba(255,255,255,.2), transparent 70%)}
+.funnel .b .v{font-family:SG;font-size:40px;letter-spacing:-.04em;font-weight:700;position:relative}
+.funnel .b .k{font-size:11px;letter-spacing:.15em;text-transform:uppercase;opacity:.86;position:relative}
+.funnel .b1{background:var(--g-deep);width:100%}
+.funnel .b2{background:var(--g-blue);width:62%;box-shadow:0 12px 28px -14px rgba(11,79,217,.7)}
+.funnel .drop{font-size:15px;color:var(--mute);padding:13px 0 13px 22px;
+  border-left:2px dashed var(--line-2);margin-left:22px}
+
+/* kiến trúc — slide 6 */
+.arch{display:flex;flex-direction:column;width:100%}
+.arch .row1{display:flex;align-items:stretch}
+.arch .st{flex:1;border:1px solid var(--line-2);padding:16px 8px;text-align:center;
+  background:var(--card);display:flex;flex-direction:column;gap:5px;justify-content:center;
+  min-height:94px;box-shadow:0 8px 22px -15px rgba(11,79,217,.45)}
+.arch .st .k{font-family:SG;font-size:10px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--blue);font-weight:700}
+.arch .st .t{font-family:SG;font-size:19px;font-weight:700;letter-spacing:-.02em}
+.arch .st.src0{background:rgba(11,79,217,.06);border-style:dashed}
+.arch .st.end{background:var(--g-blue);border-color:var(--blue);color:#fff;
+  box-shadow:0 12px 28px -12px rgba(11,79,217,.65)}
+.arch .st.end .k{color:rgba(255,255,255,.78)}
+.arch .arw{display:flex;align-items:center;padding:0 6px;font-size:22px;font-weight:700;
+  background:var(--g-cyan);-webkit-background-clip:text;background-clip:text;color:transparent}
+.arch .arw.g{position:relative}
+.arch .arw.g::after{content:"▲";position:absolute;left:50%;transform:translateX(-50%);
+  top:64px;font-size:13px;-webkit-text-fill-color:var(--blue);color:var(--blue)}
+.arch .gates{display:flex;gap:12px;margin-top:26px}
+.arch .gate{flex:1;background:var(--g-deep);color:#fff;padding:13px 16px;display:flex;
+  align-items:center;gap:11px;font-size:14px;position:relative;overflow:hidden}
+.arch .gate::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--cyan)}
+.arch .gate b{font-family:SG;font-size:11px;letter-spacing:.13em;color:var(--cyan-lt);font-weight:700}
+.arch .band{margin-top:12px;border:1px solid var(--line-2);
+  background:linear-gradient(90deg,rgba(11,79,217,.10),rgba(65,192,242,.05));color:var(--blue);
+  font-family:SG;font-size:12px;letter-spacing:.15em;text-transform:uppercase;font-weight:700;
+  padding:11px;text-align:center}
+
+/* chuỗi 10 bước — slide 10 (trên nền xanh) */
+.chain{display:flex;gap:6px;align-items:stretch;width:100%}
+.chain .st{flex:1;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.26);
+  padding:13px 6px 12px;text-align:center;display:flex;flex-direction:column;gap:6px;
+  min-height:114px;position:relative}
+.chain .st .i{font-family:SG;font-size:10px;font-weight:800;color:rgba(255,255,255,.62)}
+.chain .st .t{font-size:13px;line-height:1.3;color:#fff}
+.chain .st.gate{background:#fff;border-color:#fff}
+.chain .st.gate .i{color:var(--blue)}.chain .st.gate .t{font-weight:700;color:var(--blue-dk)}
+.chain .st.last{background:var(--cyan-lt);border-color:var(--cyan-lt)}
+.chain .st.last .i{color:rgba(8,44,110,.66)}.chain .st.last .t{color:#082C6E;font-weight:700}
+.chain .st.first{border-color:var(--cyan-lt);border-width:2px}
+.chain .st .flag{position:absolute;left:-24px;right:-24px;top:-21px;white-space:nowrap;font-family:SG;font-size:10px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--cyan-lt);font-weight:700}
+
+/* ba lớp — slide 11 */
+.layers{display:flex;flex-direction:column;gap:12px;width:100%}
+.layers .ly{display:flex;align-items:stretch;box-shadow:0 10px 26px -17px rgba(11,79,217,.55)}
+.layers .ly .no{background:var(--g-blue);color:#fff;font-family:SG;font-size:28px;font-weight:700;
+  width:72px;display:flex;align-items:center;justify-content:center;letter-spacing:-.03em;position:relative}
+.layers .ly .no::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--cyan)}
+.layers .ly .bd{flex:1;background:var(--card);border:1px solid var(--line);border-left:0;
+  padding:15px 24px;display:flex;flex-direction:column;gap:3px;justify-content:center}
+.layers .ly .bd .t{font-size:19px;font-weight:650;line-height:1.35}
+.layers .ly .bd .m{font-family:SG;font-size:13px;letter-spacing:.1em;font-weight:700;
+  background:var(--g-cyan);-webkit-background-clip:text;background-clip:text;color:transparent}
+.layers .ly.l3 .no{background:var(--g-deep)}
+
+@page{size:1600px 900px;margin:0}
+@media print{
+  html,body{overflow:visible;background:#fff}
+  #stage{position:static;transform:none;width:auto;height:auto}
+  #bar{display:none}
+  .slide{position:relative;display:block!important;width:1600px;height:900px;
+    page-break-after:always;break-after:page;animation:none}
+  .pg h1 em,.note b,.bul li b,.kpi.plain .n,.arch .arw,
+  .layers .ly .bd .m{-webkit-text-fill-color:var(--blue);color:var(--blue)}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- ══════ 01 · BÌA ══════ -->
+<section class="slide hero on" id="s1">
+  <div class="glow"></div><div class="mesh"></div><div class="wedge"></div>
+  <div class="rail"><i style="top:0"></i></div>
+  <div class="body">
+    <p class="kicker">Nhóm Đấu thầu<s>Sản phẩm cuối khoá</s></p>
+    <h1 style="font-size:88px">HUB Tra cứu<br>Đơn giá Đấu thầu</h1>
+    <div class="dash am"></div>
+    <p style="font-size:22px;color:rgba(255,255,255,.9);line-height:1.6;margin-top:30px">
+      [Tên người trình bày] · [Bộ phận]<br>
+      <span style="opacity:.74">Thành viên: [tên] · [tên] · [tên]</span></p>
+  </div>
+  <p class="foot">Tổng kết khoá Data Engineer · Newtecons × MindX · 2026</p>
+  <img src="data:image/png;base64,__IMG_LOGO_WHITE__" alt="Newtecons"
+       style="position:absolute;right:104px;bottom:88px;width:238px;opacity:.96">
+</section>
+
+<!-- ══════ 02 · MỘT CÂU HỎI ══════ -->
+<section class="slide hero" id="s2">
+  <div class="glow"></div><div class="mesh"></div><div class="wedge"></div>
+  <p class="ghost">02</p>
+  <div class="rail"><i style="top:0"></i></div>
+  <div class="body">
+    <p class="kicker">Phần 1 · Câu hỏi<s>Chưa trả lời nhanh được</s></p>
+    <h1>Dự án nhà ở cao tầng sắp tới ở miền Nam — mình nên chào khoảng bao nhiêu triệu/m²?</h1>
+    <div class="dash"></div>
+    <div style="display:flex;gap:44px;margin-top:34px;align-items:flex-start">
+      <div style="display:flex;flex-direction:column;gap:9px;font-size:19px;color:rgba(255,255,255,.88)">
+        <span>↓&nbsp;&nbsp;Hỏi người đã từng làm dự án tương tự</span>
+        <span>↓&nbsp;&nbsp;Chờ tìm lại hồ sơ cũ</span>
+        <span>↓&nbsp;&nbsp;Quyết khi chưa kịp soát lại</span>
+      </div>
+      <div class="punch am" style="font-size:23px;line-height:1.4;max-width:430px">
+        Và đây cũng chính là<br>đề bài lớp giao cho nhóm em
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ 03 · VÌ SAO KHÓ ══════ -->
+<section class="slide pg" id="s3">
+  <div class="wash"></div><div class="mesh"></div><p class="ghost">03</p>
+  <div class="rail"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+  <div class="wrap">
+    <div class="meta"><span>Phần 1 · Câu hỏi</span><s>Slide 03 / 16</s></div>
+    <h1>Vì sao khó — không phải vì ai lười</h1>
+    <div class="zone">
+      <ul class="bul lg grow">
+        <li><i></i><span>Mỗi bộ hồ sơ một cách trình bày</span></li>
+        <li><i></i><span>Tiếng Anh và tiếng Việt lẫn lộn trong cùng một cột</span></li>
+        <li><i></i><span>Tiêu đề viết tắt tuỳ người, mỗi dự án một kiểu</span></li>
+        <li><i></i><span><em>File thông tin dự án</em> có trang ẩn chứa dự án khác</span></li>
+      </ul>
+      <div class="kpi-row" style="width:596px;align-self:center">
+        <div class="kpi"><p class="n sm">5</p><p class="l">Bộ hồ sơ</p></div>
+        <div class="kpi deep"><p class="n sm">70</p><p class="l">Trang tính</p></div>
+        <div class="kpi am"><p class="n xs">186.582</p><p class="l">Ô dữ liệu thô<br>riêng phần BOQ</p></div>
+      </div>
+    </div>
+    <p class="note">Máy không đọc được, mà người thì mỗi người hiểu một kiểu.
+      Vấn đề không phải ai đó làm ẩu — mà là <b>chúng ta chưa có một ngôn ngữ chung</b>.</p>
+  </div>
+</section>
+
+<!-- ══════ 04 · CHUYỂN SANG MÀN HÌNH THẬT ══════ -->
+<section class="slide hero" id="s4">
+  <div class="glow"></div><div class="mesh"></div><div class="wedge"></div>
+  <p class="ghost">04</p>
+  <div class="rail"><i style="top:0"></i></div>
+  <div class="body">
+    <p class="kicker">Phần 2 · Câu trả lời<s>Demo 1 · HUB tra cứu</s></p>
+    <h1 style="font-size:96px;max-width:14ch">Chuyển sang màn hình thật</h1>
+    <div class="dash am"></div>
+  </div>
+</section>
+
+<!-- ══════ 05 · TRẢ LỜI TRONG VÀI GIÂY ══════ -->
+<section class="slide pg" id="s5">
+  <div class="wash"></div><div class="mesh"></div><p class="ghost">05</p>
+  <div class="rail"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+  <div class="wrap">
+    <div class="meta"><span>Phần 2 · Câu trả lời</span><s>Slide 05 / 16</s></div>
+    <h1 class="sm">Câu hỏi đầu bài, bây giờ trả lời <em>trong vài giây</em></h1>
+    <div class="zone" style="flex-direction:column;gap:22px">
+      <div class="punch" style="font-size:27px">
+        Trước: vài hôm, và thường phải quyết trước khi kịp soát &nbsp;→&nbsp; Bây giờ: <span class="t-am">ba cú bấm</span>
+      </div>
+      <div class="kpi-row" style="align-items:stretch;flex:none">
+        <div class="kpi"><p class="n">5</p><p class="l">Dự án · đã chuẩn hoá<br>và kiểm chứng</p></div>
+        <div class="kpi deep"><p class="n sm">10.458</p><p class="l">Dòng công tác<br>trong kho dữ liệu</p></div>
+        <div class="kpi am"><p class="n xs">3.487.539.341.531</p>
+          <p class="l">Đồng · tổng chi phí<br>truy được về từng dòng</p></div>
+      </div>
+    </div>
+    <p class="note">Đề bài yêu cầu dashboard 4 thành phần — nhóm dựng 6 biểu đồ, trong đó
+      <b>5 cái phải tự viết</b> vì không có biểu đồ dựng sẵn nào hiển thị được dải đơn giá theo cách phòng Đấu thầu cần đọc.</p>
+  </div>
+</section>
+
+<!-- ══════ 06 · KIẾN TRÚC ══════ -->
+<section class="slide pg" id="s6">
+  <div class="wash"></div><div class="mesh"></div><p class="ghost">06</p>
+  <div class="rail"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+  <div class="wrap">
+    <div class="meta"><span>Phần 3 · Mở nắp</span><s>Slide 06 / 16</s></div>
+    <h1 class="sm">Hồ sơ đi qua bốn chặng, mỗi chặng <em>sạch hơn chặng trước</em></h1>
+    <div class="zone" style="margin-top:26px;align-items:center">
+      <div class="arch">
+        <div class="row1">
+          <div class="st src0"><span class="k">Nguồn</span><span class="t">Hồ sơ · SharePoint</span></div>
+          <div class="arw">→</div>
+          <div class="st"><span class="k">Bronze</span><span class="t">Thô</span></div>
+          <div class="arw g">→</div>
+          <div class="st"><span class="k">Silver</span><span class="t">Sạch</span></div>
+          <div class="arw g">→</div>
+          <div class="st"><span class="k">Gold</span><span class="t">Tổng hợp</span></div>
+          <div class="arw g">→</div>
+          <div class="st"><span class="k">Public</span><span class="t">Phục vụ</span></div>
+          <div class="arw">→</div>
+          <div class="st end am"><span class="k">HUB</span><span class="t">Màn hình<br>tra cứu</span></div>
+        </div>
+        <div class="gates">
+          <div class="gate"><b>Kiểm 01</b> sau khi làm sạch</div>
+          <div class="gate"><b>Kiểm 02</b> sau khi tổng hợp</div>
+          <div class="gate"><b>Kiểm 03</b> trước khi ra màn hình</div>
+        </div>
+        <div class="band co">Airflow điều phối toàn bộ · Không đạt thì dừng, không xuất số</div>
+      </div>
+    </div>
+    <p class="note"><b>15 bảng dữ liệu</b> · Spark tính · Iceberg lưu bảng · MinIO chứa file ·
+      Airflow điều phối · Great Expectations gác cổng · PostgreSQL phục vụ · Superset vẽ biểu đồ · Docker đóng gói</p>
+  </div>
+</section>
+
+<!-- ══════ 07 · DỮ LIỆU BẨN ══════ -->
+<section class="slide pg" id="s7">
+  <div class="wash"></div><div class="mesh"></div><p class="ghost">07</p>
+  <div class="rail"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+  <div class="wrap">
+    <div class="meta"><span>Phần 3 · Mở nắp</span><s>Slide 07 / 16</s></div>
+    <h1 class="sm">Cái khó không phải dữ liệu sai — mà là sai <em>không báo lỗi</em></h1>
+    <div class="zone">
+      <div class="todo" style="width:430px">
+        <b>Ô chờ ảnh A</b>
+        Đặt 2–3 ảnh chụp BOQ thật<br>
+        ưu tiên ảnh song ngữ lẫn lộn<br>và ảnh nhiều cột cùng tên "Amount"
+      </div>
+      <ul class="bul lg grow">
+        <li><b class="co">01</b><span><em>Trang ẩn chứa dự án khác</em>
+          <span class="sm-t">Riêng file thông tin dự án Mizuki: 449 ô ẩn so với 41 ô hiện — đọc nhầm là sai diện tích sàn, mà đó là mẫu số của mọi đơn giá</span></span></li>
+        <li><b class="co">02</b><span><em>Ô "bóng" trong vùng gộp</em>
+          <span class="sm-t">61.279 và 61.270 — lệch đúng 9 ô, file vẫn lưu chữ ở đó nhưng Excel không hiện</span></span></li>
+        <li><b class="co">03</b><span><em>Nhiều cột cùng tên "Amount"</em>
+          <span class="sm-t">cột thành tiền tách theo từng tháp — lấy nhầm là ra tổng một tháp thay vì tổng cả dự án</span></span></li>
+      </ul>
+    </div>
+    <p class="note">Sau khi xử lý hết: từ <b>186.582 ô thô</b> còn <b>10.458 dòng công tác thật</b>.</p>
+  </div>
+</section>
+
+<!-- ══════ 08 · HỆ MÃ 5 TRỤC ══════ -->
+<section class="slide pg" id="s8">
+  <div class="wash"></div><div class="mesh"></div><p class="ghost">08</p>
+  <div class="rail"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+  <div class="wrap">
+    <div class="meta"><span>Phần 3 · Mở nắp</span><s>Slide 08 / 16</s></div>
+    <h1 class="sm">Dạy máy nhìn công trình <em>như người làm mô hình vốn đã nhìn</em></h1>
+    <p class="lead">Năm trục này nhóm em không nghĩ ra — đó là cách một mô hình công trình
+      vốn đã được tổ chức. Em chỉ viết lại cho máy hiểu.</p>
+    <div class="zone" style="margin-top:22px">
+      <table class="grow">
+        <tr><th style="width:60px">Trục</th><th style="width:220px">Trả lời câu hỏi</th><th>Ví dụ</th></tr>
+        <tr><td class="n"><b>1</b></td><td class="q">Thuộc bộ môn nào</td><td class="v">Kết cấu · Hoàn thiện · Nội thất · Hạ tầng · Cảnh quan</td></tr>
+        <tr><td class="n"><b>2</b></td><td class="q">Ở khối nào</td><td class="v">Khối kho A/B/C · Khối nhà 1–5 — <em style="font-style:normal;color:var(--blue);font-weight:650">trục mở, máy tự sinh mã</em></td></tr>
+        <tr><td class="n"><b>3</b></td><td class="q">Ở cao độ nào</td><td class="v">Ngầm · Đế · Thân · Mái · Vỏ</td></tr>
+        <tr><td class="n"><b>4</b></td><td class="q">Là cấu kiện gì</td><td class="v">Cọc · Móng · Cột · Sàn · Tường xây</td></tr>
+        <tr><td class="n"><b>5</b></td><td class="q">Làm bằng gì</td><td class="v">Bê tông · Cốt thép · Ván khuôn · Thép hình</td></tr>
+      </table>
+      <div class="kpi-col" style="width:372px">
+        <div class="todo grow">
+          <b>Ô chờ ảnh B</b>
+          Đặt ảnh chụp bảng luật<br>trang 04_keyword của Rulebook
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><p class="n sm">76</p><p class="l">Mã · 4 trục đóng</p></div>
+          <div class="kpi am"><p class="n sm">16</p><p class="l">Mã khối máy tự sinh</p></div>
+        </div>
+      </div>
+    </div>
+    <p class="note">Toàn bộ luật gán mã nằm trong <b>một file Excel</b> — sửa một dòng trong bảng
+      là đổi cách máy gán mã, <b>không phải sửa phần mềm</b>.</p>
+  </div>
+</section>
+
+<!-- ══════ 09 · GÁN MÃ TỰ ĐỘNG ══════ -->
+<section class="slide pg" id="s9">
+  <div class="wash"></div><div class="mesh"></div><p class="ghost">09</p>
+  <div class="rail"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+  <div class="wrap">
+    <div class="meta"><span>Phần 3 · Mở nắp</span><s>Slide 09 / 16</s></div>
+    <h1 class="sm">Mỗi dòng đi qua bảy chốt hỏi, ra <em>đúng năm mã</em> — không ai gõ tay</h1>
+    <div class="zone" style="margin-top:22px;gap:38px">
+      <div class="gm grow">
+        <div class="src">
+          <span class="tag">1 dòng BOQ thật</span>
+          <span class="txt">Cung cấp và ép cọc đại trà PHC-A500</span>
+          <span class="u">m</span>
+        </div>
+        <div class="steps">
+          <div class="s"><span class="i">B1</span><span class="t">Nhãn<br>có sẵn</span></div>
+          <div class="s"><span class="i">B2</span><span class="t">Mã chi<br>phí</span></div>
+          <div class="s"><span class="i">B3</span><span class="t">Đọc chữ<br>mô tả</span></div>
+          <div class="s"><span class="i">B4</span><span class="t">Toà<br>nhà</span></div>
+          <div class="s"><span class="i">B5</span><span class="t">Suy ra<br>ô thiếu</span></div>
+          <div class="s"><span class="i">B6</span><span class="t">Điền<br>mặc định</span></div>
+          <div class="s stop"><span class="i">B7</span><span class="t">KIỂM —<br>sai thì dừng</span></div>
+        </div>
+        <div class="out">
+          <div class="c"><span class="k">Bộ môn</span><span class="m">ST</span><span class="g">Kết cấu</span></div>
+          <div class="c"><span class="k">Khối</span><span class="m">WHA</span><span class="g">Nhà kho A</span></div>
+          <div class="c"><span class="k">Cao độ</span><span class="m">BAS</span><span class="g">Phần ngầm</span></div>
+          <div class="c"><span class="k">Cấu kiện</span><span class="m">PIL</span><span class="g">Cọc</span></div>
+          <div class="c"><span class="k">Làm bằng gì</span><span class="m">PILE</span><span class="g">Công tác cọc</span></div>
+        </div>
+      </div>
+      <div class="kpi-col" style="width:342px">
+        <div class="kpi am"><p class="n sm">52.290</p><p class="l">Lượt gán mã<br>10.458 dòng × 5 ô</p></div>
+        <div class="kpi plain"><p class="n sm">254</p><p class="l">Luật · nằm trong<br>1 file Excel</p></div>
+      </div>
+    </div>
+    <p class="note">Bỏ <b>một</b> lá chắn "ranh giới từ" — để máy khớp chữ <em style="font-style:normal">tô</em> trong
+      <em style="font-style:normal">bê tông</em> — thì <b class="t-co" style="font-weight:800">2.090 dòng đổi mã</b>, <b class="t-co" style="font-weight:800">875 dòng đổi cả bộ môn</b>,
+      ≈ <b class="t-co" style="font-weight:800">429,6 tỷ đồng</b> xếp nhầm nhóm chi phí. Và không một dòng nào báo lỗi.</p>
+  </div>
+</section>
+
+<!-- ══════ 10 · MỘT CÚ BẤM ══════ -->
+<section class="slide hero" id="s10">
+  <div class="glow"></div><div class="mesh"></div><div class="wedge"></div>
+  <p class="ghost">10</p>
+  <div class="body" style="left:110px;right:88px">
+    <p class="kicker">Phần 3 · Mở nắp<s>Demo 2 · Một cú bấm</s><s style="margin-left:auto">Slide 10 / 16</s></p>
+    <h1 style="font-size:56px;max-width:26ch">Mười bước tự động, không ai đụng tay vào giữa chừng</h1>
+    <div class="chain" style="margin-top:52px">
+      <div class="st first"><span class="flag">hồ sơ thứ 6</span><span class="i">01</span><span class="t">Lấy<br>hồ sơ</span></div>
+      <div class="st"><span class="i">02</span><span class="t">Đọc<br>thô</span></div>
+      <div class="st"><span class="i">03</span><span class="t">Làm<br>sạch</span></div>
+      <div class="st"><span class="i">04</span><span class="t">Gắn<br>dự án</span></div>
+      <div class="st gate am"><span class="i">05</span><span class="t">KIỂM</span></div>
+      <div class="st"><span class="i">06</span><span class="t">Tổng<br>hợp</span></div>
+      <div class="st gate am"><span class="i">07</span><span class="t">KIỂM</span></div>
+      <div class="st"><span class="i">08</span><span class="t">Đưa ra<br>phục vụ</span></div>
+      <div class="st gate am"><span class="i">09</span><span class="t">KIỂM</span></div>
+      <div class="st last"><span class="i">10</span><span class="t">Cờ tự bật<br>→ màn hình</span></div>
+    </div>
+    <div class="punch am" style="margin-top:40px;font-size:34px">
+      Thà thấy số cũ còn hơn thấy số sai
+    </div>
+  </div>
+</section>
+
+<!-- ══════ 11 · VÌ SAO TIN ĐƯỢC ══════ -->
+<section class="slide pg" id="s11">
+  <div class="wash"></div><div class="mesh"></div><p class="ghost">11</p>
+  <div class="rail"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+  <div class="wrap">
+    <div class="meta"><span>Phần 3 · Mở nắp</span><s>Slide 11 / 16</s></div>
+    <h1 class="sm">Khi hệ thống sai, <em>nó không im lặng</em></h1>
+    <div class="zone" style="margin-top:24px;flex-direction:column;gap:16px;justify-content:center">
+      <div class="layers">
+        <div class="ly ok"><div class="no">1</div><div class="bd">
+          <span class="m em">397.404 ô · lệch 0</span>
+          <span class="t">Đối chiếu <strong>từng ô</strong> với bộ số chuẩn làm tay từ trước — riêng tầng làm sạch</span>
+        </div></div>
+        <div class="ly ok"><div class="no">2</div><div class="bd">
+          <span class="m em">48 / 48 đạt · chạy 24-07-2026</span>
+          <span class="t">Bốn mươi tám phép kiểm tự động bằng luật, chạy xen giữa các bước</span>
+        </div></div>
+        <div class="ly l3"><div class="no">3</div><div class="bd">
+          <span class="m">bất biến số học</span>
+          <span class="t">Tổng chi phí phải giữ nguyên qua mọi tầng — cộng theo nhóm lệch quá một đồng là hỏng</span>
+        </div></div>
+      </div>
+      <div class="punch co" style="font-size:26px">
+        Cơ chế thi hành: cổng chặn — không đạt thì dừng, không xuất số ra ngoài
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ 12 · KHOÁ HỌC CHO GÌ ══════ -->
+<section class="slide pg" id="s12">
+  <div class="wash"></div><div class="mesh"></div><p class="ghost">12</p>
+  <div class="rail"><i></i><i></i><i></i><i class="on"></i><i></i></div>
+  <div class="wrap">
+    <div class="meta"><span>Phần 4 · Người &amp; năng lực</span><s>Slide 12 / 16</s></div>
+    <h1 class="sm">Khoá học cho chúng em cái gì</h1>
+    <div class="zone tight">
+      <table class="grow">
+        <tr><th style="width:46%">Trước</th><th>Sau</th></tr>
+        <tr><td class="v">Hiểu cấu kiện và cách phân loại công trình</td>
+            <td>Dựng được đường đi của dữ liệu từ nguồn tới màn hình</td></tr>
+        <tr><td class="v">Đọc được hồ sơ, biết chỗ nào là chỗ nào</td>
+            <td>Biết cách kiểm chứng để <strong>tin được</strong> con số</td></tr>
+        <tr><td class="v">Dừng lại ở những file Excel rời rạc</td>
+            <td>Biết tự động hoá việc lặp đi lặp lại</td></tr>
+      </table>
+    </div>
+    <p class="note"><b>15 bảng dữ liệu · 10 bước tự động · 48 phép kiểm</b>
+      — toàn bộ chuỗi vừa xem là do nhóm tự dựng và tự kiểm chứng.</p>
+  </div>
+</section>
+
+<!-- ══════ 13 · CẦN CẢ HAI PHÍA ══════ -->
+<section class="slide pg" id="s13">
+  <div class="wash"></div><div class="mesh"></div><p class="ghost">13</p>
+  <div class="rail"><i></i><i></i><i></i><i class="on"></i><i></i></div>
+  <div class="wrap">
+    <div class="meta"><span>Phần 4 · Người &amp; năng lực</span><s>Slide 13 / 16</s></div>
+    <h1 class="sm">Bài toán này nằm đúng <em>chỗ giao nhau</em></h1>
+    <div class="zone tight" style="flex-direction:column;gap:18px">
+      <table style="font-size:18px">
+        <tr>
+          <th style="width:33%">Nếu chỉ có phía dữ liệu</th>
+          <th style="width:33%">Nếu chỉ có phía chuyên môn</th>
+          <th>Khi có cả hai</th>
+        </tr>
+        <tr>
+          <td class="v">Nhìn thấy cột và dòng, chưa biết "Bill 3" là phần nào của công trình</td>
+          <td style="font-weight:650">Gán đúng — vì người làm hiểu công trình</td>
+          <td class="r">Viết được luật, vì hiểu công trình</td>
+        </tr>
+        <tr>
+          <td class="v">Dựng được chuỗi xử lý, nhưng số ra chưa dùng được</td>
+          <td class="v">Nhưng làm bằng tay, mỗi người một kiểu</td>
+          <td class="r">Dựng được đường đi để chạy tự động</td>
+        </tr>
+        <tr>
+          <td class="v">Không ai soát nổi <strong class="t-em">397.404 ô</strong> bằng mắt</td>
+          <td class="v">Và không ai có thời gian soát lại tới từng dòng</td>
+          <td class="r">Tự kiểm chứng được kết quả của chính mình</td>
+        </tr>
+      </table>
+      <div class="punch co" style="font-size:23px;line-height:1.4">
+        Chính em đã gán sai ca này: máy đọc “cọc khoan nhồi” và “cọc ép” thấy gần giống nhau
+        nên gộp chung một mã. Số vẫn ra, không có lỗi nào cả — <span style="color:#FFE2D6;font-weight:700">nhưng sai một cách im lặng</span>.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ 14 · LÀM CHỦ CÔNG CỤ ══════ -->
+<section class="slide pg" id="s14">
+  <div class="wash"></div><div class="mesh"></div><p class="ghost">14</p>
+  <div class="rail"><i></i><i></i><i></i><i class="on"></i><i></i></div>
+  <div class="wrap">
+    <div class="meta"><span>Phần 4 · Người &amp; năng lực</span><s>Slide 14 / 16</s></div>
+    <h1 class="sm">Làm chủ công cụ, <em>không chỉ sử dụng công cụ</em></h1>
+    <p class="lead">Đường ống dữ liệu này dựng bằng phần mềm nguồn mở — đúng nhóm công nghệ
+      các đối tác vẫn dùng khi triển khai chuyển đổi số cho Newtecons.</p>
+    <div class="zone" style="margin-top:20px">
+      <ul class="bul lg grow">
+        <li><i></i><span><em>Trao đổi ngang hàng</em> — ngồi cùng bàn với đối tác triển khai và nói cùng một ngôn ngữ chuyên môn: hỏi đúng câu, hiểu được phương án họ đưa ra, trao đổi được khi thấy cần</span></li>
+        <li><i></i><span><em>Tham gia được vào nghiệm thu</em> — đọc được thiết kế kỹ thuật phần hạ tầng dữ liệu, đánh giá được phương án đề xuất</span></li>
+        <li><i></i><span><em>Phát triển tiếp được</em> — tự chỉnh sửa và mở rộng hệ đã bàn giao, để đối tác tập trung vào những phần lớn hơn</span></li>
+      </ul>
+      <div class="kpi-col mid" style="width:286px">
+        <div class="kpi"><p class="n">8</p><p class="l">Công nghệ nguồn mở</p></div>
+        <div class="kpi am"><p class="n sm">0đ</p><p class="l">Bản quyền phần mềm</p></div>
+      </div>
+    </div>
+    <p class="note">MinIO · Iceberg · Spark · Airflow · PostgreSQL · Superset · Great Expectations · Docker</p>
+  </div>
+</section>
+
+<!-- ══════ 15 · GIỚI HẠN ══════ -->
+<section class="slide pg" id="s15">
+  <div class="wash"></div><div class="mesh"></div><p class="ghost">15</p>
+  <div class="rail"><i></i><i></i><i></i><i></i><i class="on"></i></div>
+  <div class="wrap">
+    <div class="meta"><span>Phần 5 · Kết</span><s>Slide 15 / 16</s></div>
+    <h1 class="sm">Giới hạn — và bước tiếp theo</h1>
+    <div class="zone">
+      <ul class="bul lg grow mid-v">
+        <li><b class="co">01</b><span>Mới chạy trên <em>5 bộ hồ sơ mẫu</em>, chưa phải toàn bộ kho của công ty</span></li>
+        <li><b class="co">02</b><span>Bộ môn <em>cơ điện chưa thiết kế mã</em> — gom vào một ô riêng có tên rõ ràng, nhìn vào bảng là biết ngay dòng nào chưa được mã hoá</span></li>
+        <li><b class="co">03</b><span><em>Trino</em> — đề bài có gọi tên, hạ tầng lớp chưa cấp catalog nên nhóm mới dừng ở mức kết nối thử. Vai trò truy vấn hiện do Spark đảm nhiệm</span></li>
+      </ul>
+      <div class="col mid" style="width:380px">
+        <div class="kpi em" style="padding:32px 30px">
+          <p class="l" style="margin-top:0;margin-bottom:15px">Bước tiếp theo</p>
+          <p style="font-family:SG;font-size:28px;font-weight:700;line-height:1.28;
+             letter-spacing:-.025em;position:relative">
+            Cho bộ phận quản lý chi phí dùng thử trên một dự án đang chào</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ 16 · KẾT ══════ -->
+<section class="slide hero" id="s16">
+  <div class="glow"></div><div class="mesh"></div><div class="wedge"></div>
+  <div class="body">
+    <h1 style="font-size:62px;line-height:1.2;max-width:24ch">“Chúng em không phát minh ra hệ mã này.
+      Chúng em lấy cách Newtecons vốn đã nhìn công trình, và dạy cho máy hiểu.”</h1>
+    <div class="dash am"></div>
+    <p style="font-size:21px;color:rgba(255,255,255,.88);margin-top:30px">Em xin cảm ơn thầy cô đã dạy,
+      cảm ơn công ty đã tạo điều kiện, và cảm ơn mọi người đã lắng nghe.</p>
+  </div>
+  <p class="foot">Newtecons × MindX · Tổng kết khoá Data Engineer · 2026</p>
+  <img src="data:image/png;base64,__IMG_LOGO_WHITE__" alt="Newtecons"
+       style="position:absolute;right:104px;bottom:84px;width:230px;opacity:.96">
+</section>
+
+</div>
+<div id="bar"></div>
+<script>
+(function(){
+  var s = [].slice.call(document.querySelectorAll('.slide')), i = 0;
+  function fit(){
+    document.documentElement.style.setProperty('--k',
+      Math.min(innerWidth/1600, innerHeight/900).toFixed(4));
+  }
+  function show(n){
+    i = Math.max(0, Math.min(s.length-1, n));
+    s.forEach(function(el,k){ el.classList.toggle('on', k===i); });
+    document.getElementById('bar').style.width = ((i+1)/s.length*100)+'%';
+    location.hash = i+1;
+  }
+  addEventListener('resize', fit);
+  addEventListener('keydown', function(e){
+    var k = e.key;
+    if(k==='ArrowRight'||k===' '||k==='PageDown'){ e.preventDefault(); show(i+1); }
+    else if(k==='ArrowLeft'||k==='PageUp'){ e.preventDefault(); show(i-1); }
+    else if(k==='Home'){ e.preventDefault(); show(0); }
+    else if(k==='End'){ e.preventDefault(); show(s.length-1); }
+    else if(k==='f'||k==='F'){ e.preventDefault();
+      if(document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen(); }
+  });
+  addEventListener('click', function(){ show(i+1); });
+  fit();
+  show(Math.max(0, (parseInt(location.hash.slice(1),10)||1) - 1));
+})();
+</script>
+</body>
+</html>
