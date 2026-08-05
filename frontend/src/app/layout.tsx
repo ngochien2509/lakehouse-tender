@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import Script from "next/script";
+import ApsPreconnect from "@/components/ApsPreconnect";
 import "./globals.css";
 
 /** Trình duyệt nội bộ (Zalo/Messenger…) TIÊM script riêng vào trang — script
@@ -56,6 +57,7 @@ export default function RootLayout({
         <Script id="iab-guard" strategy="beforeInteractive">
           {IAB_GUARD}
         </Script>
+        <ApsPreconnect />
         {children}
       </body>
     </html>

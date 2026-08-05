@@ -1,11 +1,12 @@
 # Bài trình bày tổng kết khoá — Nhóm Đấu thầu
 
 > Buổi tổng kết khoá Data Engineer · Newtecons × MindX
-> 16 slide · **19 phút 25 giây** nội dung (khung 15–20 phút) + vấn đáp
+> 17 slide · **19 phút 30 giây** nội dung (khung 15–20 phút) + vấn đáp
 > Mạch C — *Một câu hỏi, ba lớp trả lời* · 1 người trình bày · 2 demo trên máy thật
 > Khán giả: **giảng viên MindX** (dự, không chấm) · **cả lớp** (2 nhóm Thi công + Đấu thầu) · **Ban lãnh đạo Newtecons**
 >
-> Bản 3 — rà đối kháng 4 góc nhìn (sửa 35 lỗi) + soát nội dung so với bộ slide
+> Bản 4 — thêm slide 12 (Giám sát Prometheus + Grafana, module §7 điểm thưởng)
+> · rà đối kháng 4 góc nhìn (sửa 35 lỗi) + soát nội dung so với bộ slide
 > (thêm slide 09 Gán mã tự động, sửa thêm 10 chỗ). Bộ slide: `slides-tong-ket.src.html`.
 
 ---
@@ -43,8 +44,8 @@ hai dòng, làm trước buổi.
 
 Ba nhóm khán giả, ba nhu cầu khác nhau, dưới 20 phút. Nguyên tắc xuyên suốt:
 
-> **Mỗi slide NỘI DUNG (4–15) phải trả được cho ít nhất hai trong ba nhóm.**
-> Slide 1–3 và 16 là khung bài, không áp luật này.
+> **Mỗi slide NỘI DUNG (4–16) phải trả được cho ít nhất hai trong ba nhóm.**
+> Slide 1–3 và 17 là khung bài, không áp luật này.
 
 | Slide | Ban lãnh đạo | Giảng viên | Cả lớp |
 |---|:---:|:---:|:---:|
@@ -57,14 +58,15 @@ Ba nhóm khán giả, ba nhu cầu khác nhau, dưới 20 phút. Nguyên tắc x
 | **9 · gán mã tự động** | ✓ | ✓ | ✓ |
 | 10 · một cú bấm | ✓ | ✓ | ✓ |
 | 11 · vì sao tin được | ✓ | ✓ | ✓ |
-| 12 · khoá học cho gì | ✓ | ✓ | ✓ |
-| 13 · cần người có cả hai | ✓ | | ✓ |
-| 14 · làm chủ công cụ | ✓ | ✓ | |
-| 15 · giới hạn | ✓ | ✓ | ✓ |
-| 16 · kết | ✓ | ✓ | ✓ |
+| **12 · giám sát Prometheus + Grafana** | ✓ | ✓ | ✓ |
+| 13 · khoá học cho gì | ✓ | ✓ | ✓ |
+| 14 · cần người có cả hai | ✓ | | ✓ |
+| 15 · làm chủ công cụ | ✓ | ✓ | |
+| 16 · giới hạn | ✓ | ✓ | ✓ |
+| 17 · kết | ✓ | ✓ | ✓ |
 
 Vì giảng viên **đã chấm từ trước**, bài này **không bày bằng chứng đối soát thành một chương**.
-Đối soát xuất hiện đúng hai lần, đều dưới dạng một câu: slide 11 (lớp 1) và slide 13 (nhắc lại để nối).
+Đối soát xuất hiện đúng hai lần, đều dưới dạng một câu: slide 11 (lớp 1) và slide 14 (nhắc lại để nối).
 Chi tiết đầy đủ để dành cho Phụ lục C · Q4.
 
 ---
@@ -75,20 +77,21 @@ Chi tiết đầy đủ để dành cho Phụ lục C · Q4.
 |---|---|---:|---:|
 | 1 | Bìa | 30 | 0:30 |
 | 2 | Một câu hỏi | 60 | 1:30 |
-| 3 | Vì sao khó — không phải vì ai lười | 75 | 2:45 |
-| 4 | 🎬 Sản phẩm — HUB tra cứu | 90 | 4:15 |
-| 5 | Trả lời trong vài giây | 75 | 5:30 |
-| 6 | Kiến trúc — một sơ đồ duy nhất | 70 | 6:40 |
-| 7 | Dữ liệu bẩn thật trông thế nào | 85 | 8:05 |
-| 8 | Hệ mã 5 trục — cách người làm mô hình vốn nhìn | 80 | 9:25 |
-| **9** | **Gán mã tự động — bảy chốt hỏi, năm mã ra** | **95** | **11:00** |
-| 10 | 🎬 Một cú bấm | 75 | 12:15 |
-| 11 | Vì sao tin được con số | 80 | 13:35 |
-| 12 | Khoá học cho chúng em cái gì | 85 | 15:00 |
-| 13 | Vì sao việc này cần cả hai phía | 85 | 16:25 |
-| 14 | Làm chủ công cụ, không chỉ sử dụng công cụ | 85 | 17:50 |
-| 15 | Giới hạn — và bước tiếp theo | 65 | 18:55 |
-| 16 | Kết | 30 | **19:25** |
+| 3 | Vì sao khó — không phải vì ai lười | 60 | 2:30 |
+| 4 | 🎬 Sản phẩm — HUB tra cứu | 90 | 4:00 |
+| 5 | Trả lời trong vài giây | 75 | 5:15 |
+| 6 | Kiến trúc — một sơ đồ duy nhất | 70 | 6:25 |
+| 7 | Dữ liệu bẩn thật trông thế nào | 70 | 7:35 |
+| 8 | Hệ mã 5 trục — cách người làm mô hình vốn nhìn | 80 | 8:55 |
+| 9 | Gán mã tự động — bảy chốt hỏi, năm mã ra | 95 | 10:30 |
+| 10 | 🎬 Một cú bấm | 75 | 11:45 |
+| 11 | Vì sao tin được con số | 80 | 13:05 |
+| **12** | **Giám sát — và khi hệ thống dừng, có người biết ngay** | **65** | **14:10** |
+| 13 | Khoá học cho chúng em cái gì | 85 | 15:35 |
+| 14 | Vì sao việc này cần cả hai phía | 70 | 16:45 |
+| 15 | Làm chủ công cụ, không chỉ sử dụng công cụ | 70 | 17:55 |
+| 16 | Giới hạn — và bước tiếp theo | 65 | 19:00 |
+| 17 | Kết | 30 | **19:30** |
 
 > ⚠️ **Khung 20 phút chỉ còn 35 giây đệm** — coi như không có. Với một lần demo trực tiếp
 > ở slide 4 thì đây là mức rủi ro thật. **Bản chuẩn để tập là 17:30**, xem checklist ngay dưới;
@@ -96,56 +99,55 @@ Chi tiết đầy đủ để dành cho Phụ lục C · Q4.
 
 ### Rút về 17:30 — bản khuyến nghị để tập
 
-Từ 1165 giây, làm đủ 8 việc → còn **1050 giây = 17:30**, đệm 2 phút 30.
+Từ 1170 giây, làm đủ 8 việc → còn **1050 giây = 17:30**, đệm 2 phút 30.
 
 | # | Việc | Cắt |
 |---|---|---:|
-| 1 | Slide 3 → 60 giây (bỏ gạch đầu dòng thứ ba) | −15s |
-| 2 | Slide 5 → 60 giây (bỏ vế sau của dòng chân về 6 biểu đồ) | −15s |
-| 3 | Slide 7 → 70 giây (bỏ **ca thứ hai** — ô "bóng" khó kể nhất) | −15s |
-| 4 | Slide 11 → 65 giây (bỏ diễn giải lớp 3, chỉ đọc nhãn) | −15s |
-| 5 | Slide 12 → 70 giây | −15s |
-| 6 | Slide 13 → 70 giây | −15s |
-| 7 | Slide 14 → 70 giây (bỏ gạch "Tham gia được vào nghiệm thu") | −15s |
-| 8 | Slide 15 → 55 giây | −10s |
-| | **Tổng cắt** | **−115s** |
+| 1 | Slide 5 → 60 giây (bỏ vế sau dòng chân về 6 biểu đồ) | −15s |
+| 2 | Slide 6 → 55 giây (không đọc dòng chân công nghệ) | −15s |
+| 3 | Slide 8 → 65 giây (bỏ đoạn giải thích trục mở) | −15s |
+| 4 | Slide 10 → 60 giây | −15s |
+| 5 | Slide 11 → 65 giây (bỏ diễn giải lớp 3, chỉ đọc nhãn) | −15s |
+| 6 | Slide 12 → 50 giây (bỏ khối số thứ ba, chỉ nói Uptime và số object) | −15s |
+| 7 | Slide 13 → 70 giây | −15s |
+| 8 | Slide 16 → 50 giây | −15s |
+| | **Tổng cắt** | **−120s** |
 
 ### Rút tiếp về 15:00 — khi bị đổi thời lượng tại chỗ
 
-Từ 1050 giây (bản 17:30), cắt thêm 8 việc → còn **900 giây = 15:00**.
+Từ 1050 giây (bản 17:30), cắt thêm 7 việc → còn **900 giây = 15:00**.
 
 | # | Việc | Cắt |
 |---|---|---:|
-| 1 | Gộp slide 2 + 3 thành một slide 100 giây | −20s |
+| 1 | Gộp slide 2 + 3 thành một slide 90 giây | −30s |
 | 2 | Slide 4 → 75 giây (demo còn 2 thao tác thay vì 3) | −15s |
-| 3 | Slide 6 → 55 giây (không đọc dòng chân công nghệ) | −15s |
-| 4 | Slide 8 → 60 giây (bỏ đoạn giải thích trục mở) | −20s |
-| 5 | Slide 9 → 75 giây (**giữ nguyên ví dụ và 52.290**, bỏ đoạn 429,6 tỷ) | −20s |
-| 6 | Slide 10 → 60 giây | −15s |
-| 7 | Slide 11 → 50 giây (giữ lớp 1 + cổng chặn, bỏ lớp 2) | −15s |
-| 8 | Slide 14 → 50 giây | −20s |
+| 3 | Slide 7 → 55 giây (kể **1** ca thay vì 2) | −15s |
+| 4 | Slide 9 → 75 giây (**giữ nguyên ví dụ và 52.290**, bỏ đoạn 429,6 tỷ) | −20s |
+| 5 | **Bỏ hẳn slide 12** — giám sát là module điểm thưởng, cắt được mà không hổng mạch | −50s |
+| 6 | Slide 14 → 60 giây | −10s |
+| 7 | Slide 15 → 60 giây | −10s |
 | | **Tổng cắt thêm** | **−150s** |
 
-⚠️ **Không BỎ HẲN slide nào của Phần 4** (12–14) dù trễ giờ — chỉ rút gọn.
+⚠️ **Không BỎ HẲN slide nào của Phần 4** (13–15) dù trễ giờ — chỉ rút gọn.
 **Không bỏ slide 9** — đó là chỗ duy nhất cho thấy máy gán mã thế nào.
-Nếu buộc phải bỏ nguyên một slide, bỏ **slide 11** và dồn câu "cổng chặn" vào slide 10;
-khi đó slide 13 phải đổi *"gần bốn trăm nghìn ô"* thành *"hàng trăm nghìn dòng đối chiếu"*.
+Slide **12** là slide đầu tiên được phép bỏ nguyên khi thiếu giờ: nó là module §7 điểm thưởng,
+bỏ đi mạch bài vẫn liền vì slide 11 đã chốt xong ý "khi sai thì dừng".
 
 ## Bốn chỗ dễ vỡ thời gian
 
 | Chỗ | Rủi ro | Cách chặn |
 |---|---|---|
-| **Slide 8 + 9 (hệ mã, gán mã)** | Người trình bày am hiểu sâu → hai slide liền nhau về cùng chủ đề, rất dễ nói quá 4 phút | Mốc cứng: **phút 9:25 rời slide 8 · phút 11:00 rời slide 9** |
-| **Slide 13 (ví dụ cọc)** | Sân nhà, dễ sa đà giải thích cọc khoan nhồi vs cọc ép | Mốc cứng: **đến phút 16:25 phải rời slide 13** |
+| **Slide 8 + 9 (hệ mã, gán mã)** | Người trình bày am hiểu sâu → hai slide liền nhau về cùng chủ đề, rất dễ nói quá 4 phút | Mốc cứng: **phút 8:55 rời slide 8 · phút 10:30 rời slide 9** |
+| **Slide 14 (ví dụ cọc)** | Sân nhà, dễ sa đà giải thích cọc khoan nhồi vs cọc ép | Mốc cứng: **đến phút 16:45 phải rời slide 14** |
 | **Slide 4 (demo 1)** | Bấm ngẫu hứng → thành 4 phút | Kịch bản **3 thao tác cố định**, viết ra giấy cầm tay (Phụ lục A) |
-| **Bị hỏi giữa chừng** | Trôi toàn bộ phần sau | Trả lời một câu rồi hẹn *"chi tiết em xin để phần hỏi đáp"*. Trễ > 2 phút: bỏ slide 11 |
+| **Bị hỏi giữa chừng** | Trôi toàn bộ phần sau | Trả lời một câu rồi hẹn *"chi tiết em xin để phần hỏi đáp"*. Trễ > 2 phút: bỏ slide 12 (xem checklist 15:00) |
 
 ## Hai mốc demo
 
 | Mốc | Slide | Phút thứ | Thao tác |
 |---|---|---|---|
-| **Demo 1 — HUB tra cứu** | 4 | ≈ 2:45 → 4:15 | 3 thao tác cố định |
-| **Demo 2 — Một cú bấm** | 10 | ≈ 11:00 → 12:15 | **Bấm Trigger trước mặt khán giả** — lần chạy này nạp dự án thứ 6 |
+| **Demo 1 — HUB tra cứu** | 4 | ≈ 2:30 → 4:00 | 3 thao tác cố định |
+| **Demo 2 — Một cú bấm** | 10 | ≈ 10:30 → 11:45 | **Bấm Trigger trước mặt khán giả** — lần chạy này nạp dự án thứ 6 |
 | **⭐ Màn chốt** | — | trong vấn đáp | Mở lại HUB, 5 dự án đã thành 6 |
 
 > ⚠️ **Nói đúng về thời gian.** Số đo duy nhất có trong repo là **9 phút 56 giây** cho một
@@ -157,7 +159,7 @@ khi đó slide 13 phải đổi *"gần bốn trăm nghìn ô"* thành *"hàng t
 > chỗ dở: khán giả đã nghe xong bài, và bằng chứng tự đến. **Tuyệt đối không hứa mốc thời gian
 > cụ thể trên sân khấu** — chỉ nói *"cuối buổi em xin mở lại"*.
 
-## Bốn ô chờ ảnh
+## Năm ô chờ ảnh
 
 | Mã | Dùng ở | Cần gì |
 |---|---|---|
@@ -165,8 +167,9 @@ khi đó slide 13 phải đổi *"gần bốn trăm nghìn ô"* thành *"hàng t
 | **B** | Slide 8 | 1 ảnh chụp sheet `04_keyword` của `rules/Rulebook_CodeNew_v1.1.xlsx` — thấy rõ cột `uu_tien`, `tu_khoa`, `gate_T1` |
 | **C** | Slide 10 *(dự phòng — **để ngoài**)* | Ảnh chụp màn Graph DAG `tender01_local` **10 ô xanh** — dùng khi mất mạng lớp |
 | **D** | Slide 4 *(dự phòng — **để ngoài**)* | Ảnh chụp khối bản đồ HUB đã lọc đẹp — dùng khi DEMO 1 hỏng |
+| **E** | Slide 12 | Ảnh chụp bảng Grafana. **Ưu tiên bảng MinIO** (thấy rõ Uptime 3 tuần, 15 bucket, dung lượng 9%). **KHÔNG dùng bảng Spark** — xem cảnh báo ở slide 12 |
 
-Chỉ **A** và **B** là ô viền đứt nằm trên slide. **C** và **D** là ảnh rời để sẵn trong một thư mục đã mở (checklist bước 21).
+Chỉ **A**, **B** và **E** là ô viền đứt nằm trên slide. **C** và **D** là ảnh rời để sẵn trong một thư mục đã mở (checklist bước 21).
 
 Ảnh **A** và **B** trùng đúng hai ô chờ điền **T2** và **T6** của bộ 18 slide Ban lãnh đạo
 (`docs/bao-cao/slides.src.html`) — chụp một lần dùng cho cả hai bộ.
@@ -218,6 +221,8 @@ Cyan `#41C0F2` giữ vai trò **cấu trúc** (vạch, ray, viền) — không m
 | **8** công nghệ nguồn mở | Đường ống dữ liệu | Bảng §4 đề bài có **11 dòng** = 9 bắt buộc + 2 Bonus. Nhóm dựng **8/9 bắt buộc** | 14, 15 |
 | **449** ô ẩn / **41** ô hiện | Trang ẩn — **file CC5** | `Nhat_ky…:395-411`. *(Global City: 450 ẩn / 75 hiện)* | 7 |
 | **61.279** vs **61.270** (lệch 9 ô) | Ô "bóng" trong vùng gộp | `Nhat_ky…:153` · `jobs/bronze_ingest.py:49-63` | 7 |
+| **3 tuần** uptime · **15** bucket · **5,91 K** object · **9%** dung lượng | Kho MinIO trên hạ tầng lớp | Ảnh chụp `Nhom1_MinIO Dashboard` (Grafana lớp) — **là số của hạ tầng DÙNG CHUNG cả lớp, không phải riêng nhóm** | **12** |
+| **11** DAG · **32** slot trống · **0** task xếp hàng | Bộ điều phối Airflow lớp | Ảnh chụp `Nhom1_Airflow Observability` — 11 DAG là **tổng của mọi nhóm**, nhóm này chỉ có 3 | Chỉ nói khi bị hỏi |
 | **9 phút 56 giây** | Thời gian DAG **8 task** `bronze→ge_public` | `Nhat_ky…:695`. **Bản 10 task chưa bấm giờ** | Chỉ nói khi bị hỏi |
 | Dòng BOQ mẫu slide 9 | `Cung cấp và ép cọc đại trà PHC-A500` · `m` · `ST-WHA-BAS-PIL-PILE` | `answers/s_boq_item.csv` dòng 61 (excel_row 30, Yen Phong ESR, sheet `B2_RBWA`, 4.209 m) | **9** |
 
@@ -277,7 +282,7 @@ Mỗi dòng đều là chỗ **đã kiểm và thấy sai**.
 > Trước khoá học này, công việc hằng ngày của em là làm mô hình công trình — nói cách khác là sắp xếp thông tin của một toà nhà sao cho máy đọc được.
 > Trong mười tám phút tới, em xin trình bày sản phẩm cuối khoá của nhóm. Có hai lần em sẽ mở máy chạy thật để mọi người xem, chứ không chỉ chiếu ảnh.
 
-*(Câu thứ hai là hạt giống của toàn bài — gieo ngay ở giây thứ 15, để đến slide 13 không phải chứng minh lại. Đọc tên các thành viên nhóm, dù chỉ một mình trình bày.)*
+*(Câu thứ hai là hạt giống của toàn bài — gieo ngay ở giây thứ 15, để đến slide 14 không phải chứng minh lại. Đọc tên các thành viên nhóm, dù chỉ một mình trình bày.)*
 
 **Thời lượng:** 30 giây
 
@@ -329,7 +334,7 @@ Mỗi dòng đều là chỗ **đã kiểm và thấy sai**.
 
 *(Không đưa ảnh vào slide này — ảnh để dành slide 7, nơi có thời gian dừng lại chỉ trỏ. Có thể thêm một câu bắc cầu với nhóm bạn: *"Chỗ này chắc nhóm Thi công cũng gặp — dữ liệu đầu vào của cả hai nhóm đều ra từ cùng một kho hồ sơ."*)*
 
-**Thời lượng:** 75 giây
+**Thời lượng:** 60 giây
 
 ---
 
@@ -453,7 +458,7 @@ Dòng chân, mỗi tên gắn một việc:
 
 *(**Chỉ kể ba ca thật này** — xem bảng "Điều KHÔNG được nói". Nhấn cụm **"sai mà không báo lỗi"** ba lần. Khung 15 phút: bỏ **ca thứ hai** — ô "bóng" là ca khó kể nhất và ít trực quan nhất.)*
 
-**Thời lượng:** 85 giây
+**Thời lượng:** 70 giây
 
 ## Slide 8 — Hệ mã 5 trục: luật nằm trong bảng, không nằm trong phần mềm
 
@@ -484,7 +489,7 @@ Dòng chân, mỗi tên gắn một việc:
 > Mọi người nhìn cột giữa sẽ thấy: **đây chính là cách một mô hình công trình vốn đã được tổ chức**. Em nhìn ra được năm trục này vì em làm mô hình — em không phát minh ra nó, em chỉ viết lại cho máy hiểu.
 > Bốn trục có danh sách mã cố định. Riêng trục thứ hai — khối, phân khu — để mở, vì mỗi dự án chia khối một kiểu; máy tự sinh mã từ luật, dữ liệu thật ra mười sáu mã khối.
 
-*(Slide **đắt nhất về chuyên môn**. Câu "cách một mô hình công trình vốn đã được tổ chức" là **tiền đề của câu chốt slide 16** — bỏ nó thì câu kết không có chân đứng. **Mốc cứng: rời slide này ở phút 9:25.** Không đọc tên viết tắt tiếng Anh của mã.)*
+*(Slide **đắt nhất về chuyên môn**. Câu "cách một mô hình công trình vốn đã được tổ chức" là **tiền đề của câu chốt slide 17** — bỏ nó thì câu kết không có chân đứng. **Mốc cứng: rời slide này ở phút 9:25.** Không đọc tên viết tắt tiếng Anh của mã.)*
 
 **Thời lượng:** 80 giây
 
@@ -572,6 +577,36 @@ lấy hồ sơ → đọc thô → làm sạch → gắn dự án → ⛔KIỂM 
 
 **Thời lượng:** 80 giây
 
+## Slide 12 — Giám sát: và khi hệ thống dừng, có người biết ngay
+
+**Thông điệp chính:** Đáng tin không phải vì hệ thống chạy đúng, mà vì khi nó dừng thì có người biết ngay — không ai phải ngồi canh.
+
+**Nội dung lên slide:**
+- Tiêu đề hai dòng: *Và khi hệ thống dừng, / **có người biết ngay***
+- Dòng dẫn: *Nhóm em dựng ba bảng theo dõi trên Grafana, đọc chỉ số Prometheus thu từ hạ tầng lớp — Airflow, MinIO và Spark.*
+- Bên trái: **ảnh chụp bảng Grafana** *(ô chờ ảnh **E**)*
+- Bên phải, ba khối số: **3 tuần** 🟡 chạy liên tục · **5.910** object · 15 bucket · **9%** dung lượng kho đã dùng
+- Dòng ghi chú: tên ba bảng + *"module nâng cao §7 của đề bài, phần điểm thưởng"*
+
+**Số liệu / hình:**
+`⬜ CHỜ ẢNH — E: ảnh chụp bảng Grafana. Ưu tiên bảng MinIO vì thấy rõ Uptime và dung lượng.`
+Mọi con số đọc thẳng từ ảnh chụp dashboard `Nhom1_MinIO Dashboard` và `Nhom1_Airflow Observability`
+(Uptime 3 tuần · 15 bucket · 5,91 K object · Capacity used 9% · DAG Count 11 · Queued Tasks 0 ·
+Executor Open Slots 32 · làm mới 30 giây).
+
+**Lời thoại gợi ý:**
+> Slide vừa rồi nói khi số sai thì hệ thống dừng. Nhưng dừng mà không ai biết thì cũng như không.
+> Nhóm em dựng ba bảng theo dõi trên Grafana — số liệu do Prometheus thu về từ hạ tầng lớp mà đường ống của nhóm đang chạy trên đó. Một bảng cho bộ điều phối, một bảng cho kho dữ liệu, một bảng cho phần tính toán.
+> *(chỉ vào ba khối số)* Kho dữ liệu chạy liên tục **ba tuần** không gián đoạn, đang giữ gần **sáu nghìn** tệp trong mười lăm ngăn, và mới dùng hết **chín phần trăm** dung lượng — còn rất nhiều chỗ cho những dự án tiếp theo.
+> Điểm em muốn nói: không ai phải ngồi canh màn hình. Có chuyện thì bảng theo dõi tự đổi màu.
+
+*(⚠️ **Ba điều bắt buộc** khi nói slide này:*
+*① Nói **"hạ tầng lớp"**, không nói "hệ thống của em". Các bảng này theo dõi hạ tầng **dùng chung cả lớp** — `11 DAG` là tổng DAG của mọi nhóm, không phải 3 DAG của nhóm; `15 bucket` cũng không phải riêng bucket `tender01`. Nói sai chỗ này là cả lớp biết ngay.*
+*② **Không chiếu ảnh bảng Spark.** Ảnh đó hiện `Executors 0 · CPU 0,0%` vì đường ống chạy `local[*]` trên host Airflow chứ không chạy trên worker của cụm — nó **mâu thuẫn thẳng** với điều sẽ thừa nhận ở slide 16. Nếu bị hỏi "có theo dõi Spark không": có, có bảng riêng, nhưng cụm chưa dùng được nên chỉ số bằng 0.*
+*③ Xưng **"nhóm em"**, không xưng "em" — phần này do đồng đội dựng. Không đi sâu vào cấu hình scrape/exporter.)*
+
+**Thời lượng:** 65 giây
+
 ---
 
 # PHẦN 4 — NGƯỜI & NĂNG LỰC (4 phút 15)
@@ -580,7 +615,7 @@ lấy hồ sơ → đọc thô → làm sạch → gắn dự án → ⛔KIỂM 
 > Ba slide leo đúng ba nấc: **cá nhân** → **vai trò** → **vị thế công ty**.
 > **Không được BỎ slide nào của phần này** dù trễ giờ — chỉ được rút gọn theo checklist mục 6–8.
 
-## Slide 12 — Khoá học cho chúng em cái gì
+## Slide 13 — Khoá học cho chúng em cái gì
 
 **Thông điệp chính:** Trước khoá học chúng em hiểu công trình, nhưng không biến được nó thành dữ liệu dùng được.
 
@@ -606,7 +641,7 @@ Dòng ghi chú cuối slide, **cỡ nhỏ** (cố ý — nêu như khối lượ
 
 **Thời lượng:** 85 giây
 
-## Slide 13 — Vì sao việc này cần cả hai phía
+## Slide 14 — Vì sao việc này cần cả hai phía
 
 **Thông điệp chính:** Bài toán này nằm đúng chỗ giao nhau — thiếu một trong hai phía đều không đi hết được.
 
@@ -626,11 +661,11 @@ Dòng ghi chú cuối slide, **cỡ nhỏ** (cố ý — nêu như khối lượ
 > Cột giữa là cách chúng ta vẫn làm hôm nay, và nó **gán đúng** — vì người làm hiểu công trình. Chỉ có điều làm bằng tay, và không ai có thời gian soát lại gần bốn trăm nghìn ô.
 > Em không nói mình giỏi hơn ai. Em nói **bài toán này đòi hỏi đứng được ở cả hai phía** — và đó là chỗ khoá học vừa rồi đã bù vào cho chúng em.
 
-*(Đây là chỗ dễ mất lòng nhất trong cả bài, vì **chữ trên slide đứng 85 giây** còn lời thoại thì trôi qua. Ba việc bắt buộc: ① tiêu đề cột là **điều kiện**, không dán nhãn loại người; ② dòng đầu cột giữa là **lời khen**; ③ ví dụ cọc lấy **chính mình và cái máy** làm chủ ngữ, không lấy "một người chỉ giỏi dữ liệu". Không dùng chữ "người lai", "hybrid", "unicorn". **Mốc cứng: rời slide ở phút 16:25.**)*
+*(Đây là chỗ dễ mất lòng nhất trong cả bài, vì **chữ trên slide đứng 70 giây** còn lời thoại thì trôi qua. Ba việc bắt buộc: ① tiêu đề cột là **điều kiện**, không dán nhãn loại người; ② dòng đầu cột giữa là **lời khen**; ③ ví dụ cọc lấy **chính mình và cái máy** làm chủ ngữ, không lấy "một người chỉ giỏi dữ liệu". Không dùng chữ "người lai", "hybrid", "unicorn". **Mốc cứng: rời slide ở phút 16:45.**)*
 
-**Thời lượng:** 85 giây
+**Thời lượng:** 70 giây
 
-## Slide 14 — Làm chủ công cụ, không chỉ sử dụng công cụ
+## Slide 15 — Làm chủ công cụ, không chỉ sử dụng công cụ
 
 **Thông điệp chính:** Sau khoá học, Newtecons ngồi cùng bàn với đối tác công nghệ bằng cùng một ngôn ngữ — và tự phát triển tiếp được những hệ đã triển khai.
 
@@ -655,13 +690,13 @@ Dòng ghi chú cuối slide, **cỡ nhỏ** (cố ý — nêu như khối lượ
 *(Slide **đắt nhất về giá trị công ty** — nó trả lời thẳng câu "vì sao đào tạo nội bộ đáng tiền" mà không cần nói câu đó ra. Viết và nói theo hướng **"làm chủ"**, tuyệt đối không theo hướng **"giảm phụ thuộc nhà thầu"**: cùng nội dung nhưng vế sau nghe là đề phòng, và rất khó nghe nếu trong phòng có mặt đối tác. Câu chốt cuối đọc chậm.*
 *Nếu bị hỏi "hệ nào công ty đang chạy mà em đọc được thiết kế?" → trả lời giới hạn phạm vi: *"Em nói phần hạ tầng dữ liệu — đúng nhóm công nghệ nhóm em vừa dựng. Các mảng khác thì em chưa dám nhận."*)*
 
-**Thời lượng:** 85 giây
+**Thời lượng:** 70 giây
 
 ---
 
 # PHẦN 5 — KẾT (1 phút 35)
 
-## Slide 15 — Giới hạn — và bước tiếp theo
+## Slide 16 — Giới hạn — và bước tiếp theo
 
 **Thông điệp chính:** Nhóm biết rõ ranh giới của cái mình làm ra.
 
@@ -690,7 +725,7 @@ Dòng ghi chú cuối slide, **cỡ nhỏ** (cố ý — nêu như khối lượ
 
 **Thời lượng:** 65 giây
 
-## Slide 16 — Kết
+## Slide 17 — Kết
 
 **Thông điệp chính:** Nhóm không phát minh hệ mã này — nhóm lấy cách Newtecons vốn đã nhìn công trình, và dạy cho máy hiểu.
 

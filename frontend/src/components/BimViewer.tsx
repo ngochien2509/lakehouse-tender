@@ -72,7 +72,15 @@ interface ApsViewingNS {
 }
 type AutodeskNS = { Viewing: ApsViewingNS };
 
-function loadViewerSdk(): Promise<AutodeskNS> {
+/** viewer3D.min.js nặng ~3,5 MB tải thẳng từ CDN Autodesk. Mạng ở đây hay
+ *  stall giữa chừng: khi đó <script> KHÔNG bắn onload lẫn onerror, Promise
+ *  treo vĩnh viễn và card đứng ở "Đang nạp SDK viewer…". Nên mỗi lần thử phải
+ *  có hạn giờ riêng, hết giờ thì bỏ thẻ script đó và thử lại. Tải xong 1 lần
+ *  là trình duyệt cache, các lần sau vào thẳng. */
+const SDK_TRY_MS = 45_000;
+const SDK_TRIES = 3;
+
+function loadOnce(timeoutMs: number, attempt: number): Promise<AutodeskNS> {
   return new Promise((resolve, reject) => {
     const w = window as unknown as { Autodesk?: AutodeskNS };
     if (w.Autodesk?.Viewing) return resolve(w.Autodesk);
@@ -84,12 +92,61 @@ function loadViewerSdk(): Promise<AutodeskNS> {
       document.head.appendChild(link);
     }
     const s = document.createElement("script");
-    s.src = VIEWER_JS;
+    let done = false;
+    const finish = (fn: () => void) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      fn();
+    };
+    const timer = setTimeout(
+      () =>
+        finish(() => {
+          s.remove(); // huỷ lần tải treo, lần sau xin thẻ mới
+          reject(new Error("timeout"));
+        }),
+      timeoutMs,
+    );
+    // Gỡ thẻ <script> KHÔNG huỷ request đang treo trong Chrome: thẻ mới cùng
+    // URL bị gộp vào đúng kết nối chết đó, retry thành vô nghĩa. Đổi query để
+    // trình duyệt coi là tài nguyên khác → mở kết nối mới, bốc thăm lại thật.
+    s.src = attempt === 1 ? VIEWER_JS : `${VIEWER_JS}?hub_retry=${attempt}`;
     s.onload = () =>
-      w.Autodesk ? resolve(w.Autodesk) : reject(new Error("SDK viewer không nạp được"));
-    s.onerror = () => reject(new Error("Không tải được script viewer (cần internet)"));
+      finish(() =>
+        w.Autodesk
+          ? resolve(w.Autodesk)
+          : reject(new Error("SDK viewer không nạp được")),
+      );
+    s.onerror = () =>
+      finish(() => {
+        s.remove();
+        reject(new Error("Không tải được script viewer (cần internet)"));
+      });
     document.head.appendChild(s);
   });
+}
+
+async function loadViewerSdk(note?: (msg: string) => void): Promise<AutodeskNS> {
+  for (let i = 1; i <= SDK_TRIES; i++) {
+    note?.(
+      i === 1
+        ? "Đang nạp SDK viewer… (3,5 MB từ Autodesk)"
+        : `Mạng chậm — đang thử lại lần ${i}/${SDK_TRIES}…`,
+    );
+    try {
+      return await loadOnce(SDK_TRY_MS, i);
+    } catch (e) {
+      const last = i === SDK_TRIES;
+      if (last || (e instanceof Error && e.message === "SDK viewer không nạp được")) {
+        throw last
+          ? new Error(
+              `Không nạp được SDK viewer sau ${SDK_TRIES} lần — mạng tới developer.api.autodesk.com đang chập chờn. Thử tải lại trang.`,
+            )
+          : e;
+      }
+    }
+  }
+  throw new Error("Không nạp được SDK viewer");
 }
 
 function authHeaders(): Record<string, string> {
@@ -196,9 +253,7 @@ export default function BimViewer() {
         if (!models.length) throw new Error("Bucket chưa có model — chạy scripts/aps_upload.py");
         const model = models[0];
         setModelName(model.name);
-        setStatus("Đang nạp SDK viewer…");
-
-        const adsk = await loadViewerSdk();
+        const adsk = await loadViewerSdk(setStatus);
         if (disposed || !mountRef.current) return;
         setStatus("Đang khởi tạo viewer…");
 

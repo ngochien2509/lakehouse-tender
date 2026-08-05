@@ -1,4 +1,4 @@
-// do-hinh-hoc.js — do TUNG element cua 16 slide bang Edge headless.
+// do-hinh-hoc.js — do TUNG element cua 17 slide bang Edge headless.
 // Khac ban dau: chu duoc gom thanh KHOI (block) gom nhieu RUN, va diem NGAT DONG
 // duoc do that tu trinh duyet -> PowerPoint khong phai tu ngat, nen khong bao gio lech.
 const puppeteer = require('puppeteer-core');

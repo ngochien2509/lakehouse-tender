@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""dung-pptx.py — doc geometry.json roi dung file .pptx 16 slide.
+"""dung-pptx.py — doc geometry.json roi dung file .pptx 17 slide.
 
 Nguyen tac:
   - Moi element sinh mot shape GOC cua PowerPoint (khong anh chup slide).

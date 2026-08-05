@@ -20,8 +20,25 @@ router = APIRouter(prefix="/api/aps", tags=["aps"])
 AUTH_URL = "https://developer.api.autodesk.com/authentication/v2/token"
 OSS_URL = "https://developer.api.autodesk.com/oss/v2"
 
+# Mạng ra developer.api.autodesk.com hay rớt gói SYN ĐẦU TIÊN (đo được: lần
+# cold ~7-12s hoặc timeout hẳn, các lần sau ~0.05s). Timeout 10s + không retry
+# làm mọi lần gọi nguội trả 503. Retry ở tầng transport (httpcore tự thử lại
+# khi lỗi lúc DỰNG kết nối) + nới connect timeout.
+_TIMEOUT = httpx.Timeout(30.0, connect=15.0)
+
+
+def _client() -> httpx.Client:
+    return httpx.Client(transport=httpx.HTTPTransport(retries=3), timeout=_TIMEOUT)
+
+
 # scope -> (token, epoch hết hạn). Token APS sống ~1h, cache lại đỡ round-trip.
 _token_cache: dict[str, tuple[str, float]] = {}
+
+# Danh sách object trong bucket chỉ đổi khi có người chạy scripts/aps_upload.py,
+# nên cache 10 phút: trên mạng chập chờn, MỘT lần gọi lọt là viewer dùng được
+# cả buổi thay vì bốc thăm lại mỗi lần mở tab BIM.
+_MODELS_TTL = 600.0
+_models_cache: tuple[dict, float] | None = None
 
 
 def aps_token(scope: str) -> str:
@@ -31,14 +48,18 @@ def aps_token(scope: str) -> str:
     if not config.APS_CLIENT_ID or not config.APS_CLIENT_SECRET:
         raise HTTPException(503, "Chưa cấu hình APS_CLIENT_ID/SECRET trong backend/.env")
     try:
-        r = httpx.post(
-            AUTH_URL,
-            auth=(config.APS_CLIENT_ID, config.APS_CLIENT_SECRET),
-            data={"grant_type": "client_credentials", "scope": scope},
-            timeout=10.0,
-        )
+        with _client() as c:
+            r = c.post(
+                AUTH_URL,
+                auth=(config.APS_CLIENT_ID, config.APS_CLIENT_SECRET),
+                data={"grant_type": "client_credentials", "scope": scope},
+            )
         r.raise_for_status()
     except httpx.HTTPError as e:
+        # Mạng rớt giữa chừng: token cũ chưa hết hạn thật vẫn dùng được
+        # (nhánh trên chỉ bỏ qua nó vì còn dưới 60s dự phòng).
+        if cached and cached[1] > time.time():
+            return cached[0]
         raise HTTPException(503, f"APS auth không phản hồi: {e}") from e
     body = r.json()
     _token_cache[scope] = (body["access_token"], time.time() + body["expires_in"])
@@ -66,16 +87,22 @@ def viewer_token(authorization: str | None = Header(default=None)):
 @router.get("/models")
 def models(authorization: str | None = Header(default=None)):
     """Model trong bucket + URN base64url (Viewer.Document.load cần 'urn:<urn>')."""
+    global _models_cache
     _require_hub_user(authorization)
+    if _models_cache and _models_cache[1] > time.time():
+        return _models_cache[0]
     token = aps_token("bucket:read data:read")
     try:
-        r = httpx.get(
-            f"{OSS_URL}/buckets/{config.APS_BUCKET_KEY}/objects",
-            headers={"Authorization": f"Bearer {token}"},
-            timeout=10.0,
-        )
+        with _client() as c:
+            r = c.get(
+                f"{OSS_URL}/buckets/{config.APS_BUCKET_KEY}/objects",
+                headers={"Authorization": f"Bearer {token}"},
+            )
         r.raise_for_status()
     except httpx.HTTPError as e:
+        # Mạng rớt nhưng đã từng lấy được: trả bản cũ còn hơn chặn viewer.
+        if _models_cache:
+            return _models_cache[0]
         raise HTTPException(503, f"APS OSS không phản hồi: {e}") from e
     items = [
         {
@@ -85,4 +112,6 @@ def models(authorization: str | None = Header(default=None)):
         }
         for o in r.json().get("items", [])
     ]
-    return {"bucket": config.APS_BUCKET_KEY, "models": items}
+    payload = {"bucket": config.APS_BUCKET_KEY, "models": items}
+    _models_cache = (payload, time.time() + _MODELS_TTL)
+    return payload
