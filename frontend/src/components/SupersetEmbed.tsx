@@ -51,6 +51,13 @@ async function fetchGuestData(uuid?: string): Promise<GuestTokenResponse> {
  *  KHÔNG responsive, dưới cỡ này chart bị bóp vỡ (bug mobile 2026-07-24). */
 const EMBED_DESKTOP_W = 1280;
 
+/** Lệch ≤ ngần này px thì coi như KHÔNG đổi — chặn nhiễu ±vài px (scrollbar,
+ *  subpixel, chart vẽ lại) kích hoạt một vòng đo-rồi-đổi-khung mới. */
+const HEIGHT_DEAD_ZONE = 24;
+/** Số nhịp đo liên tiếp không đổi thì coi dashboard đã load xong → dừng đo.
+ *  3 nhịp × 3s = ~9s đứng yên. */
+const STABLE_TICKS = 3;
+
 /** Mount dashboard embedded-sdk vào 1 div — guest token per-user, chart không
  *  được cấp quyền bị RLS 1=0 + security manager chặn (hiện trống, GIỮ vị trí).
  *  MOBILE: iframe luôn render ở EMBED_DESKTOP_W rồi transform scale vừa
@@ -142,14 +149,36 @@ function EmbedFrame({
         }
         // Đo chiều cao THẬT của dashboard (getScrollSize qua Switchboard) —
         // poll vì chart load dần làm nội dung cao lên theo thời gian.
+        //
+        // ⚠️ VÒNG LẶP TỰ PHÌNH (bug 2026-08-05): bản cũ đặt khung = đo + 24 mà
+        // iframe lại cao 100% khung, nên lần đo kế tiếp trả về đúng (đo + 24)
+        // → khung cộng thêm 24px mỗi nhịp, vô hạn, đẩy mọi khối bên dưới
+        // (card BIM) tụt xuống dù user không chạm chuột. Ba chốt chặn:
+        //   1. Khung = ĐÚNG số đo, không cộng thêm → điểm bất động, hết cộng dồn
+        //   2. Vùng chết: lệch ≤ 24px thì bỏ qua, nhiễu vài px không kích vòng mới
+        //   3. Đứng yên 3 nhịp liên tiếp → dashboard load xong, dừng đo hẳn
         if (autoHeight) {
           const sized = handle as unknown as {
             getScrollSize?: () => Promise<{ width: number; height: number }>;
           };
+          let lastH = 0;
+          let stable = 0;
+          const stop = () => {
+            if (sizeTimer) clearInterval(sizeTimer);
+            sizeTimer = undefined;
+          };
           const poll = async () => {
             try {
               const s = await sized.getScrollSize?.();
-              if (!disposed && s?.height && s.height > 400) setDashH(s.height);
+              if (disposed || !s?.height || s.height <= 400) return;
+              const h = Math.ceil(s.height);
+              if (Math.abs(h - lastH) > HEIGHT_DEAD_ZONE) {
+                lastH = h;
+                stable = 0;
+                setDashH(h);
+                return;
+              }
+              if (++stable >= STABLE_TICKS) stop();
             } catch {
               /* iframe chưa sẵn sàng — lần poll sau */
             }
@@ -174,9 +203,8 @@ function EmbedFrame({
       ref={outerRef}
       className={`${className} overflow-hidden`}
       style={
-        autoHeight && dashH
-          ? { height: Math.ceil(dashH * scale) + 24 }
-          : undefined
+        // KHÔNG cộng thêm padding ở đây — xem chú thích vòng lặp tự phình trên.
+        autoHeight && dashH ? { height: Math.ceil(dashH * scale) } : undefined
       }
     >
       {err ? (
