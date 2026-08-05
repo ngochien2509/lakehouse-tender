@@ -8,7 +8,7 @@ import json
 import sys
 from pathlib import Path
 
-FE = Path(__file__).resolve().parent.parent / ".superset-src" / "superset-frontend"
+FE = Path(r"D:\59.DE01-BTL\.superset-src\superset-frontend")
 PKG_NAME = "@superset-ui/plugin-chart-newtecons-barbreaks"
 
 # -- 1. MainPreset.ts ----------------------------------------------------------
@@ -35,8 +35,30 @@ EXTRA_REG = (
     "          key: 'newtecons_minibars',\n"
     "        }),"
 )
+# v4: thêm viz #6 vietnam (bản đồ tỉnh) vào import + registration (idempotent)
+if "NewteconsVietnamChartPlugin" in text:
+    print("MainPreset.ts: đã patch v4, bỏ qua")
+elif "NewteconsStackLineChartPlugin" in text:
+    text = text.replace(
+        "  NewteconsStackLineChartPlugin,\n",
+        "  NewteconsStackLineChartPlugin,\n  NewteconsVietnamChartPlugin,\n",
+        1,
+    )
+    anchor_v4 = ("new NewteconsStackLineChartPlugin().configure({\n"
+                 "          key: 'newtecons_stackline',\n        }),")
+    if anchor_v4 not in text:
+        sys.exit("FAIL v4: không thấy anchor registration StackLine")
+    text = text.replace(
+        anchor_v4,
+        anchor_v4
+        + "\n        new NewteconsVietnamChartPlugin().configure({\n"
+        + "          key: 'newtecons_vietnam',\n        }),",
+        1,
+    )
+    mp.write_text(text, encoding="utf-8")
+    print("MainPreset.ts: patched v4 (6 viz)")
 # v3: thêm viz #5 stackline vào import + registration (idempotent)
-if "NewteconsStackLineChartPlugin" in text:
+elif "NewteconsStackLineChartPlugin" in text:
     print("MainPreset.ts: đã patch v3, bỏ qua")
 elif "NewteconsPieChartPlugin" in text:
     text = text.replace(

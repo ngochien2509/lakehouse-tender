@@ -6,6 +6,7 @@ export { default as NewteconsPieChartPlugin } from './pie/plugin';
 export { default as NewteconsFinanceChartPlugin } from './finance/plugin';
 export { default as NewteconsMiniBarsChartPlugin } from './minibars/plugin';
 export { default as NewteconsStackLineChartPlugin } from './stackline/plugin';
+export { default as NewteconsVietnamChartPlugin } from './vietnam/plugin';
 export { default as AccessDeniedCard } from './errorCard/AccessDeniedCard';
 import buildQuery from './plugin/buildQuery';
 import controlPanel from './plugin/controlPanel';

@@ -264,8 +264,8 @@ export default function VnProjectMap({
         map: "VN",
         roam: true, // kéo-thả (pan) + lăn chuột phóng to/thu — georoam sync viewRef
         aspectScale: 0.96,
-        layoutCenter: ["50%", "50%"],
-        layoutSize: "108%",
+        layoutCenter: ["48%", "50%"],
+        layoutSize: "104%",
         // Tô 3 màu 3 miền ĐẬM theo VĨ ĐỘ (geoJSON chỉ có outline cả nước,
         // không có ranh tỉnh) — màu khớp REGION_COLOR: Bắc cyan tới vĩ ~20
         // (offset 0.22), Trung amber tới vĩ ~11 (0.835), Nam emerald;
@@ -466,7 +466,13 @@ export default function VnProjectMap({
           },
           data: [
             { name: "Hoàng Sa", value: [111.9, 16.35, 0] },
-            { name: "Trường Sa", value: [113.6, 9.7, 0] },
+            // Trường Sa gần mép dưới-phải → nhãn render LÊN TRÊN (vào trong
+            // khung) để không bị cắt chữ
+            {
+              name: "Trường Sa",
+              value: [113.4, 10.15, 0],
+              label: { position: "top" },
+            },
           ],
           zlevel: 3,
         },
