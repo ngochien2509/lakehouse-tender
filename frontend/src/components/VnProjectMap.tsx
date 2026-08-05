@@ -441,37 +441,46 @@ export default function VnProjectMap({
           zlevel: 3,
         },
         {
-          // Khung nét đứt (ranh giới quần đảo) + nhãn tên — bao quanh cụm đảo
+          // Nhãn quần đảo dạng CARD (QĐ. + tỉnh quản lý) — đặt LỆCH khỏi cụm
+          // chấm để không chèn card miền + đọc rõ (theo mẫu user). Không vẽ ô
+          // vuông nét đứt nữa (tránh trông như square rỗng).
           name: "Quần đảo",
           type: "scatter",
           coordinateSystem: "geo",
-          symbol: "rect",
-          symbolSize: [40, 30],
+          symbolSize: 0.1,
           silent: true,
           tooltip: { show: false },
-          itemStyle: {
-            color: "transparent",
-            borderColor: "rgba(11, 79, 217, 0.45)",
-            borderType: "dashed",
-            borderWidth: 1,
-          },
           label: {
             show: true,
-            position: "bottom",
-            distance: 3,
-            formatter: (p) => p.name as string,
-            fontSize: 9,
-            fontWeight: "bold",
-            color: "#0B4FD9",
+            formatter: (p) => {
+              const sub: Record<string, string> = {
+                "Hoàng Sa": "Đà Nẵng · Việt Nam",
+                "Trường Sa": "Khánh Hoà · Việt Nam",
+              };
+              return `{t|QĐ. ${(p.name as string).toUpperCase()}}\n{s|(${sub[p.name as string] ?? "Việt Nam"})}`;
+            },
+            backgroundColor: "rgba(255, 255, 255, 0.92)",
+            borderColor: "rgba(11, 79, 217, 0.4)",
+            borderWidth: 1,
+            borderRadius: 8,
+            padding: [4, 8],
+            shadowBlur: 8,
+            shadowColor: "rgba(14, 21, 38, 0.15)",
+            rich: {
+              t: {
+                fontSize: 9, fontWeight: 800, color: "#0B4FD9",
+                lineHeight: 13, align: "center",
+              },
+              s: { fontSize: 8, color: "#5A6478", lineHeight: 11, align: "center" },
+            },
           },
           data: [
-            { name: "Hoàng Sa", value: [111.9, 16.35, 0] },
-            // Trường Sa gần mép dưới-phải → nhãn render LÊN TRÊN (vào trong
-            // khung) để không bị cắt chữ
+            // Hoàng Sa: dời ĐÔNG-BẮC hẳn ra biển, xa card MIỀN TRUNG (111.2,15)
+            { name: "Hoàng Sa", value: [114.2, 17.2, 0] },
+            // Trường Sa: nhãn trên cụm chấm, không chèn KĐT Sài Gòn Bình An
             {
               name: "Trường Sa",
-              value: [113.4, 10.15, 0],
-              label: { position: "top" },
+              value: [114.0, 11.4, 0],
             },
           ],
           zlevel: 3,

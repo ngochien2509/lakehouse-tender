@@ -12,6 +12,14 @@ import vnGeo from './vietnam-provinces.json';
 let registered = false;
 const MAP_NAME = 'newtecons_vn';
 
+// ISO tỉnh (VN-01…) → TÊN tỉnh thật (NAME_1) — để tooltip hiện tên, không phải mã
+const ISO_TO_NAME: Record<string, string> = Object.fromEntries(
+  ((vnGeo as { features?: { properties?: { ISO?: string; NAME_1?: string } }[] })
+    .features ?? [])
+    .map((f) => [f.properties?.ISO ?? '', f.properties?.NAME_1 ?? ''])
+    .filter(([iso]) => iso),
+);
+
 export interface NewteconsVietnamProps {
   width: number;
   height: number;
@@ -72,12 +80,13 @@ export default class NewteconsVietnam extends PureComponent<NewteconsVietnamProp
         trigger: 'item',
         formatter: (p: unknown) => {
           const q = p as { name?: string; value?: number };
+          const prov = ISO_TO_NAME[q.name ?? ''] || q.name || '';
           const v = q.value;
           return typeof v === 'number' && !Number.isNaN(v)
-            ? `<b>${q.name}</b><br/>${metricLabel}: <b>${v}${
+            ? `<b>${prov}</b><br/>${metricLabel}: <b>${v}${
                 unit ? ` ${unit}` : ''
               }</b>`
-            : `${q.name ?? ''}`;
+            : `<b>${prov}</b>`;
         },
       },
       visualMap: {
