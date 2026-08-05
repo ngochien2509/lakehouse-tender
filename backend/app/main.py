@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import config, kpi_service
+from .routes_aps import router as aps_router
 from .routes_auth import router as auth_router
 from .routes_kpi import router as kpi_router
 from .routes_media import router as media_router
@@ -25,6 +26,7 @@ app.include_router(auth_router)
 app.include_router(kpi_router)
 app.include_router(superset_router)
 app.include_router(media_router)
+app.include_router(aps_router)
 
 
 @app.get("/api/health")

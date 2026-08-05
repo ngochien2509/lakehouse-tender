@@ -3,7 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { fetchKpi, fetchPublishedAt, KpiFilters, KpiResponse } from "./api";
 
-const POLL_MS = 60_000; // DATA-CONTRACT §4b: poll published_at, không dùng Realtime
+const POLL_MS = 20_000; // DATA-CONTRACT §4b: poll published_at, không dùng Realtime
+// (20s + backend cache 15s → độ trễ E2E tối đa ~35s, đủ gần-realtime cho demo)
 
 /** Fetch KPI n theo filter; refetch khi filter đổi hoặc published_at đổi (poll 60s). */
 export function useKpi<T>(n: number, filters: KpiFilters = {}) {

@@ -18,3 +18,8 @@ CACHE_TTL_SECONDS: int = int(os.environ.get("CACHE_TTL_SECONDS", "60"))
 
 # Ký token phiên HUB (hub_auth.py) — đặt chuỗi ngẫu nhiên trong backend/.env
 HUB_AUTH_SECRET: str = os.environ.get("HUB_AUTH_SECRET", "hub-dev-secret-doi-toi")
+
+# APS (Autodesk Platform Services) — BIM Viewer tab 3D
+APS_CLIENT_ID: str = os.environ.get("APS_CLIENT_ID", "")
+APS_CLIENT_SECRET: str = os.environ.get("APS_CLIENT_SECRET", "")
+APS_BUCKET_KEY: str = os.environ.get("APS_BUCKET_KEY", "ntc-hub-bim-models")

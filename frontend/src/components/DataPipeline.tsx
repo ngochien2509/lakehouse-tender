@@ -12,8 +12,8 @@ import { ShineBorder } from "@/components/ui/shine-border";
    Bấm nền (hoặc bấm lại node) → hiện tất cả. */
 
 type NodeId =
-  | "sharepoint" | "airflow" | "spark" | "trino"
-  | "lhpg" | "supabase" | "fastapi" | "superset" | "grafana" | "hub";
+  | "sharepoint" | "ifc" | "airflow" | "spark" | "trino"
+  | "lhpg" | "supabase" | "fastapi" | "superset" | "grafana" | "aps" | "hub";
 
 interface Edge {
   from: NodeId;
@@ -51,6 +51,21 @@ const EDGES: Edge[] = [
   // Monitoring: Trino → Grafana (SQL datasource · health/metrics)
   { from: "trino", to: "grafana", curvature: 70, delay: 2.6,
     gradientStartColor: "#dd00a1", gradientStopColor: "#f46800" },
+  // Nhánh BIM 3D: IFC (mã NTC) → APS dịch SVF2 → viewer stream vào HUB;
+  // FastAPI cấp token viewables:read cho viewer
+  { from: "ifc", to: "aps", curvature: 55, delay: 0.6,
+    gradientStartColor: "#e09c00", gradientStopColor: "#0b4fd9" },
+  { from: "fastapi", to: "aps", curvature: 30, delay: 1.9, ...AMBER },
+  { from: "aps", to: "hub", curvature: 60, endYOffset: 6, delay: 2.5,
+    gradientStartColor: "#e09c00", gradientStopColor: "#0e9fd8" },
+  // Giao thức Superset ↔ APS viewer: click chart/dataMask + "Xem 3D"
+  // (postMessage ntc-bim-view3d) → soi cấu kiện theo NTC_Code
+  { from: "superset", to: "aps", curvature: -45, delay: 2.7,
+    gradientStartColor: "#20a7c9", gradientStopColor: "#e09c00" },
+  // BIM ↔ dữ liệu: element (NTC_Code) → tra đơn giá trong Supabase publish
+  // (panel "Đơn giá tính toán" qua /api/kpi/4). Bấm IFC/APS sáng cả Supabase.
+  { from: "aps", to: "supabase", curvature: 55, delay: 3.0,
+    gradientStartColor: "#e09c00", gradientStopColor: "#3ecf8e" },
 ];
 
 /* BFS xuôi + ngược từ 1 node → tập node thuộc luồng đi qua nó */
@@ -189,16 +204,23 @@ const Icons = {
       <path d="M3.34 19a10 10 0 1 1 17.32 0" />
     </svg>
   ),
+  box: (color: string) => (
+    <svg viewBox="0 0 24 24" width="100%" height="100%" {...stroke} stroke={color}>
+      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+      <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+      <line x1="12" y1="22.08" x2="12" y2="12" />
+    </svg>
+  ),
 };
 
 export default function DataPipeline() {
   const containerRef = useRef<HTMLDivElement>(null);
   /* eslint-disable react-hooks/rules-of-hooks -- số lượng ref cố định, thứ tự không đổi */
   const refs: Record<NodeId, React.RefObject<HTMLDivElement | null>> = {
-    sharepoint: useRef(null), airflow: useRef(null), spark: useRef(null),
-    trino: useRef(null), lhpg: useRef(null), supabase: useRef(null),
-    fastapi: useRef(null), superset: useRef(null), grafana: useRef(null),
-    hub: useRef(null),
+    sharepoint: useRef(null), ifc: useRef(null), airflow: useRef(null),
+    spark: useRef(null), trino: useRef(null), lhpg: useRef(null),
+    supabase: useRef(null), fastapi: useRef(null), superset: useRef(null),
+    grafana: useRef(null), aps: useRef(null), hub: useRef(null),
   };
   /* eslint-enable react-hooks/rules-of-hooks */
 
@@ -250,6 +272,9 @@ export default function DataPipeline() {
             <Node {...nodeProps("sharepoint")} label="SHAREPOINT" sub="BOQ Excel · Graph API">
               {Icons.cloud("#0078d4")}
             </Node>
+            <Node {...nodeProps("ifc")} label="IFC MODEL" sub="Revit export · mã NTC">
+              {Icons.box("#e09c00")}
+            </Node>
           </Tier>
 
           <Tier title="LAKEHOUSE" glow="glass-amber" shine={["#e09c00", "#ffffff", "#e25a1c"]}>
@@ -282,6 +307,9 @@ export default function DataPipeline() {
             </Node>
             <Node {...nodeProps("grafana")} label="GRAFANA" sub="monitoring · metrics">
               {Icons.gauge("#f46800")}
+            </Node>
+            <Node {...nodeProps("aps")} label="APS CLOUD" sub="IFC → SVF2 · BIM viewer">
+              {Icons.box("#0b4fd9")}
             </Node>
           </Tier>
 

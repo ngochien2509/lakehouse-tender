@@ -125,6 +125,10 @@ export default function VnProjectMap({
 }) {
   const k1 = useKpi<Kpi1Row>(1);
   const k3 = useKpi<Kpi3Row>(3, filters);
+  // Nguồn RIÊNG cho BẢN ĐỒ — chỉ lọc loại hình, KHÔNG lọc miền: luôn giữ đủ
+  // 3 miền để chọn 1 miền thì DIM các miền khác (không xoá hẳn). Tile miền
+  // và bản đồ giao tiếp qua filters.region dùng chung state trang.
+  const k3Map = useKpi<Kpi3Row>(3, { building_type: filters.building_type });
   const [mapReady, setMapReady] = useState(() => Boolean(echarts.getMap("VN")));
   const [selected, setSelected] = useState<MapPoint | null>(null);
   const [q, setQ] = useState("");
@@ -151,11 +155,11 @@ export default function VnProjectMap({
   // Đổi filter → dự án chọn có thể không còn trên map → ẩn panel (derive, không effect)
   const selectedVisible = useMemo(() => {
     if (!selected) return null;
-    const stillThere = (k3.data?.rows ?? []).some(
+    const stillThere = (k3Map.data?.rows ?? []).some(
       (r) => r.project_id === selected.project_id,
     );
     return stillThere ? selected : null;
-  }, [k3.data, selected]);
+  }, [k3Map.data, selected]);
 
   useEffect(() => {
     if (echarts.getMap("VN")) return; // đã đăng ký từ session trước
@@ -218,17 +222,31 @@ export default function VnProjectMap({
   useEffect(() => () => cancelAnimationFrame(flyRaf.current), []);
 
   const mapOption = useMemo<echarts.EChartsOption>(() => {
-    const points = toMapPoints(k3.data?.rows ?? []);
-    const prices = points.map((p) => p.value[2]);
+    const activeRegion = filters.region;
+    const isDim = (region: string) => Boolean(activeRegion) && region !== activeRegion;
+    const rawPoints = toMapPoints(k3Map.data?.rows ?? []);
+    const prices = rawPoints.map((p) => p.value[2]);
     const min = Math.min(...prices, Infinity);
     const max = Math.max(...prices, -Infinity);
     // Icon nhỏ gọn theo yêu cầu — 14..24px theo đơn giá
     const size = (v: number) =>
       max > min ? 14 + ((v - min) / (max - min)) * 10 : 18;
+    // Chọn 1 miền → marker + label miền khác MỜ đi (opacity thấp), miền
+    // đang chọn giữ nguyên rực. Không lọc bỏ → vẫn thấy toàn cảnh 3 miền.
+    const points = rawPoints.map((p) => {
+      const dim = isDim(p.region);
+      return {
+        ...p,
+        itemStyle: dim ? { opacity: 0.16 } : undefined,
+        label: dim
+          ? { opacity: 0.22, color: "#8A93A6", backgroundColor: "rgba(255,255,255,0.55)" }
+          : undefined,
+      };
+    });
     const counts = new Map(regionRows.map((r) => [r.region, r.so_du_an]));
-    // Đơn giá TB mỗi miền — dedupe theo project (k3 có 2 chiều CAO/THẤP)
+    // Đơn giá TB mỗi miền — dedupe theo project (k3Map có 2 chiều CAO/THẤP)
     const uniq = new Map<string, Kpi3Row>();
-    for (const r of k3.data?.rows ?? []) uniq.set(r.project_id, r);
+    for (const r of k3Map.data?.rows ?? []) uniq.set(r.project_id, r);
     const sums = new Map<string, { s: number; c: number }>();
     for (const p of uniq.values()) {
       const e = sums.get(p.region) ?? { s: 0, c: 0 };
@@ -244,7 +262,7 @@ export default function VnProjectMap({
       tooltip: { trigger: "item" },
       geo: {
         map: "VN",
-        roam: "scale", // lăn chuột phóng to / thu ra sau khi bấm zoom dự án
+        roam: true, // kéo-thả (pan) + lăn chuột phóng to/thu — georoam sync viewRef
         aspectScale: 0.96,
         layoutCenter: ["50%", "50%"],
         layoutSize: "108%",
@@ -338,7 +356,10 @@ export default function VnProjectMap({
           symbolSize: 5,
           data: Object.entries(REGION_LINE).map(([region, coords]) => ({
             coords,
-            lineStyle: { color: REGION_COLOR[region] ?? "#0B4FD9" },
+            lineStyle: {
+              color: REGION_COLOR[region] ?? "#0B4FD9",
+              opacity: isDim(region) ? 0.18 : 0.95,
+            },
           })),
           zlevel: 2,
         },
@@ -368,12 +389,13 @@ export default function VnProjectMap({
             name: region,
             value: [...pos, 0],
             label: {
+              opacity: isDim(region) ? 0.32 : 1,
               backgroundColor: "rgba(255, 255, 255, 0.95)",
               borderColor: REGION_COLOR[region] ?? "#0B4FD9",
-              borderWidth: 1.6,
+              borderWidth: isDim(region) ? 1 : 1.6,
               borderRadius: 12,
               padding: [8, 12],
-              shadowBlur: 14,
+              shadowBlur: isDim(region) ? 4 : 14,
               shadowColor: "rgba(14, 21, 38, 0.20)",
               rich: {
                 t: {
@@ -390,9 +412,67 @@ export default function VnProjectMap({
           })),
           zlevel: 3,
         },
+        {
+          // Chủ quyền biển đảo — CỤM ĐẢO thật (nhiều chấm nhỏ = các đảo)
+          // Hoàng Sa + Trường Sa, toạ độ đảo thực trên Biển Đông.
+          name: "Đảo",
+          type: "scatter",
+          coordinateSystem: "geo",
+          symbol: "circle",
+          symbolSize: 3.4,
+          silent: true,
+          tooltip: { show: false },
+          itemStyle: {
+            color: "rgba(65, 192, 242, 0.95)",
+            borderColor: "#0B4FD9",
+            borderWidth: 0.4,
+            shadowBlur: 3,
+            shadowColor: "rgba(11, 79, 217, 0.4)",
+          },
+          data: [
+            // Hoàng Sa (Paracel)
+            [112.34, 16.83], [112.73, 16.66], [111.60, 16.53], [111.20, 15.78],
+            [111.70, 16.45], [112.10, 16.25], [112.44, 16.9], [111.95, 16.05],
+            // Trường Sa (Spratly)
+            [111.92, 8.64], [114.33, 11.43], [114.36, 10.18], [114.32, 9.88],
+            [112.92, 8.93], [114.28, 11.05], [112.92, 7.88], [113.8, 9.6],
+            [113.35, 8.65], [114.0, 10.7],
+          ].map((v) => ({ value: [v[0], v[1], 0] })),
+          zlevel: 3,
+        },
+        {
+          // Khung nét đứt (ranh giới quần đảo) + nhãn tên — bao quanh cụm đảo
+          name: "Quần đảo",
+          type: "scatter",
+          coordinateSystem: "geo",
+          symbol: "rect",
+          symbolSize: [40, 30],
+          silent: true,
+          tooltip: { show: false },
+          itemStyle: {
+            color: "transparent",
+            borderColor: "rgba(11, 79, 217, 0.45)",
+            borderType: "dashed",
+            borderWidth: 1,
+          },
+          label: {
+            show: true,
+            position: "bottom",
+            distance: 3,
+            formatter: (p) => p.name as string,
+            fontSize: 9,
+            fontWeight: "bold",
+            color: "#0B4FD9",
+          },
+          data: [
+            { name: "Hoàng Sa", value: [111.9, 16.35, 0] },
+            { name: "Trường Sa", value: [113.6, 9.7, 0] },
+          ],
+          zlevel: 3,
+        },
       ],
     };
-  }, [regionRows, k3.data]);
+  }, [regionRows, k3Map.data, filters.region]);
 
   return (
     <BentoCard
@@ -537,13 +617,14 @@ export default function VnProjectMap({
                   const g = (inst.getOption() as {
                     geo?: Array<{ center?: [number, number]; zoom?: number }>;
                   }).geo?.[0];
-                  if (g?.zoom) {
-                    viewRef.current = {
-                      c: g.center ?? viewRef.current.c,
-                      z: g.zoom,
-                    };
-                    setZoomed(g.zoom > 1.15);
-                  }
+                  const z = g?.zoom ?? viewRef.current.z;
+                  const c = g?.center ?? viewRef.current.c;
+                  viewRef.current = { c, z };
+                  // Hiện nút reset khi ĐÃ phóng to HOẶC đã kéo lệch tâm mặc định
+                  const drifted =
+                    Math.abs(c[0] - DEFAULT_VIEW.c[0]) > 0.5 ||
+                    Math.abs(c[1] - DEFAULT_VIEW.c[1]) > 0.5;
+                  setZoomed(z > 1.15 || drifted);
                 });
               }}
               onClick={(p) => {

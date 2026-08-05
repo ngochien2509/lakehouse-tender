@@ -4,7 +4,10 @@ import { ChevronUp, ExternalLink, Maximize2, Minimize2 } from "lucide-react";
 import { embedDashboard } from "@superset-ui/embedded-sdk";
 
 import { API } from "@/lib/api";
+import { emitBimFilter } from "@/lib/bimBus";
 import { readHubSession } from "@/lib/hubAuth";
+import { SUPERSET_LABELS, wgToNtc } from "@/lib/ntcMap";
+import { usePublishedAt } from "@/lib/usePublished";
 import BentoCard from "./BentoCard";
 
 const DASHBOARD_ID = process.env.NEXT_PUBLIC_SUPERSET_DASHBOARD_ID ?? "1";
@@ -53,10 +56,20 @@ const EMBED_DESKTOP_W = 1280;
  *  MOBILE: iframe luôn render ở EMBED_DESKTOP_W rồi transform scale vừa
  *  container (giữ nguyên bố cục chart); xoay ngang → ResizeObserver tính lại
  *  scale → hình to lên, không vỡ. */
-function EmbedFrame({ className }: { className: string }) {
+function EmbedFrame({
+  className,
+  autoHeight = true,
+}: {
+  className: string;
+  /** true: kéo container cao đúng bằng nội dung dashboard (getScrollSize)
+   *  → KHÔNG còn scroll nội bộ iframe, cả trang cuộn thống nhất, sidebar
+   *  sticky bám theo. false: giữ chiều cao cố định (overlay fullscreen). */
+  autoHeight?: boolean;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const outerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
+  const [dashH, setDashH] = useState<number | null>(null);
   const [err, setErr] = useState("");
   // Chọn định dạng LÚC MOUNT: màn hẹp + có uuid mobile → dashboard 1 cột
   // (không scale); ngược lại bản desktop (scale-to-fit khi bị bóp ngang).
@@ -84,6 +97,7 @@ function EmbedFrame({ className }: { className: string }) {
   useEffect(() => {
     let disposed = false;
     let handle: { unmount: () => void } | undefined;
+    let sizeTimer: ReturnType<typeof setInterval> | undefined;
     (async () => {
       try {
         const mobile = !!MOBILE_UUID && window.innerWidth < 1024;
@@ -98,7 +112,26 @@ function EmbedFrame({ className }: { className: string }) {
           // refresh (~5 phút) phải xin token cùng dashboard đang nhúng
           fetchGuestToken: async () =>
             (await fetchGuestData(mobile ? MOBILE_UUID : undefined)).token,
-          dashboardUiConfig: { hideTitle: true },
+          // emitDataMasks: Superset 6.1 phát cross-filter/native-filter ra
+          // host (PR #31331) — nghe qua observeDataMask bên dưới
+          dashboardUiConfig: { hideTitle: true, ...({ emitDataMasks: true } as object) },
+        });
+        // Click chart trong dashboard (vd "Kết cấu · Móng") → map đầu mục →
+        // mã NTC → BimViewer isolate cấu kiện (bus bimBus). Debounce vì
+        // dataMask bắn dày khi user thao tác filter.
+        const evented = handle as unknown as {
+          observeDataMask?: (cb: (dm: Record<string, unknown>) => void) => void;
+        };
+        let maskTimer: ReturnType<typeof setTimeout> | undefined;
+        evented.observeDataMask?.((dm) => {
+          clearTimeout(maskTimer);
+          maskTimer = setTimeout(() => {
+            const payload = JSON.stringify(dm);
+            const hit = SUPERSET_LABELS.find((x) => payload.includes(x.needle));
+            if (!hit) return;
+            const f = wgToNtc(hit.l1, hit.l2);
+            if (f) emitBimFilter(f);
+          }, 300);
         });
         // SDK tạo iframe kích thước mặc định — ép phủ kín container
         const iframe = ref.current.querySelector("iframe");
@@ -107,6 +140,23 @@ function EmbedFrame({ className }: { className: string }) {
           iframe.style.height = "100%";
           iframe.style.border = "0";
         }
+        // Đo chiều cao THẬT của dashboard (getScrollSize qua Switchboard) —
+        // poll vì chart load dần làm nội dung cao lên theo thời gian.
+        if (autoHeight) {
+          const sized = handle as unknown as {
+            getScrollSize?: () => Promise<{ width: number; height: number }>;
+          };
+          const poll = async () => {
+            try {
+              const s = await sized.getScrollSize?.();
+              if (!disposed && s?.height && s.height > 400) setDashH(s.height);
+            } catch {
+              /* iframe chưa sẵn sàng — lần poll sau */
+            }
+          };
+          poll();
+          sizeTimer = setInterval(poll, 3000);
+        }
       } catch (e) {
         if (!disposed)
           setErr(e instanceof Error ? e.message : "Không nhúng được dashboard");
@@ -114,12 +164,21 @@ function EmbedFrame({ className }: { className: string }) {
     })();
     return () => {
       disposed = true;
+      if (sizeTimer) clearInterval(sizeTimer);
       handle?.unmount?.();
     };
-  }, []);
+  }, [autoHeight]);
 
   return (
-    <div ref={outerRef} className={`${className} overflow-hidden`}>
+    <div
+      ref={outerRef}
+      className={`${className} overflow-hidden`}
+      style={
+        autoHeight && dashH
+          ? { height: Math.ceil(dashH * scale) + 24 }
+          : undefined
+      }
+    >
       {err ? (
         <p className="p-6 text-sm text-[var(--warning)]">⚠ {err}</p>
       ) : null}
@@ -149,6 +208,26 @@ export default function SupersetEmbed() {
   const expanded = mode === "expanded";
   const collapsed = mode === "collapsed";
   const overlayRef = useRef<HTMLDivElement>(null);
+
+  // Supabase sync (publishedAt đổi) → REMOUNT EmbedFrame qua key: phiên embed
+  // mới hoàn toàn (guest token + chart query + đo lại chiều cao). Lần đầu chỉ
+  // ghi baseline — không remount thừa lúc load trang.
+  const publishedAt = usePublishedAt();
+  const [embedGen, setEmbedGen] = useState(0);
+  const baselineRef = useRef<string | null>(null);
+  const seededRef = useRef(false);
+  useEffect(() => {
+    if (publishedAt == null) return;
+    if (!seededRef.current) {
+      seededRef.current = true;
+      baselineRef.current = publishedAt;
+      return;
+    }
+    if (publishedAt !== baselineRef.current) {
+      baselineRef.current = publishedAt;
+      setEmbedGen((g) => g + 1);
+    }
+  }, [publishedAt]);
 
   // Mở rộng = FULLSCREEN THẬT (Fullscreen API) — ESC hoặc "Thu nhỏ" để thoát
   useEffect(() => {
@@ -208,7 +287,8 @@ export default function SupersetEmbed() {
         </div>
         {/* Cao theo màn hình: 13" hết cuộn thừa, 24" không hụt (auto-scale inch) */}
         {!collapsed && (
-          <EmbedFrame className="h-[clamp(700px,85vh,1400px)] -mx-5 -mb-3" />
+          <EmbedFrame key={`dash-${embedGen}`}
+                      className="h-[clamp(700px,85vh,1400px)] -mx-5 -mb-3" />
         )}
       </BentoCard>
 
@@ -224,7 +304,7 @@ export default function SupersetEmbed() {
               <Minimize2 className="h-3.5 w-3.5" aria-hidden /> Thu nhỏ (ESC)
             </button>
           </div>
-          <EmbedFrame className="flex-1" />
+          <EmbedFrame key={`full-${embedGen}`} className="flex-1" autoHeight={false} />
         </div>
       )}
     </>

@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   LayoutDashboard, Gauge, BarChart3, Workflow, LogOut,
-  FileSpreadsheet, Flame, Wind, Database, Cloud, Zap,
+  FileSpreadsheet, Flame, Wind, Database, Cloud, Zap, Boxes,
 } from "lucide-react";
 
 import { UserProfileSidebar } from "@/components/ui/menu";
@@ -11,6 +11,7 @@ import { type HealthInfo } from "@/components/OverviewBento";
 
 import { API, Kpi1Row, Kpi3Row, KpiFilters } from "@/lib/api";
 import { useKpi } from "@/lib/useKpi";
+import { usePublishedAt } from "@/lib/usePublished";
 import LoginGate from "@/components/LoginGate";
 import { clearHubSession, readHubSession, type HubUser } from "@/lib/hubAuth";
 import VnProjectMap from "@/components/VnProjectMap";
@@ -25,6 +26,7 @@ import DataPipeline from "@/components/DataPipeline";
 import MobileNav from "@/components/MobileNav";
 import Reveal from "@/components/Reveal";
 import SupersetEmbed from "@/components/SupersetEmbed";
+import BimViewer from "@/components/BimViewer";
 
 type Health = HealthInfo;
 
@@ -79,8 +81,14 @@ const TECH_ORBIT: TimelineItem[] = [
   {
     id: 8, title: "Next.js HUB", date: "Web :3000", category: "Frontend",
     content: "HUB bento + ECharts custom — trang bạn đang xem.",
-    icon: LayoutDashboard, relatedIds: [7], status: "in-progress", energy: 85,
+    icon: LayoutDashboard, relatedIds: [7, 9], status: "in-progress", energy: 85,
     color: "#E2E8F0", // Next.js neutral trắng xám
+  },
+  {
+    id: 9, title: "APS BIM 3D", date: "CDE", category: "3D",
+    content: "IFC (mã NTC) → SVF2 → viewer 3D liên kết 2 chiều đơn giá qua NTC_Code.",
+    icon: Boxes, relatedIds: [8], status: "in-progress", energy: 82,
+    color: "#E09C00", // Autodesk amber
   },
 ];
 
@@ -88,6 +96,7 @@ const NAV_ITEMS = [
   { id: "stats", label: "Tổng quan", Icon: LayoutDashboard },
   { id: "kpi", label: "Bản đồ & dự án", Icon: Gauge },
   { id: "superset", label: "Superset dashboard", Icon: BarChart3 },
+  { id: "bim", label: "Mô hình BIM 3D", Icon: Boxes },
   { id: "pipeline", label: "Pipeline dữ liệu", Icon: Workflow },
   { id: "mirror", label: "Mirror Supabase", Icon: Cloud },
 ] as const;
@@ -134,30 +143,45 @@ export default function Home() {
     setHubUser(readHubSession()?.user ?? null);
   }, []);
 
-  // Scroll-spy: highlight mục menu theo section đang xem
+  // Scroll-spy: highlight mục menu theo section đang xem. Tính TRỰC TIẾP theo
+  // scroll position (không dùng IntersectionObserver — section Superset
+  // auto-height cao vài nghìn px làm IO không bắn event khi cuộn BÊN TRONG
+  // section → sidebar kẹt ở mục cũ). Active = section CUỐI CÙNG có mép trên
+  // đã vượt qua vạch 35% viewport.
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActiveSection(e.target.id);
-      },
-      { rootMargin: "-35% 0px -55% 0px" },
-    );
-    for (const { id } of NAV_ITEMS) {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    }
-    return () => observer.disconnect();
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const mark = window.innerHeight * 0.35;
+        let current: string = NAV_ITEMS[0].id;
+        for (const { id } of NAV_ITEMS) {
+          const el = document.getElementById(id);
+          if (el && el.getBoundingClientRect().top <= mark) current = id;
+        }
+        setActiveSection((prev) => (prev === current ? prev : current));
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
   const k1 = useKpi<Kpi1Row>(1);
   const k3 = useKpi<Kpi3Row>(3);
 
+  // Refetch khi Supabase sync (publishedAt đổi) — card "CẬP NHẬT DỮ LIỆU" +
+  // section Mirror luôn hiện timestamp/gate mới, không cần F5
+  const publishedAt = usePublishedAt();
   useEffect(() => {
     fetch(`${API}/api/health`).then((r) => r.json()).then(setHealth)
       .catch(() => setHealth(null));
     fetch(`${API}/api/mirror`).then((r) => r.json()).then(setMirror)
       .catch(() => setMirror(null));
-  }, []);
+  }, [publishedAt]);
 
   // Stat strip + insights tính từ data thật (5 dự án nhỏ → kpi3 phủ đủ)
   const stats = useMemo(() => {
@@ -362,7 +386,13 @@ export default function Home() {
             <Reveal><SupersetEmbed /></Reveal>
           </FlyIn>
 
+          {/* ── Mô hình BIM 3D (APS Viewer) — click cấu kiện ra mã NTC ── */}
+          <FlyIn>
+            <Reveal><BimViewer /></Reveal>
+          </FlyIn>
+
           {/* ── Insights at a glance ── */}
+          <FlyIn>
           <Reveal>
             <div className="bento glass-white p-4 flex flex-wrap gap-x-8 gap-y-2 text-sm">
               <p className="font-head font-semibold text-[var(--text-primary)]">INSIGHTS</p>
@@ -380,8 +410,10 @@ export default function Home() {
               </p>
             </div>
           </Reveal>
+          </FlyIn>
 
           {/* ── Pipeline dữ liệu E2E theo tầng ── */}
+          <FlyIn>
           <div id="pipeline" className="grid grid-cols-12 gap-4">
             <Reveal className="col-span-12" delay={0.08}>
               <section className="bento p-5 h-full flex flex-col justify-center gap-2">
@@ -395,15 +427,21 @@ export default function Home() {
                   FastAPI :8000 (cache 60s, poll published_at) → HUB.
                   Airflow điều phối DAG · Trino SQL trên Iceberg ·
                   Superset 6.1 embed từ mirror tầng publish · Grafana monitoring.
+                  {" "}Nhánh BIM 3D: IFC (mã NTC) → APS Model Derivative dịch SVF2 →
+                  viewer stream vào HUB — liên kết 2 chiều với đơn giá Superset
+                  qua NTC_Code (BoMon-Khoi-ViTri-CauKien-VatLieu).
                 </p>
                 <p className="font-mono-num text-xs text-[var(--muted-ink)]">
-                  p_agg_project · p_agg_proj_wg · v_kpi1..4 · v_kpi_gate
+                  p_agg_project · p_agg_proj_wg · v_kpi1..4 · v_kpi_gate ·
+                  bucket ntc-hub-bim-models (SVF2)
                 </p>
               </section>
             </Reveal>
           </div>
+          </FlyIn>
 
           {/* ── Mirror dữ liệu từ Supabase — tầng publish (dưới Pipeline) ── */}
+          <FlyIn>
           <div id="mirror" className="grid grid-cols-12 gap-4">
             <Reveal className="col-span-12" delay={0.1}>
               <section
@@ -464,6 +502,7 @@ export default function Home() {
               </section>
             </Reveal>
           </div>
+          </FlyIn>
 
           <footer className="pb-4 text-center text-xs text-[var(--muted-ink)]">
             Newtecons × MindX — Đồ án Data Engineer · Đấu thầu · 2026

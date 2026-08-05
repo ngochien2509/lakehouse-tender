@@ -1,4 +1,5 @@
 import { ControlPanelConfig, sharedControls } from '@superset-ui/chart-controls';
+import { REGION_TYPE_CONTROLS } from '../regionTypeControls';
 
 const config: ControlPanelConfig = {
   controlPanelSections: [
@@ -21,6 +22,11 @@ const config: ControlPanelConfig = {
         ['adhoc_filters'],
         ['row_limit'],
       ],
+    },
+    {
+      label: 'Lọc trong chart (Vùng · Loại hình)',
+      expanded: true,
+      controlSetRows: REGION_TYPE_CONTROLS,
     },
     {
       label: 'Newtecons style',

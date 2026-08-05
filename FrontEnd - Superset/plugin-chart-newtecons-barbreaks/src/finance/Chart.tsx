@@ -4,6 +4,14 @@
 import React, { createRef, PureComponent } from 'react';
 import * as echarts from 'echarts';
 import { CORNER_MARK, HUB_SERIES, barGradient, hexToRgba } from '../shared';
+import {
+  ChartFilterState,
+  EMPTY_FILTER,
+  FILTER_BAR_H,
+  FilterBar,
+  applyChartFilter,
+  distinctVals,
+} from '../filterBar';
 
 export interface NewteconsFinanceProps {
   width: number;
@@ -13,6 +21,9 @@ export interface NewteconsFinanceProps {
   timeCol?: string;
   metricLabel: string;
   playInterval: number;
+  /** Cột Vùng/Loại hình cho chip lọc client-side (tuỳ chọn). */
+  regionCol?: string;
+  typeCol?: string;
 }
 
 /** Màu theo dải đơn giá (yêu cầu user): <5 xanh lá · 5–7 xanh dương · >7 cam. */
@@ -24,19 +35,28 @@ function bandColor(v: number): string {
 
 const TONG = 'Tổng';
 
-export default class NewteconsFinance extends PureComponent<NewteconsFinanceProps> {
+interface FinanceState {
+  filter: ChartFilterState;
+}
+
+export default class NewteconsFinance extends PureComponent<
+  NewteconsFinanceProps,
+  FinanceState
+> {
   rootRef = createRef<HTMLDivElement>();
 
   chart: ReturnType<typeof echarts.init> | undefined;
+
+  state: FinanceState = { filter: EMPTY_FILTER };
 
   componentDidMount() {
     this.chart = echarts.init(this.rootRef.current!);
     this.chart.setOption(this.buildOption());
   }
 
-  componentDidUpdate(prev: NewteconsFinanceProps) {
-    const { width, height } = this.props;
-    if (prev.width !== width || prev.height !== height) this.chart?.resize();
+  componentDidUpdate() {
+    // resize mỗi update — toolbar xuất/ẩn hoặc kích thước đổi thì canvas khớp lại
+    this.chart?.resize();
     this.chart?.setOption(this.buildOption(), { notMerge: true });
   }
 
@@ -45,17 +65,26 @@ export default class NewteconsFinance extends PureComponent<NewteconsFinanceProp
   }
 
   buildOption(): echarts.EChartsOption {
-    const { rows, xCol, timeCol, metricLabel, playInterval } = this.props;
+    const { xCol, timeCol, metricLabel, playInterval, regionCol, typeCol } =
+      this.props;
+    // Lọc theo chip Vùng/Loại hình trước khi dựng option
+    const rows = applyChartFilter(
+      this.props.rows,
+      regionCol,
+      typeCol,
+      this.state.filter,
+    );
+    const sortDir = this.state.filter.sort;
     const c0 = HUB_SERIES[0];
 
     const val = (r: Record<string, string | number | null>) =>
       Number(r[metricLabel] ?? 0) || 0;
-    // sort giảm dần theo giá trị toàn cục — "top cao/thấp"
+    // sort theo giá trị toàn cục — mặc định giảm dần ("top cao"); chip Giá↑ → tăng
     const xCats = [...new Set(rows.map(r => String(r[xCol] ?? '')))].sort(
       (a, b) => {
         const va = Math.max(...rows.filter(r => String(r[xCol]) === a).map(val));
         const vb = Math.max(...rows.filter(r => String(r[xCol]) === b).map(val));
-        return vb - va;
+        return sortDir === 'asc' ? va - vb : vb - va;
       },
     );
     const years = timeCol
@@ -193,7 +222,26 @@ export default class NewteconsFinance extends PureComponent<NewteconsFinanceProp
   }
 
   render() {
-    const { width, height } = this.props;
-    return <div ref={this.rootRef} style={{ width, height }} />;
+    const { width, height, rows, regionCol, typeCol } = this.props;
+    const regions = distinctVals(rows, regionCol);
+    const types = distinctVals(rows, typeCol);
+    const showBar = regions.length > 0 || types.length > 0;
+    return (
+      <div style={{ width, height }}>
+        {showBar && (
+          <FilterBar
+            regions={regions}
+            types={types}
+            state={this.state.filter}
+            sort
+            onChange={filter => this.setState({ filter })}
+          />
+        )}
+        <div
+          ref={this.rootRef}
+          style={{ width, height: showBar ? height - FILTER_BAR_H : height }}
+        />
+      </div>
+    );
   }
 }

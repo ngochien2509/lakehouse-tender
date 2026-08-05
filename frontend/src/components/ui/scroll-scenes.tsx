@@ -39,7 +39,10 @@ export function HeroScene({ children }: { children: ReactNode }) {
   );
 }
 
-/** Section bay vào vị trí khi cuộn tới: từ sâu (nhỏ + nghiêng + thấp) → chuẩn. */
+/** Section bay vào vị trí khi cuộn tới: từ sâu (nhỏ + nghiêng + thấp) → chuẩn.
+ *  Quy tắc thoát (2026-07-24): cuộn tiếp xuống page dưới → section phía trên
+ *  MỜ + PHAI DẦN + thu nhẹ (camera bỏ lại phía sau). Blur trả "none" khi
+ *  section còn trong khung nhìn để không phá position:fixed con (fullscreen). */
 export function FlyIn({
   children,
   className = "",
@@ -52,16 +55,43 @@ export function FlyIn({
     target: ref,
     offset: ["start 95%", "start 40%"],
   });
-  const scale = useTransform(scrollYProgress, [0, 1], [0.9, 1]);
+  const scaleIn = useTransform(scrollYProgress, [0, 1], [0.9, 1]);
   const y = useTransform(scrollYProgress, [0, 1], [110, 0]);
   const rotateX = useTransform(scrollYProgress, [0, 1], [10, 0]);
-  const opacity = useTransform(scrollYProgress, [0, 1], [0.25, 1]);
+  const opacityIn = useTransform(scrollYProgress, [0, 1], [0.25, 1]);
+
+  // Pha THOÁT: đáy section đi từ 50% → 8% chiều cao viewport (tức section
+  // gần trôi hết lên trên) → mờ dần về 0 + blur tăng dần + thu về 96%.
+  const { scrollYProgress: exit } = useScroll({
+    target: ref,
+    offset: ["end 50%", "end 8%"],
+  });
+  const opacityOut = useTransform(exit, [0, 1], [1, 0]);
+  const opacity = useTransform(
+    [opacityIn, opacityOut] as const,
+    ([a, b]) => (a as number) * (b as number),
+  );
+  const scaleOut = useTransform(exit, [0, 1], [1, 0.96]);
+  const scale = useTransform(
+    [scaleIn, scaleOut] as const,
+    ([a, b]) => (a as number) * (b as number),
+  );
+  const exitFilter = useTransform(exit, (v) =>
+    v < 0.02 ? "none" : `blur(${(v * 8).toFixed(1)}px)`,
+  );
 
   return (
     <MotionConfig reducedMotion="never">
       <div ref={ref} className={className} style={{ perspective: 1200 }}>
         <motion.div
-          style={{ scale, y, rotateX, opacity, transformOrigin: "50% 0%" }}
+          style={{
+            scale,
+            y,
+            rotateX,
+            opacity,
+            filter: exitFilter,
+            transformOrigin: "50% 0%",
+          }}
         >
           {children}
         </motion.div>

@@ -7,6 +7,8 @@ export type NewteconsBarBreaksFormData = QueryFormData & {
   autoBreaks?: boolean;
   showValues?: boolean;
   barMaxWidth?: number;
+  region_col?: string;
+  type_col?: string;
 };
 
 export interface NewteconsBarBreaksProps {
@@ -21,4 +23,7 @@ export interface NewteconsBarBreaksProps {
   autoBreaks: boolean;
   showValues: boolean;
   barMaxWidth: number;
+  /** Cột Vùng/Loại hình cho chip lọc client-side (tuỳ chọn). */
+  regionCol?: string;
+  typeCol?: string;
 }

@@ -27,6 +27,8 @@ export default function transformProps(
     xCol: colName(groupby[0]),
     seriesCol: groupby[1] ? colName(groupby[1]) : undefined,
     metricLabel: metric ? getMetricLabel(metric as never) : 'value',
+    regionCol: (rec(fd).regionCol ?? rec(fd).region_col) as string | undefined,
+    typeCol: (rec(fd).typeCol ?? rec(fd).type_col) as string | undefined,
     // chartProps.formData bị Superset CAMELIZE — đọc camelCase trước, snake sau
     gradient: rec(fd).gradient !== false,
     autoBreaks: (rec(fd).autoBreaks ?? rec(fd).auto_breaks) !== false,

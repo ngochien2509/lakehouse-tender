@@ -45,7 +45,15 @@ const TOTAL_LABEL_TXT = '#B87700';
 /** Nền ô nhãn Σ TỔNG — cam 10% blend trắng thành solid. */
 const TOTAL_CELL_BG = '#FCF5E6';
 
-export default class NewteconsMiniBars extends PureComponent<NewteconsMiniBarsProps> {
+interface MiniBarsState {
+  /** Menu chuột phải "Xem 3D" — toạ độ trong chart + nhãn dòng đang trỏ. */
+  menu: { x: number; y: number; label: string } | null;
+}
+
+export default class NewteconsMiniBars extends PureComponent<
+  NewteconsMiniBarsProps,
+  MiniBarsState
+> {
   rootRef = createRef<HTMLDivElement>();
 
   chart: ReturnType<typeof echarts.init> | undefined;
@@ -55,13 +63,61 @@ export default class NewteconsMiniBars extends PureComponent<NewteconsMiniBarsPr
 
   uiSort: string | null = null; // null → dùng sortMode từ Explore
 
+  state: MiniBarsState = { menu: null };
+
   refresh = () => {
     this.chart?.setOption(this.buildOption(), { notMerge: true });
+  };
+
+  /** Bắn đầu mục sang HUB host (iframe embed) → BimViewer soi model 3D.
+   *  l2 rỗng = soi cả bộ môn; reset = hiện lại toàn bộ model. */
+  post = (l1: string, l2: string) => {
+    window.parent?.postMessage({ type: 'ntc-bim-view3d', l1, l2 }, '*');
+    this.setState({ menu: null });
+  };
+
+  postReset = () => {
+    window.parent?.postMessage({ type: 'ntc-bim-view3d', reset: true }, '*');
+    this.setState({ menu: null });
+  };
+
+  /** Cuộn trang/dashboard → đóng menu (context menu chuẩn không trôi theo). */
+  closeMenu = () => {
+    if (this.state.menu) this.setState({ menu: null });
   };
 
   componentDidMount() {
     this.chart = echarts.init(this.rootRef.current!);
     this.chart.setOption(this.buildOption());
+    // Nút "Xem 3D" trong tooltip (HTML string) gọi qua global — đăng ký ở đây
+    (window as unknown as Record<string, unknown>).__ntcBimView3d = (
+      l1: string,
+      l2: string,
+    ) => this.post(l1, l2);
+    // Chuột phải 1 dòng dữ liệu → menu "Xem mô hình 3D" (Σ TỔNG bỏ qua)
+    this.chart.on('contextmenu', (params: unknown) => {
+      const p = params as {
+        data?: unknown[];
+        event?: { offsetX?: number; offsetY?: number; event?: MouseEvent };
+      };
+      const raw = p.event?.event;
+      raw?.preventDefault?.();
+      const label = Array.isArray(p.data) ? String(p.data[1] ?? '') : '';
+      if (!label || label === 'Σ TỔNG') {
+        this.setState({ menu: null });
+        return;
+      }
+      // Toạ độ theo bounding rect wrapper — đúng vị trí con trỏ kể cả khi
+      // dashboard đã cuộn (offsetX của zrender tính theo canvas).
+      const rect = this.rootRef.current?.getBoundingClientRect();
+      const x = raw && rect ? raw.clientX - rect.left : p.event?.offsetX ?? 0;
+      const y = raw && rect ? raw.clientY - rect.top : p.event?.offsetY ?? 0;
+      this.setState({ menu: { x, y, label } });
+    });
+    this.chart.on('click', () => this.setState({ menu: null }));
+    // capture = bắt cả scroll của container dashboard bên trong (không chỉ window)
+    window.addEventListener('wheel', this.closeMenu, true);
+    window.addEventListener('scroll', this.closeMenu, true);
   }
 
   componentDidUpdate(prev: NewteconsMiniBarsProps) {
@@ -71,6 +127,9 @@ export default class NewteconsMiniBars extends PureComponent<NewteconsMiniBarsPr
   }
 
   componentWillUnmount() {
+    window.removeEventListener('wheel', this.closeMenu, true);
+    window.removeEventListener('scroll', this.closeMenu, true);
+    delete (window as unknown as Record<string, unknown>).__ntcBimView3d;
     this.chart?.dispose();
   }
 
@@ -227,11 +286,25 @@ export default class NewteconsMiniBars extends PureComponent<NewteconsMiniBarsPr
     return {
       textStyle: { fontFamily: 'Inter, system-ui, sans-serif' },
       tooltip: {
+        // enterable: rê chuột VÀO tooltip được để bấm nút "Xem 3D"
+        enterable: true,
+        hideDelay: 260,
         formatter: (p: unknown) => {
           const v = (p as { value?: unknown[] }).value ?? [];
-          return `<b>${v[1]}</b><br/>${v[0]}: <b>${fmt(
+          const label = String(v[1] ?? '');
+          const base = `<b>${label}</b><br/>${v[0]}: <b>${fmt(
             Number(v[2] ?? 0),
           )}</b>`;
+          if (label === TOTAL) return base;
+          const clean = label.startsWith(SUB) ? label.slice(SUB.length) : label;
+          const [l1, l2 = ''] = clean.split(' · ');
+          return (
+            base +
+            `<div style="margin-top:6px;padding-top:6px;border-top:1px solid #E4EBF7">` +
+            `<span onclick="window.__ntcBimView3d&&window.__ntcBimView3d('${l1}','${l2}')"` +
+            ` style="cursor:pointer;color:#0B4FD9;font-weight:600">🧊 Xem mô hình 3D</span>` +
+            `</div>`
+          );
         },
       },
       matrix: {
@@ -394,6 +467,91 @@ export default class NewteconsMiniBars extends PureComponent<NewteconsMiniBarsPr
 
   render() {
     const { width, height } = this.props;
-    return <div ref={this.rootRef} style={{ width, height }} />;
+    const { menu } = this.state;
+    return (
+      <div
+        style={{ width, height, position: 'relative' }}
+        onContextMenu={e => {
+          // Chặn cả menu trình duyệt LẪN ChartContextMenu của Superset
+          // (Add cross-filter/Drill by) — không stopPropagation thì menu
+          // Superset đè mất menu "Xem 3D".
+          e.preventDefault();
+          e.stopPropagation();
+        }}
+      >
+        <div ref={this.rootRef} style={{ width, height }} />
+        {menu && (
+          <div
+            style={{
+              position: 'absolute',
+              left: Math.max(4, Math.min(menu.x, width - 230)),
+              top: Math.max(4, Math.min(menu.y, height - 46)),
+              zIndex: 1100, // trên dropdown antd Superset (~1050)
+              background: '#FFFFFF',
+              border: '1px solid #C9D9F4',
+              borderRadius: 10,
+              boxShadow: '0 8px 24px rgba(14, 21, 38, 0.18)',
+              padding: 4,
+              minWidth: 210,
+              fontFamily: 'Inter, system-ui, sans-serif',
+            }}
+          >
+            {(() => {
+              const clean = menu.label.startsWith('Σ ')
+                ? menu.label.slice(2)
+                : menu.label;
+              const [l1, l2 = ''] = clean.split(' · ');
+              const items: { key: string; body: React.ReactNode; act: () => void }[] = [];
+              if (l2)
+                items.push({
+                  key: 'row',
+                  body: (
+                    <>
+                      🧊 <b>Xem mô hình 3D</b> — {clean}
+                    </>
+                  ),
+                  act: () => this.post(l1, l2),
+                });
+              items.push({
+                key: 'group',
+                body: (
+                  <>
+                    🏗 <b>Soi cả nhóm</b> — {l1}
+                  </>
+                ),
+                act: () => this.post(l1, ''),
+              });
+              items.push({
+                key: 'reset',
+                body: <>✕ Hiện tất cả mô hình</>,
+                act: this.postReset,
+              });
+              return items.map(it => (
+                <div
+                  key={it.key}
+                  onClick={it.act}
+                  onMouseEnter={e => {
+                    (e.currentTarget as HTMLDivElement).style.background =
+                      '#EAF1FE';
+                  }}
+                  onMouseLeave={e => {
+                    (e.currentTarget as HTMLDivElement).style.background = '';
+                  }}
+                  style={{
+                    padding: '7px 10px',
+                    fontSize: 12,
+                    cursor: 'pointer',
+                    borderRadius: 7,
+                    color: '#0E1526',
+                  }}
+                >
+                  {it.body}
+                </div>
+              ));
+            })()}
+          </div>
+        )}
+      </div>
+    );
   }
 }

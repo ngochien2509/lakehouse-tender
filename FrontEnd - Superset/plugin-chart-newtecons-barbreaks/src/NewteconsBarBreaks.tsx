@@ -6,6 +6,14 @@
 import React, { createRef, PureComponent } from 'react';
 import * as echarts from 'echarts';
 import { NewteconsBarBreaksProps } from './types';
+import {
+  ChartFilterState,
+  EMPTY_FILTER,
+  FILTER_BAR_H,
+  FilterBar,
+  applyChartFilter,
+  distinctVals,
+} from './filterBar';
 
 const HUB_SERIES = [
   '#0B4FD9', '#0E9FD8', '#E09C00', '#0EAA6E',
@@ -60,20 +68,28 @@ export function computeAutoBreaks(
   return found;
 }
 
-export default class NewteconsBarBreaks extends PureComponent<NewteconsBarBreaksProps> {
+interface BarBreaksState {
+  filter: ChartFilterState;
+}
+
+export default class NewteconsBarBreaks extends PureComponent<
+  NewteconsBarBreaksProps,
+  BarBreaksState
+> {
   rootRef = createRef<HTMLDivElement>();
 
   chart: ReturnType<typeof echarts.init> | undefined;
+
+  state: BarBreaksState = { filter: EMPTY_FILTER };
 
   componentDidMount() {
     this.chart = echarts.init(this.rootRef.current!);
     this.chart.setOption(this.buildOption());
   }
 
-  componentDidUpdate(prev: NewteconsBarBreaksProps) {
-    const { width, height } = this.props;
-    if (prev.width !== width || prev.height !== height) this.chart?.resize();
-    this.chart?.setOption(this.buildOption());
+  componentDidUpdate() {
+    this.chart?.resize();
+    this.chart?.setOption(this.buildOption(), { notMerge: true });
   }
 
   componentWillUnmount() {
@@ -82,9 +98,16 @@ export default class NewteconsBarBreaks extends PureComponent<NewteconsBarBreaks
 
   buildOption(): echarts.EChartsOption {
     const {
-      rows, xCol, seriesCol, metricLabel,
-      gradient, autoBreaks, showValues, barMaxWidth,
+      xCol, seriesCol, metricLabel,
+      gradient, autoBreaks, showValues, barMaxWidth, regionCol, typeCol,
     } = this.props;
+    // Lọc theo chip Vùng/Loại hình trước khi pivot
+    const rows = applyChartFilter(
+      this.props.rows,
+      regionCol,
+      typeCol,
+      this.state.filter,
+    );
 
     const xCats = [...new Set(rows.map(r => String(r[xCol] ?? '')))].sort(
       (a, b) => a.localeCompare(b),
@@ -93,14 +116,15 @@ export default class NewteconsBarBreaks extends PureComponent<NewteconsBarBreaks
       ? [...new Set(rows.map(r => String(r[seriesCol] ?? '')))]
       : [metricLabel];
 
-    const valueAt = (cat: string, sName: string): number => {
-      const row = rows.find(
-        r =>
+    // SUM mọi row khớp (cat, series) — thêm cột region làm SPLIT nhiều row/
+    // (band,type) nên KHÔNG được lấy row đầu (find) mà phải cộng dồn.
+    const valueAt = (cat: string, sName: string): number =>
+      rows.reduce((sum, r) => {
+        const match =
           String(r[xCol] ?? '') === cat &&
-          (!seriesCol || String(r[seriesCol] ?? '') === sName),
-      );
-      return Number(row?.[metricLabel] ?? 0) || 0;
-    };
+          (!seriesCol || String(r[seriesCol] ?? '') === sName);
+        return match ? sum + (Number(r[metricLabel] ?? 0) || 0) : sum;
+      }, 0);
     const matrix = seriesNames.map(sName =>
       xCats.map(cat => valueAt(cat, sName)),
     );
@@ -189,7 +213,25 @@ export default class NewteconsBarBreaks extends PureComponent<NewteconsBarBreaks
   }
 
   render() {
-    const { width, height } = this.props;
-    return <div ref={this.rootRef} style={{ width, height }} />;
+    const { width, height, rows, regionCol, typeCol } = this.props;
+    const regions = distinctVals(rows, regionCol);
+    const types = distinctVals(rows, typeCol);
+    const showBar = regions.length > 0 || types.length > 0;
+    return (
+      <div style={{ width, height }}>
+        {showBar && (
+          <FilterBar
+            regions={regions}
+            types={types}
+            state={this.state.filter}
+            onChange={filter => this.setState({ filter })}
+          />
+        )}
+        <div
+          ref={this.rootRef}
+          style={{ width, height: showBar ? height - FILTER_BAR_H : height }}
+        />
+      </div>
+    );
   }
 }

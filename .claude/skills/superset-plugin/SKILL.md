@@ -1,6 +1,6 @@
 ---
 name: superset-plugin
-description: 3 mức custom/thêm chart vào Superset 6.1 HUB (d:\lakehouse-tender) — mức 1 API session+CSRF (chart/label_colors/dashboard css cho table), mức 2 theme overrides trong superset_config.py + docker restart, mức 3 custom viz plugin (build superset-frontend từ source, plugin-chart-newtecons-barbreaks). Dùng khi cần thêm chart mới vào dashboard Superset, đổi màu/style chart Superset, đẹp hóa table viz, hoặc tạo viz_type mới có gradient/axis-breaks/hiệu ứng mà Explore không hỗ trợ. Kèm danh sách ĐÃ-THỬ-VÀ-VỠ cấm lặp lại.
+description: 3 mức custom/thêm chart vào Superset 6.1 HUB (d:\59.DE01-BTL) — mức 1 API session+CSRF (chart/label_colors/dashboard css cho table), mức 2 theme overrides trong superset_config.py + docker restart, mức 3 custom viz plugin (build superset-frontend từ source, plugin-chart-newtecons-barbreaks). Dùng khi cần thêm chart mới vào dashboard Superset, đổi màu/style chart Superset, đẹp hóa table viz, hoặc tạo viz_type mới có gradient/axis-breaks/hiệu ứng mà Explore không hỗ trợ. Kèm danh sách ĐÃ-THỬ-VÀ-VỠ cấm lặp lại.
 ---
 
 # superset-plugin — 3 mức custom chart Superset 6.1 (HUB)
@@ -92,7 +92,7 @@ Source of truth: `FrontEnd - Superset/plugin-chart-newtecons-barbreaks/`
 (package.json + src/{index.ts, types.ts, NewteconsBarBreaks.tsx, plugin/{buildQuery,controlPanel,transformProps}.ts, images/thumbnail.png}).
 
 Pipeline (đã script hóa):
-1. `git clone --depth 1 --branch 6.1.0 https://github.com/apache/superset D:\lakehouse-tender\.superset-src`
+1. `git clone --depth 1 --branch 6.1.0 https://github.com/apache/superset D:\59.DE01-BTL\.superset-src`
 2. `FrontEnd - Superset/build-plugin.ps1` — tự làm: robocopy plugin vào
    `superset-frontend/plugins/` → `patch_superset_src.py` (MainPreset.ts import+register,
    package.json dependency "*" — idempotent) → docker `node:22` (engines `^22.22.0`;
@@ -199,6 +199,40 @@ Thay alert "Data error" đỏ mặc định bằng card đẹp cho chart bị ch
   embedded entry.
 - Message backend (fallback API/tooltip): sửa trong `NewteconsSecurityManager`
   (superset_config.py) — restart 10s, không cần build.
+
+## Chip lọc client-side TRONG chart (Vùng/Loại hình — SHIPPED 2026-07-24)
+
+Thêm control lọc NGAY trong viz Newtecons (không cần native filter dashboard) —
+áp cho finance ②③ + tái dùng cho mọi viz. Commit `3d15acc`.
+
+- **`src/filterBar.tsx`** (shared): component `FilterBar` (chip VÙNG + LOẠI HÌNH
+  + SORT) + `applyChartFilter(rows, regionCol, typeCol, state)` + `distinctVals`
+  + `EMPTY_FILTER` + `FILTER_BAR_H=34`. Chip = span DOM (không phải graphic
+  ECharts) → click đổi `state`.
+- **`src/regionTypeControls.ts`** (shared): 2 `SelectControl` (`region_col` /
+  `type_col`) — choices từ `datasource.columns` (KHÔNG import `columnChoices`,
+  tự map cho chắc). Thêm vào controlPanel: `{ label:'Lọc trong chart', expanded:
+  true, controlSetRows: REGION_TYPE_CONTROLS }`.
+- **`plugin/buildQuery.ts`** (shared mọi viz): fetch thêm `region_col`/`type_col`
+  vào `columns` — **dedupe theo `colName` với groupby** (barbreaks đã có
+  building_type ở groupby → type_col không thêm trùng).
+- **Chart class**: `state = {filter: EMPTY_FILTER}`; `render()` bọc `<div w×h>` →
+  `<FilterBar>` (nếu regions/types > 0) + chart div `height - FILTER_BAR_H`;
+  `buildOption()` gọi `applyChartFilter(this.props.rows,...)` TRƯỚC khi dựng;
+  `componentDidUpdate` **luôn resize** + `setOption(..., {notMerge:true})`
+  (toolbar xuất/ẩn đổi kích thước canvas). Finance: sort default desc, chip Giá↑
+  đảo. transformProps đọc `fd.regionCol ?? fd.region_col` (Superset CAMELIZE).
+- **BẪY aggregation**: viz pivot bằng `rows.find(match)` (lấy row ĐẦU) → thêm
+  region làm SPLIT nhiều row/(x,series) → PHẢI đổi sang **SUM cộng dồn**
+  (`rows.reduce`), nếu không đếm thiếu. (barbreaks `valueAt`.)
+- **DB config** (runtime, KHÔNG trong git): mỗi chart set control + regen query:
+  ```bash
+  # PS nuốt " trong JSON → Bash heredoc + MSYS_NO_PATHCONV=1
+  docker exec superset-db psql -U superset -d superset -c \
+   "update slices set params=(params::jsonb||'{\"region_col\":\"region\",\"type_col\":\"building_type\"}'::jsonb)::text, query_context=null where id in (2,3);"
+  ```
+  **query_context=null BẮT BUỘC** — không thì query cũ (thiếu cột region) vẫn chạy,
+  chip rỗng. Verify: screenshot chip hiện + chart render đúng.
 
 ## Sau khi xong (mọi mức)
 

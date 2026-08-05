@@ -55,10 +55,10 @@
         "/static/assets/6934.077b5096cc1b4e5bbae9.entry.js",
         "/static/assets/180.cccdbd54beda6503b6cf.entry.js",
         "/static/assets/6707.08778436e91c428e3527.entry.js",
-        "/static/assets/5352.109b82cfc6d6b48d9ba0.entry.js",
+        "/static/assets/6586.6b4de91e3766e56ff067.entry.js",
         "/static/assets/8085.c5d23c3362fb296eff10.entry.js",
         "/static/assets/2795.7254d7e041dcada90621.entry.js",
-        "/static/assets/spa.ccb31556841c3c4a0404.entry.js"
+        "/static/assets/spa.7e6dee0c8fda822a93ac.entry.js"
       ]
     },
     "embedded": {
@@ -80,8 +80,8 @@
         "/static/assets/6934.077b5096cc1b4e5bbae9.entry.js",
         "/static/assets/180.cccdbd54beda6503b6cf.entry.js",
         "/static/assets/88.fdc52b4840e72719ea67.entry.js",
-        "/static/assets/5352.109b82cfc6d6b48d9ba0.entry.js",
-        "/static/assets/embedded.a38c0fa3f92283e8a28b.entry.js"
+        "/static/assets/6586.6b4de91e3766e56ff067.entry.js",
+        "/static/assets/embedded.ed673a9253c56889d1b5.entry.js"
       ]
     },
     "service-worker": {

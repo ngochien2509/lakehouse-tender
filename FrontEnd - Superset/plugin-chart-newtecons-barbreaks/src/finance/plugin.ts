@@ -3,6 +3,7 @@ import { getMetricLabel } from '@superset-ui/core';
 import { ControlPanelConfig, sharedControls } from '@superset-ui/chart-controls';
 import buildQuery from '../plugin/buildQuery';
 import { colName } from '../shared';
+import { REGION_TYPE_CONTROLS } from '../regionTypeControls';
 import thumbnail from '../images/thumbnail.png';
 import { NewteconsFinanceProps } from './Chart';
 
@@ -25,6 +26,11 @@ const controlPanel: ControlPanelConfig = {
         ['adhoc_filters'],
         ['row_limit'],
       ],
+    },
+    {
+      label: 'Lọc trong chart (Vùng · Loại hình)',
+      expanded: true,
+      controlSetRows: REGION_TYPE_CONTROLS,
     },
     {
       label: 'Newtecons style',
@@ -62,6 +68,9 @@ function transformProps(chartProps: ChartProps): NewteconsFinanceProps {
     timeCol: groupby[1] ? colName(groupby[1]) : undefined,
     metricLabel: metric ? getMetricLabel(metric as never) : 'value',
     playInterval: Number(fd.playInterval ?? fd.play_interval ?? 1600) || 1600,
+    // camelize của Superset đổi region_col → regionCol; đọc cả 2
+    regionCol: (fd.regionCol ?? fd.region_col) as string | undefined,
+    typeCol: (fd.typeCol ?? fd.type_col) as string | undefined,
   };
 }
 
